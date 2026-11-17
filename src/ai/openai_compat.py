@@ -3,6 +3,8 @@ from __future__ import annotations
 import base64
 import json
 import re
+import socket
+from urllib.parse import urlparse
 from typing import Any, Dict, Optional, Type, TypeVar
 from openai import OpenAI
 from pydantic import BaseModel, ValidationError
@@ -28,10 +30,27 @@ class OpenAICompatibleProvider(BaseAIProvider):
         base_url: str,
         api_key: str,
         model: str,
-        timeout: float = 120.0,
+        timeout: float = 10.0,
     ):
+        self.base_url = base_url
         self.client = OpenAI(base_url=base_url, api_key=api_key or "not-needed", timeout=timeout)
         self.model = model
+
+    def _check_local_endpoint(self) -> None:
+        """Comprueba de forma instantánea si el servidor local loopback está activo para evitar timeouts largos."""
+        parsed = urlparse(self.base_url)
+        host = parsed.hostname or "localhost"
+        if host in ["localhost", "127.0.0.1", "0.0.0.0"]:
+            port = parsed.port or (443 if parsed.scheme == "https" else 80)
+            target_ip = "127.0.0.1" if host in ["localhost", "0.0.0.0"] else host
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.settimeout(0.2)
+                err = s.connect_ex((target_ip, port))
+                if err != 0:
+                    raise ConnectionRefusedError(
+                        f"No hay ningún servidor de IA escuchando en el endpoint local {target_ip}:{port}. "
+                        f"Inicia Ollama/LM Studio o configura una clave de API externa en .env."
+                    )
 
     def generate_text(
         self,
@@ -39,6 +58,7 @@ class OpenAICompatibleProvider(BaseAIProvider):
         system_prompt: str = "",
         temperature: float = 0.1,
     ) -> str:
+        self._check_local_endpoint()
         messages = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
@@ -59,6 +79,7 @@ class OpenAICompatibleProvider(BaseAIProvider):
         mime_type: str = "image/png",
         temperature: float = 0.1,
     ) -> str:
+        self._check_local_endpoint()
         b64 = base64.b64encode(image_bytes).decode("utf-8")
         data_uri = f"data:{mime_type};base64,{b64}"
 
@@ -132,7 +153,6 @@ class OpenAICompatibleProvider(BaseAIProvider):
     def _parse_json_to_model(text: str, model_cls: Type[T]) -> T:
         """Extrae y valida JSON incluso si el modelo incluye markdown backticks."""
         cleaned = text.strip()
-        # Eliminar bloques markdown ```json ... ``` si existen
         match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", cleaned)
         if match:
             cleaned = match.group(1).strip()
@@ -141,7 +161,6 @@ class OpenAICompatibleProvider(BaseAIProvider):
             data = json.loads(cleaned)
             return model_cls.model_validate(data)
         except (json.JSONDecodeError, ValidationError) as e:
-            # Intento de rescate si hay caracteres antes o después
             json_candidate = re.search(r"(\{[\s\S]*\}|\[[\s\S]*\])", cleaned)
             if json_candidate:
                 try:
