@@ -1,0 +1,373 @@
+{
+  "$defs": {
+    "ArcoEvidencia": {
+      "properties": {
+        "centro": {
+          "$ref": "#/$defs/Punto3D"
+        },
+        "radio": {
+          "title": "Radio",
+          "type": "number"
+        },
+        "diametro": {
+          "title": "Diametro",
+          "type": "number"
+        },
+        "angulo_inicio": {
+          "title": "Angulo Inicio",
+          "type": "number"
+        },
+        "angulo_fin": {
+          "title": "Angulo Fin",
+          "type": "number"
+        },
+        "capa": {
+          "default": "0",
+          "title": "Capa",
+          "type": "string"
+        }
+      },
+      "required": [
+        "centro",
+        "radio",
+        "diametro",
+        "angulo_inicio",
+        "angulo_fin"
+      ],
+      "title": "ArcoEvidencia",
+      "type": "object"
+    },
+    "DeteccionIsometrica": {
+      "properties": {
+        "es_isometrica": {
+          "default": false,
+          "title": "Es Isometrica",
+          "type": "boolean"
+        },
+        "confianza": {
+          "default": 0.0,
+          "title": "Confianza",
+          "type": "number"
+        },
+        "ejes_detectados": {
+          "description": "Ángulos mod 180 (ej. [30.0, 90.0, 150.0])",
+          "items": {
+            "type": "number"
+          },
+          "title": "Ejes Detectados",
+          "type": "array"
+        },
+        "convencion_escala": {
+          "default": "1:1",
+          "description": "'isometrica_normalizada_1:1' o 'isometrica_isometrica_sqrt(2/3)'",
+          "title": "Convencion Escala",
+          "type": "string"
+        },
+        "factor_escala_aplicado": {
+          "default": 1.0,
+          "title": "Factor Escala Aplicado",
+          "type": "number"
+        },
+        "matriz_inversion_sugerida": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Matriz Inversion Sugerida"
+        }
+      },
+      "title": "DeteccionIsometrica",
+      "type": "object"
+    },
+    "LineaEvidencia": {
+      "properties": {
+        "inicio": {
+          "$ref": "#/$defs/Punto3D"
+        },
+        "fin": {
+          "$ref": "#/$defs/Punto3D"
+        },
+        "longitud": {
+          "title": "Longitud",
+          "type": "number"
+        },
+        "angulo_grados": {
+          "title": "Angulo Grados",
+          "type": "number"
+        },
+        "capa": {
+          "default": "0",
+          "title": "Capa",
+          "type": "string"
+        }
+      },
+      "required": [
+        "inicio",
+        "fin",
+        "longitud",
+        "angulo_grados"
+      ],
+      "title": "LineaEvidencia",
+      "type": "object"
+    },
+    "PolilineaEvidencia": {
+      "properties": {
+        "puntos": {
+          "items": {
+            "$ref": "#/$defs/Punto3D"
+          },
+          "title": "Puntos",
+          "type": "array"
+        },
+        "cerrada": {
+          "title": "Cerrada",
+          "type": "boolean"
+        },
+        "longitud_total": {
+          "title": "Longitud Total",
+          "type": "number"
+        },
+        "es_aproximacion_circulo": {
+          "default": false,
+          "title": "Es Aproximacion Circulo",
+          "type": "boolean"
+        },
+        "diametro_equivalente": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diametro Equivalente"
+        },
+        "centro_estimado": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Punto3D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "capa": {
+          "default": "0",
+          "title": "Capa",
+          "type": "string"
+        }
+      },
+      "required": [
+        "puntos",
+        "cerrada",
+        "longitud_total"
+      ],
+      "title": "PolilineaEvidencia",
+      "type": "object"
+    },
+    "Punto3D": {
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "default": 0.0,
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "Punto3D",
+      "type": "object"
+    },
+    "ResumenCuantitativo": {
+      "properties": {
+        "total_lineas": {
+          "default": 0,
+          "title": "Total Lineas",
+          "type": "integer"
+        },
+        "total_arcos": {
+          "default": 0,
+          "title": "Total Arcos",
+          "type": "integer"
+        },
+        "total_circulos": {
+          "default": 0,
+          "title": "Total Circulos",
+          "type": "integer"
+        },
+        "total_polilineas": {
+          "default": 0,
+          "title": "Total Polilineas",
+          "type": "integer"
+        },
+        "total_textos": {
+          "default": 0,
+          "title": "Total Textos",
+          "type": "integer"
+        },
+        "bounding_box_min": {
+          "$ref": "#/$defs/Punto3D"
+        },
+        "bounding_box_max": {
+          "$ref": "#/$defs/Punto3D"
+        },
+        "dimensiones_caja": {
+          "$ref": "#/$defs/Punto3D"
+        },
+        "agujeros_estimados_conteo": {
+          "default": 0,
+          "title": "Agujeros Estimados Conteo",
+          "type": "integer"
+        },
+        "espesores_detectados_aristas": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Espesores Detectados Aristas",
+          "type": "array"
+        }
+      },
+      "title": "ResumenCuantitativo",
+      "type": "object"
+    },
+    "TextoEvidencia": {
+      "properties": {
+        "texto": {
+          "title": "Texto",
+          "type": "string"
+        },
+        "posicion": {
+          "$ref": "#/$defs/Punto3D"
+        },
+        "altura": {
+          "default": 0.0,
+          "title": "Altura",
+          "type": "number"
+        },
+        "rotacion": {
+          "default": 0.0,
+          "title": "Rotacion",
+          "type": "number"
+        },
+        "capa": {
+          "default": "0",
+          "title": "Capa",
+          "type": "string"
+        },
+        "origen_extraccion": {
+          "description": "dxf_entity, pdf_text, ocr",
+          "title": "Origen Extraccion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "texto",
+        "posicion",
+        "origen_extraccion"
+      ],
+      "title": "TextoEvidencia",
+      "type": "object"
+    }
+  },
+  "description": "Salida estructurada del Agente Analista CAD (evidencia.json).",
+  "properties": {
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "archivo_origen": {
+      "title": "Archivo Origen",
+      "type": "string"
+    },
+    "tipo_archivo": {
+      "description": "dxf, pdf_vectorial, raster_ocr",
+      "title": "Tipo Archivo",
+      "type": "string"
+    },
+    "unidades": {
+      "default": "mm",
+      "title": "Unidades",
+      "type": "string"
+    },
+    "capas_encontradas": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Capas Encontradas",
+      "type": "array"
+    },
+    "lineas": {
+      "items": {
+        "$ref": "#/$defs/LineaEvidencia"
+      },
+      "title": "Lineas",
+      "type": "array"
+    },
+    "arcos": {
+      "items": {
+        "$ref": "#/$defs/ArcoEvidencia"
+      },
+      "title": "Arcos",
+      "type": "array"
+    },
+    "polilineas": {
+      "items": {
+        "$ref": "#/$defs/PolilineaEvidencia"
+      },
+      "title": "Polilineas",
+      "type": "array"
+    },
+    "textos": {
+      "items": {
+        "$ref": "#/$defs/TextoEvidencia"
+      },
+      "title": "Textos",
+      "type": "array"
+    },
+    "deteccion_isometrica": {
+      "$ref": "#/$defs/DeteccionIsometrica"
+    },
+    "resumen": {
+      "$ref": "#/$defs/ResumenCuantitativo"
+    },
+    "advertencias_extraccion": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Advertencias Extraccion",
+      "type": "array"
+    }
+  },
+  "required": [
+    "job_id",
+    "archivo_origen",
+    "tipo_archivo"
+  ],
+  "title": "EvidenciaResult",
+  "type": "object"
+}

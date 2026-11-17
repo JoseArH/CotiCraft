@@ -1,0 +1,152 @@
+from __future__ import annotations
+
+import base64
+import json
+import re
+from typing import Any, Dict, Optional, Type, TypeVar
+from openai import OpenAI
+from pydantic import BaseModel, ValidationError
+
+from .base import BaseAIProvider
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class OpenAICompatibleProvider(BaseAIProvider):
+    """Proveedor genérico para cualquier endpoint compatible con la API de OpenAI.
+    
+    Cubre:
+    - Modelos locales en Ollama (http://localhost:11434/v1)
+    - Modelos locales en LM Studio (http://localhost:1234/v1)
+    - OpenAI oficial (https://api.openai.com/v1)
+    - Google Gemini (https://generativelanguage.googleapis.com/v1beta/openai/)
+    - vLLM, LocalAI, TGI, etc.
+    """
+
+    def __init__(
+        self,
+        base_url: str,
+        api_key: str,
+        model: str,
+        timeout: float = 120.0,
+    ):
+        self.client = OpenAI(base_url=base_url, api_key=api_key or "not-needed", timeout=timeout)
+        self.model = model
+
+    def generate_text(
+        self,
+        prompt: str,
+        system_prompt: str = "",
+        temperature: float = 0.1,
+    ) -> str:
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=messages,
+            temperature=temperature,
+        )
+        return response.choices[0].message.content or ""
+
+    def analyze_image(
+        self,
+        image_bytes: bytes,
+        prompt: str,
+        system_prompt: str = "",
+        mime_type: str = "image/png",
+        temperature: float = 0.1,
+    ) -> str:
+        b64 = base64.b64encode(image_bytes).decode("utf-8")
+        data_uri = f"data:{mime_type};base64,{b64}"
+
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+
+        user_content: list[dict[str, Any]] = [
+            {"type": "text", "text": prompt},
+            {
+                "type": "image_url",
+                "image_url": {"url": data_uri},
+            },
+        ]
+        messages.append({"role": "user", "content": user_content})
+
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=messages,
+            temperature=temperature,
+        )
+        return response.choices[0].message.content or ""
+
+    def analyze_image_structured(
+        self,
+        image_bytes: bytes,
+        prompt: str,
+        response_model: Type[T],
+        system_prompt: str = "",
+        mime_type: str = "image/png",
+        temperature: float = 0.1,
+    ) -> T:
+        schema_json = json.dumps(response_model.model_json_schema(), indent=2, ensure_ascii=False)
+        augmented_prompt = (
+            f"{prompt}\n\n"
+            f"IMPORTANTE: Debes responder ÚNICAMENTE con un objeto JSON válido que cumpla estrictamente con este JSON Schema:\n"
+            f"```json\n{schema_json}\n```\n"
+            f"No agregues texto explicativo antes ni después del bloque JSON."
+        )
+        raw_text = self.analyze_image(
+            image_bytes=image_bytes,
+            prompt=augmented_prompt,
+            system_prompt=system_prompt,
+            mime_type=mime_type,
+            temperature=temperature,
+        )
+        return self._parse_json_to_model(raw_text, response_model)
+
+    def generate_structured(
+        self,
+        prompt: str,
+        response_model: Type[T],
+        system_prompt: str = "",
+        temperature: float = 0.1,
+    ) -> T:
+        schema_json = json.dumps(response_model.model_json_schema(), indent=2, ensure_ascii=False)
+        augmented_prompt = (
+            f"{prompt}\n\n"
+            f"IMPORTANTE: Responde ÚNICAMENTE con un JSON válido que cumpla con este JSON Schema:\n"
+            f"```json\n{schema_json}\n```\n"
+            f"Sin comentarios adicionales."
+        )
+        raw_text = self.generate_text(
+            prompt=augmented_prompt,
+            system_prompt=system_prompt,
+            temperature=temperature,
+        )
+        return self._parse_json_to_model(raw_text, response_model)
+
+    @staticmethod
+    def _parse_json_to_model(text: str, model_cls: Type[T]) -> T:
+        """Extrae y valida JSON incluso si el modelo incluye markdown backticks."""
+        cleaned = text.strip()
+        # Eliminar bloques markdown ```json ... ``` si existen
+        match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", cleaned)
+        if match:
+            cleaned = match.group(1).strip()
+        
+        try:
+            data = json.loads(cleaned)
+            return model_cls.model_validate(data)
+        except (json.JSONDecodeError, ValidationError) as e:
+            # Intento de rescate si hay caracteres antes o después
+            json_candidate = re.search(r"(\{[\s\S]*\}|\[[\s\S]*\])", cleaned)
+            if json_candidate:
+                try:
+                    data = json.loads(json_candidate.group(1))
+                    return model_cls.model_validate(data)
+                except Exception:
+                    pass
+            raise ValueError(f"Fallo al parsear respuesta a {model_cls.__name__}: {e}\nTexto recibido:\n{text[:500]}")

@@ -1,0 +1,431 @@
+{
+  "$defs": {
+    "BoundingBox": {
+      "description": "Coordenadas normalizadas [0, 1] respecto a la imagen (ymin, xmin, ymax, xmax).",
+      "properties": {
+        "ymin": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Ymin",
+          "type": "number"
+        },
+        "xmin": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Xmin",
+          "type": "number"
+        },
+        "ymax": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Ymax",
+          "type": "number"
+        },
+        "xmax": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Xmax",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ymin",
+        "xmin",
+        "ymax",
+        "xmax"
+      ],
+      "title": "BoundingBox",
+      "type": "object"
+    },
+    "CotaDetectada": {
+      "properties": {
+        "id": {
+          "description": "ID de la cota (ej. cota_1, cota_longitud_total)",
+          "title": "Id",
+          "type": "string"
+        },
+        "texto_crudo": {
+          "description": "Texto literal leído en el plano (ej. '78', 'φ4', '135°')",
+          "title": "Texto Crudo",
+          "type": "string"
+        },
+        "valor_numerico": {
+          "description": "Valor numérico interpretado",
+          "title": "Valor Numerico",
+          "type": "number"
+        },
+        "unidad": {
+          "default": "mm",
+          "description": "Unidad de medida (mm, grados, etc.)",
+          "title": "Unidad",
+          "type": "string"
+        },
+        "tipo": {
+          "$ref": "#/$defs/TipoCota"
+        },
+        "vista_asociada": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ID de la vista en la que aparece la cota",
+          "title": "Vista Asociada"
+        },
+        "geometria_medida": {
+          "description": "Descripción precisa del elemento que mide (ej. 'ancho interior perfil en U')",
+          "title": "Geometria Medida",
+          "type": "string"
+        },
+        "confianza": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confianza",
+          "type": "number"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoundingBox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "texto_crudo",
+        "valor_numerico",
+        "tipo",
+        "geometria_medida",
+        "confianza"
+      ],
+      "title": "CotaDetectada",
+      "type": "object"
+    },
+    "CuadroRotulacion": {
+      "properties": {
+        "titulo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Titulo"
+        },
+        "material": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Material"
+        },
+        "tratamiento": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tratamiento"
+        },
+        "escala": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Escala"
+        },
+        "autor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Autor"
+        },
+        "fecha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fecha"
+        },
+        "numero_plano": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numero Plano"
+        },
+        "institucion_o_empresa": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Institucion O Empresa"
+        },
+        "confianza": {
+          "default": 0.8,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confianza",
+          "type": "number"
+        }
+      },
+      "title": "CuadroRotulacion",
+      "type": "object"
+    },
+    "InconsistenciaPercepcion": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "descripcion": {
+          "title": "Descripcion",
+          "type": "string"
+        },
+        "severidad": {
+          "default": "media",
+          "description": "alta, media, baja",
+          "title": "Severidad",
+          "type": "string"
+        },
+        "elementos_involucrados": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Elementos Involucrados",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "descripcion"
+      ],
+      "title": "InconsistenciaPercepcion",
+      "type": "object"
+    },
+    "SimboloNota": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "tipo": {
+          "description": "acabado, soldadura, doblado, tolerancia, nota_general",
+          "title": "Tipo",
+          "type": "string"
+        },
+        "texto": {
+          "title": "Texto",
+          "type": "string"
+        },
+        "vista_asociada": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vista Asociada"
+        },
+        "confianza": {
+          "default": 0.8,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confianza",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "tipo",
+        "texto"
+      ],
+      "title": "SimboloNota",
+      "type": "object"
+    },
+    "TipoCota": {
+      "enum": [
+        "longitud",
+        "diametro",
+        "radio",
+        "angulo",
+        "espesor",
+        "distancia_entre_centros",
+        "otro"
+      ],
+      "title": "TipoCota",
+      "type": "string"
+    },
+    "TipoVista": {
+      "enum": [
+        "planta",
+        "alzado",
+        "lateral_izquierda",
+        "lateral_derecha",
+        "isometrica",
+        "corte",
+        "detalle",
+        "desconocida"
+      ],
+      "title": "TipoVista",
+      "type": "string"
+    },
+    "VistaDetectada": {
+      "properties": {
+        "id": {
+          "description": "Identificador único de la vista (ej. vista_planta, vista_alzado)",
+          "title": "Id",
+          "type": "string"
+        },
+        "tipo": {
+          "$ref": "#/$defs/TipoVista"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoundingBox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rotacion_grados": {
+          "default": 0.0,
+          "description": "Rotación de la vista respecto a la orientación estándar",
+          "title": "Rotacion Grados",
+          "type": "number"
+        },
+        "confianza": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confianza",
+          "type": "number"
+        },
+        "descripcion": {
+          "default": "",
+          "description": "Descripción visual de la vista y componentes visibles",
+          "title": "Descripcion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "tipo",
+        "confianza"
+      ],
+      "title": "VistaDetectada",
+      "type": "object"
+    }
+  },
+  "description": "Salida estructurada del Agente de Percepción Visual (percepcion.json).",
+  "properties": {
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "archivo_origen": {
+      "title": "Archivo Origen",
+      "type": "string"
+    },
+    "orientacion_detectada_grados": {
+      "default": 0.0,
+      "description": "Rotación global del plano (0, 90, 180, 270)",
+      "title": "Orientacion Detectada Grados",
+      "type": "number"
+    },
+    "cuadro_rotulacion": {
+      "$ref": "#/$defs/CuadroRotulacion"
+    },
+    "vistas": {
+      "items": {
+        "$ref": "#/$defs/VistaDetectada"
+      },
+      "title": "Vistas",
+      "type": "array"
+    },
+    "cotas": {
+      "items": {
+        "$ref": "#/$defs/CotaDetectada"
+      },
+      "title": "Cotas",
+      "type": "array"
+    },
+    "simbolos_y_notas": {
+      "items": {
+        "$ref": "#/$defs/SimboloNota"
+      },
+      "title": "Simbolos Y Notas",
+      "type": "array"
+    },
+    "inconsistencias_detectadas": {
+      "items": {
+        "$ref": "#/$defs/InconsistenciaPercepcion"
+      },
+      "title": "Inconsistencias Detectadas",
+      "type": "array"
+    },
+    "observaciones_generales": {
+      "default": "",
+      "title": "Observaciones Generales",
+      "type": "string"
+    }
+  },
+  "required": [
+    "job_id",
+    "archivo_origen"
+  ],
+  "title": "PercepcionResult",
+  "type": "object"
+}

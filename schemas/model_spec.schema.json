@@ -1,0 +1,473 @@
+{
+  "$defs": {
+    "Ambiguedad": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "descripcion": {
+          "title": "Descripcion",
+          "type": "string"
+        },
+        "como_se_estimo_o_midio": {
+          "title": "Como Se Estimo O Midio",
+          "type": "string"
+        },
+        "valor_estimado": {
+          "title": "Valor Estimado"
+        },
+        "opciones_posibles": {
+          "items": {},
+          "title": "Opciones Posibles",
+          "type": "array"
+        },
+        "impacto": {
+          "default": "medio",
+          "description": "critico, alto, medio, bajo",
+          "title": "Impacto",
+          "type": "string"
+        },
+        "requiere_confirmacion_usuario": {
+          "default": true,
+          "title": "Requiere Confirmacion Usuario",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "descripcion",
+        "como_se_estimo_o_midio",
+        "valor_estimado"
+      ],
+      "title": "Ambiguedad",
+      "type": "object"
+    },
+    "Contradiccion": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "elemento": {
+          "title": "Elemento",
+          "type": "string"
+        },
+        "fuente_a": {
+          "$ref": "#/$defs/FuenteDato"
+        },
+        "fuente_b": {
+          "$ref": "#/$defs/FuenteDato"
+        },
+        "diferencia": {
+          "title": "Diferencia",
+          "type": "string"
+        },
+        "resolucion_propuesta": {
+          "title": "Resolucion Propuesta",
+          "type": "string"
+        },
+        "estado": {
+          "default": "pendiente_confirmacion",
+          "description": "pendiente_confirmacion | confirmada | resuelta",
+          "title": "Estado",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "elemento",
+        "fuente_a",
+        "fuente_b",
+        "diferencia",
+        "resolucion_propuesta"
+      ],
+      "title": "Contradiccion",
+      "type": "object"
+    },
+    "EspecificacionMaterial": {
+      "properties": {
+        "tipo": {
+          "default": "chapa_metalica",
+          "description": "chapa_metalica | solido_mecanizado | plastico",
+          "title": "Tipo",
+          "type": "string"
+        },
+        "nombre": {
+          "default": "Acero Cool Rolled",
+          "description": "Nombre del material especificado",
+          "title": "Nombre",
+          "type": "string"
+        },
+        "espesor": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Espesor nominal o parámetro 'T'",
+          "title": "Espesor"
+        },
+        "k_factor": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0.44,
+          "description": "Factor K de doblado",
+          "title": "K Factor"
+        },
+        "radio_doblado_interior": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 2.0,
+          "description": "Radio interior de doblez",
+          "title": "Radio Doblado Interior"
+        },
+        "desahogo_esquinas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "tear",
+          "description": "notch | round | rectangular | tear",
+          "title": "Desahogo Esquinas"
+        },
+        "origen_espesor": {
+          "$ref": "#/$defs/OrigenDato",
+          "default": "supuesto"
+        }
+      },
+      "required": [
+        "espesor"
+      ],
+      "title": "EspecificacionMaterial",
+      "type": "object"
+    },
+    "FuenteDato": {
+      "properties": {
+        "origen": {
+          "title": "Origen",
+          "type": "string"
+        },
+        "valor": {
+          "title": "Valor"
+        },
+        "referencia": {
+          "title": "Referencia",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origen",
+        "valor",
+        "referencia"
+      ],
+      "title": "FuenteDato",
+      "type": "object"
+    },
+    "OperacionParametrica": {
+      "properties": {
+        "id": {
+          "description": "ID único secuencial de la operación (ej. op_01_sketch_base)",
+          "title": "Id",
+          "type": "string"
+        },
+        "tipo": {
+          "$ref": "#/$defs/TipoOperacion"
+        },
+        "descripcion": {
+          "title": "Descripcion",
+          "type": "string"
+        },
+        "plano_o_cara": {
+          "default": "XY",
+          "description": "Plano de referencia ('XY', 'XZ', 'YZ') o cara del modelo",
+          "title": "Plano O Cara",
+          "type": "string"
+        },
+        "parametros": {
+          "additionalProperties": true,
+          "description": "Parámetros específicos de la operación",
+          "title": "Parametros",
+          "type": "object"
+        },
+        "expresiones_referenciadas": {
+          "description": "Parámetros usados en fórmulas",
+          "items": {
+            "type": "string"
+          },
+          "title": "Expresiones Referenciadas",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "tipo",
+        "descripcion"
+      ],
+      "title": "OperacionParametrica",
+      "type": "object"
+    },
+    "OrigenDato": {
+      "enum": [
+        "usuario",
+        "cotas_plano",
+        "geometria_vectorial",
+        "ocr",
+        "vision",
+        "supuesto"
+      ],
+      "title": "OrigenDato",
+      "type": "string"
+    },
+    "ParametroNombrado": {
+      "properties": {
+        "nombre": {
+          "description": "Nombre del parámetro (ej. 'W', 'H', 'L', 'T', 'R_DOBLEZ', 'DIA_AGUJERO')",
+          "title": "Nombre",
+          "type": "string"
+        },
+        "valor": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Valor numérico o expresión (ej. 40.0, 'W - 2*T')",
+          "title": "Valor"
+        },
+        "unidad": {
+          "default": "mm",
+          "description": "mm, deg, etc.",
+          "title": "Unidad",
+          "type": "string"
+        },
+        "origen": {
+          "$ref": "#/$defs/OrigenDato"
+        },
+        "confianza": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confianza",
+          "type": "number"
+        },
+        "descripcion": {
+          "default": "",
+          "description": "Significado del parámetro",
+          "title": "Descripcion",
+          "type": "string"
+        },
+        "expresion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expresion"
+        }
+      },
+      "required": [
+        "nombre",
+        "valor",
+        "origen",
+        "confianza"
+      ],
+      "title": "ParametroNombrado",
+      "type": "object"
+    },
+    "SistemaCoordenadas": {
+      "properties": {
+        "origen": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Origen",
+          "type": "array"
+        },
+        "eje_x": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Eje X",
+          "type": "array"
+        },
+        "eje_y": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Eje Y",
+          "type": "array"
+        },
+        "eje_z": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Eje Z",
+          "type": "array"
+        }
+      },
+      "title": "SistemaCoordenadas",
+      "type": "object"
+    },
+    "Supuesto": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "parametro_afectado": {
+          "title": "Parametro Afectado",
+          "type": "string"
+        },
+        "valor_asumido": {
+          "title": "Valor Asumido"
+        },
+        "justificacion": {
+          "title": "Justificacion",
+          "type": "string"
+        },
+        "nivel_confianza": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Nivel Confianza",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "parametro_afectado",
+        "valor_asumido",
+        "justificacion",
+        "nivel_confianza"
+      ],
+      "title": "Supuesto",
+      "type": "object"
+    },
+    "TipoOperacion": {
+      "enum": [
+        "sketch",
+        "extrusion",
+        "doblez",
+        "pestana",
+        "agujero",
+        "corte",
+        "patron",
+        "redondeo",
+        "chaflan"
+      ],
+      "title": "TipoOperacion",
+      "type": "string"
+    }
+  },
+  "description": "Representación Intermedia (model_spec.json).",
+  "properties": {
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "nombre_pieza": {
+      "title": "Nombre Pieza",
+      "type": "string"
+    },
+    "unidades": {
+      "default": "mm",
+      "title": "Unidades",
+      "type": "string"
+    },
+    "reglas_prioridad": {
+      "default": "lo que escribo yo > cotas escritas en el plano > geometría vectorial exacta > medidas por píxel",
+      "title": "Reglas Prioridad",
+      "type": "string"
+    },
+    "sistema_coordenadas": {
+      "$ref": "#/$defs/SistemaCoordenadas"
+    },
+    "material": {
+      "$ref": "#/$defs/EspecificacionMaterial"
+    },
+    "parametros": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ParametroNombrado"
+      },
+      "title": "Parametros",
+      "type": "object"
+    },
+    "operaciones": {
+      "items": {
+        "$ref": "#/$defs/OperacionParametrica"
+      },
+      "title": "Operaciones",
+      "type": "array"
+    },
+    "ambiguedades": {
+      "items": {
+        "$ref": "#/$defs/Ambiguedad"
+      },
+      "title": "Ambiguedades",
+      "type": "array"
+    },
+    "supuestos": {
+      "items": {
+        "$ref": "#/$defs/Supuesto"
+      },
+      "title": "Supuestos",
+      "type": "array"
+    },
+    "contradicciones": {
+      "items": {
+        "$ref": "#/$defs/Contradiccion"
+      },
+      "title": "Contradicciones",
+      "type": "array"
+    },
+    "resumen_para_usuario": {
+      "default": "",
+      "description": "Resumen en lenguaje claro para aprobación previa al 3D",
+      "title": "Resumen Para Usuario",
+      "type": "string"
+    },
+    "aprobado_por_usuario": {
+      "default": false,
+      "title": "Aprobado Por Usuario",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "job_id",
+    "nombre_pieza",
+    "material"
+  ],
+  "title": "ModelSpec",
+  "type": "object"
+}

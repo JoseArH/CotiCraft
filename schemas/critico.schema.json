@@ -1,0 +1,301 @@
+{
+  "$defs": {
+    "ComparacionVista": {
+      "properties": {
+        "vista": {
+          "description": "frente, planta, lateral, isometrica",
+          "title": "Vista",
+          "type": "string"
+        },
+        "ruta_render": {
+          "title": "Ruta Render",
+          "type": "string"
+        },
+        "ruta_referencia_recorte": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruta Referencia Recorte"
+        },
+        "similitud_estimada": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Similitud Estimada",
+          "type": "number"
+        },
+        "coincide_silueta": {
+          "default": true,
+          "title": "Coincide Silueta",
+          "type": "boolean"
+        },
+        "coinciden_agujeros": {
+          "default": true,
+          "title": "Coinciden Agujeros",
+          "type": "boolean"
+        },
+        "discrepancias_visuales": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Discrepancias Visuales",
+          "type": "array"
+        }
+      },
+      "required": [
+        "vista",
+        "ruta_render",
+        "similitud_estimada"
+      ],
+      "title": "ComparacionVista",
+      "type": "object"
+    },
+    "DesviacionDimension": {
+      "properties": {
+        "elemento": {
+          "title": "Elemento",
+          "type": "string"
+        },
+        "valor_esperado": {
+          "title": "Valor Esperado",
+          "type": "number"
+        },
+        "valor_medido": {
+          "title": "Valor Medido",
+          "type": "number"
+        },
+        "error_absoluto_mm": {
+          "title": "Error Absoluto Mm",
+          "type": "number"
+        },
+        "tolerancia_max_mm": {
+          "default": 0.1,
+          "title": "Tolerancia Max Mm",
+          "type": "number"
+        },
+        "dentro_de_tolerancia": {
+          "title": "Dentro De Tolerancia",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "elemento",
+        "valor_esperado",
+        "valor_medido",
+        "error_absoluto_mm",
+        "dentro_de_tolerancia"
+      ],
+      "title": "DesviacionDimension",
+      "type": "object"
+    },
+    "Discrepancia": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "severidad": {
+          "description": "critica, mayor, menor",
+          "title": "Severidad",
+          "type": "string"
+        },
+        "categoria": {
+          "description": "dimensional, visual, topologica, manufacturabilidad",
+          "title": "Categoria",
+          "type": "string"
+        },
+        "descripcion": {
+          "title": "Descripcion",
+          "type": "string"
+        },
+        "elemento_afectado": {
+          "title": "Elemento Afectado",
+          "type": "string"
+        },
+        "valor_actual": {
+          "title": "Valor Actual"
+        },
+        "valor_deseado": {
+          "title": "Valor Deseado"
+        },
+        "accion_correctiva_sugerida": {
+          "title": "Accion Correctiva Sugerida",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "severidad",
+        "categoria",
+        "descripcion",
+        "elemento_afectado",
+        "valor_actual",
+        "valor_deseado",
+        "accion_correctiva_sugerida"
+      ],
+      "title": "Discrepancia",
+      "type": "object"
+    },
+    "VerificacionAgujero": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "posicion_esperada": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Posicion Esperada",
+          "type": "array"
+        },
+        "posicion_medida": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Posicion Medida",
+          "type": "array"
+        },
+        "desviacion_posicion_mm": {
+          "title": "Desviacion Posicion Mm",
+          "type": "number"
+        },
+        "diametro_esperado": {
+          "title": "Diametro Esperado",
+          "type": "number"
+        },
+        "diametro_medido": {
+          "title": "Diametro Medido",
+          "type": "number"
+        },
+        "error_diametro_mm": {
+          "title": "Error Diametro Mm",
+          "type": "number"
+        },
+        "dentro_de_tolerancia": {
+          "title": "Dentro De Tolerancia",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "posicion_esperada",
+        "posicion_medida",
+        "desviacion_posicion_mm",
+        "diametro_esperado",
+        "diametro_medido",
+        "error_diametro_mm",
+        "dentro_de_tolerancia"
+      ],
+      "title": "VerificacionAgujero",
+      "type": "object"
+    }
+  },
+  "description": "Informe del Crítico Visual y Dimensional (critico.json).",
+  "properties": {
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "iteracion": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Iteracion",
+      "type": "integer"
+    },
+    "aprobado": {
+      "title": "Aprobado",
+      "type": "boolean"
+    },
+    "tolerancia_aplicada_mm": {
+      "default": 0.1,
+      "title": "Tolerancia Aplicada Mm",
+      "type": "number"
+    },
+    "bounding_box_modelo": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "dx, dy, dz medidos",
+      "title": "Bounding Box Modelo",
+      "type": "object"
+    },
+    "bounding_box_esperado": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "dx, dy, dz esperados",
+      "title": "Bounding Box Esperado",
+      "type": "object"
+    },
+    "desviaciones_dimensiones": {
+      "items": {
+        "$ref": "#/$defs/DesviacionDimension"
+      },
+      "title": "Desviaciones Dimensiones",
+      "type": "array"
+    },
+    "verificacion_agujeros": {
+      "items": {
+        "$ref": "#/$defs/VerificacionAgujero"
+      },
+      "title": "Verificacion Agujeros",
+      "type": "array"
+    },
+    "volumen_medido_cm3": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Volumen Medido Cm3"
+    },
+    "comparaciones_vistas": {
+      "items": {
+        "$ref": "#/$defs/ComparacionVista"
+      },
+      "title": "Comparaciones Vistas",
+      "type": "array"
+    },
+    "discrepancias": {
+      "items": {
+        "$ref": "#/$defs/Discrepancia"
+      },
+      "title": "Discrepancias",
+      "type": "array"
+    },
+    "instrucciones_para_interprete": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Instrucciones Para Interprete"
+    },
+    "resumen_para_usuario": {
+      "default": "",
+      "title": "Resumen Para Usuario",
+      "type": "string"
+    }
+  },
+  "required": [
+    "job_id",
+    "iteracion",
+    "aprobado"
+  ],
+  "title": "CriticoResult",
+  "type": "object"
+}
