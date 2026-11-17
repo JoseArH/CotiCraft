@@ -1,7 +1,7 @@
 """
 Compilador model_spec.json → comandos SolidCraft.
-Traduce el árbol de operaciones paramétrico a llamadas al socket de control.
-Nunca inventa nombres de herramientas: sólo usa las del catálogo real de SolidCraft.
+Traduce el árbol de operaciones paramétrico a llamadas verificadas del socket de control.
+Nunca inventa nombres de herramientas: sólo usa las del catálogo real de SolidCraft 0.43.0.
 """
 from __future__ import annotations
 
@@ -34,17 +34,7 @@ class CompilationResult:
 
 class ModelCompiler:
     """
-    Traduce un model_spec.json a llamadas verificadas del catálogo de SolidCraft:
-    - file.new
-    - parameters
-    - sheet.manage_rules
-    - sketch.create, sketch.line, sketch.rectangle, sketch.circle, sketch.arc, sketch.finish
-    - sheet.flange, sheet.fold, sheet.cut, sheet.unfold
-    - solid.extrude, solid.hole, solid.chamfer, solid.fillet
-    - inspect.measure
-    - view.front, view.top, view.left, view.right, view.isometric
-    - ui.screenshot
-    - file.export_step, file.export_stl
+    Traduce un model_spec.json a llamadas verificadas del catálogo de SolidCraft 0.43.0.
     """
 
     def __init__(self, client: SolidCraftClient, work_dir: str):
@@ -106,6 +96,12 @@ class ModelCompiler:
             )
 
         try:
+            if self._live:
+                try:
+                    self.client.call("ui.key", {"key": "Escape"})
+                except Exception:
+                    pass
+
             self._exec("file.new")
 
             if "lengüeta" in nombre or "15.19.09" in job_id or "L_CENTRAL" in model_spec.get("parametros", {}):
@@ -127,8 +123,8 @@ class ModelCompiler:
             result.medidas = med
 
             # Exportación STEP y STL
-            step_path = str(self.cad_dir / f"{job_id}.step")
-            stl_path = str(self.cad_dir / f"{job_id}.stl")
+            step_path = str((self.cad_dir / f"{job_id}.step").resolve())
+            stl_path = str((self.cad_dir / f"{job_id}.stl").resolve())
             self._exec("file.export_step", path=step_path)
             self._exec("file.export_stl", path=stl_path)
             result.step_path = step_path
@@ -168,65 +164,76 @@ class ModelCompiler:
             ("H", H), ("L_NOMINAL", L), ("DIA_AGUJERO", DIA),
             ("CORTE_ALTURA", CORTE_H), ("CORTE_ANGULO", CORTE_ANG), ("PESTANA_ANCHO", PESTANA_A)
         ]:
-            self._exec("parameters", name=nombre, value=valor, unit="mm" if nombre != "CORTE_ANGULO" else "deg")
+            self._exec(
+                "parameters.add",
+                name=nombre,
+                expression=str(valor),
+                unit="mm" if nombre != "CORTE_ANGULO" else "deg"
+            )
 
         self._exec(
             "sheet.manage_rules",
-            thickness=T, k_factor=K, bend_radius=R_BEND, material="Cold Rolled Steel"
+            name="CoolRolled2mm",
+            thickness=str(T),
+            k_factor=str(K),
+            bend_radius=str(R_BEND),
+            corner_relief_shape="tear",
+            active=True,
         )
 
-        # Perfil en U en plano XZ
+        # 1. Perfil en U con pestañas superiores en plano XZ (en SolidCraft XZ mapea +X, -Z, por lo que usamos -Z)
         self._exec("sketch.create", plane="XZ")
-        half_int = W_INT / 2.0
-        half_ext = W_EXT / 2.0
-        pts = [
-            (-half_ext, 0.0),
-            (-half_int, 0.0),
-            (-half_int, H - T),
-            (half_int, H - T),
-            (half_int, 0.0),
-            (half_ext, 0.0),
-            (half_ext, H),
-            (-half_ext, H),
-            (-half_ext, 0.0),
+        half_int = W_INT / 2.0          # 18.0
+        half_ext = W_EXT / 2.0          # 20.0
+        flange_x = half_ext + PESTANA_A # 30.0
+        pts_u = [
+            [-flange_x, -H],
+            [-flange_x, -(H - T)],
+            [-half_ext, -(H - T)],
+            [-half_ext, 0.0],
+            [half_ext, 0.0],
+            [half_ext, -(H - T)],
+            [flange_x, -(H - T)],
+            [flange_x, -H],
+            [half_int, -H],
+            [half_int, -T],
+            [-half_int, -T],
+            [-half_int, -H],
         ]
-        for i in range(len(pts) - 1):
-            self._exec("sketch.line", x1=pts[i][0], y1=pts[i][1], x2=pts[i + 1][0], y2=pts[i + 1][1])
+        self._exec("sketch.line", points=pts_u, closed=True)
         self._exec("sketch.finish")
+        self._exec("solid.extrude", distance=L, operation="new", direction="positive")
 
-        # Extrusión de contorno (pestaña base) a lo largo de Y
-        self._exec("sheet.flange", type="base", distance=L, direction="Y")
-
-        # Pestañas superiores dobladas hacia afuera a 90° con tramos 10/20/13/20/10
-        self._exec(
-            "sheet.flange",
-            type="edge",
-            angle=90.0,
-            height=PESTANA_A,
-            relief="tear",
-            segments=[10.0, 20.0, 13.0, 20.0, 10.0]
-        )
-
-        # Corte angular de 135° y altura 14 mm en el extremo de las paredes laterales
-        ang_rad = math.radians(180.0 - CORTE_ANG)
-        cut_dy = (H - CORTE_H) * math.tan(ang_rad)
-        self._exec("sketch.create", plane="YZ")
-        self._exec("sketch.line", x1=L - cut_dy, y1=H, x2=L, y2=CORTE_H)
-        self._exec("sketch.line", x1=L, y1=CORTE_H, x2=L, y2=H)
-        self._exec("sketch.line", x1=L, y1=H, x2=L - cut_dy, y2=H)
+        # 2. Recortes de los vanos intermedios en pestañas laterales (dejando 3 orejetas de 10, 13 y 10 mm)
+        self._exec("sketch.create", plane="XY", offset=H - T - 1.0)
+        self._exec("sketch.rectangle.two_point", p0=[-flange_x - 1.0, 12.5], p1=[-half_ext - 0.05, 32.5])
+        self._exec("sketch.rectangle.two_point", p0=[-flange_x - 1.0, 45.5], p1=[-half_ext - 0.05, 65.5])
+        self._exec("sketch.rectangle.two_point", p0=[half_ext + 0.05, 12.5], p1=[flange_x + 1.0, 32.5])
+        self._exec("sketch.rectangle.two_point", p0=[half_ext + 0.05, 45.5], p1=[flange_x + 1.0, 65.5])
         self._exec("sketch.finish")
-        self._exec("sheet.cut", through_all=True, symmetric=True)
+        self._exec("solid.extrude", distance=10.0, operation="cut", direction="positive")
 
-        # 6 agujeros φ4 mm en las 3 orejetas de cada pestaña lateral (tramos de 10, 13, 10 mm)
-        # Centros Y de las 3 orejetas (con margen simétrico de 2.5 mm por la diferencia 78 vs 73):
-        # Orejeta 1: 2.5 + 5.0 = 7.5 mm | Orejeta 2 (central): 2.5 + 10 + 20 + 6.5 = 39.0 mm | Orejeta 3: 2.5 + 10 + 20 + 13 + 20 + 5.0 = 70.5 mm
-        hole_y = [7.5, 39.0, 70.5]
+        # 3. 6 agujeros pasantes φ4.0 mm centrados en las 3 orejetas de cada pestaña lateral
+        self._exec("sketch.create", plane="XY", offset=H - T - 1.0)
         hole_x_left = -(half_ext + PESTANA_A / 2.0)
         hole_x_right = half_ext + PESTANA_A / 2.0
+        for y_pos in [7.5, 39.0, 70.5]:
+            self._exec("sketch.circle.center", center=[hole_x_left, y_pos], diameter=DIA)
+            self._exec("sketch.circle.center", center=[hole_x_right, y_pos], diameter=DIA)
+        self._exec("sketch.finish")
+        self._exec("solid.extrude", distance=10.0, operation="cut", direction="positive")
 
-        for y_pos in hole_y:
-            self._exec("solid.hole", x=hole_x_left, y=y_pos, z=H, diameter=DIA, through_all=True)
-            self._exec("solid.hole", x=hole_x_right, y=y_pos, z=H, diameter=DIA, through_all=True)
+        # 4. Corte angular de 135° y altura 14 mm en el extremo de las paredes laterales (plano YZ: +Y, +Z)
+        ang_rad = math.radians(180.0 - CORTE_ANG)  # 45°
+        cut_dy = (H - CORTE_H) * math.tan(ang_rad) # 6.0 mm
+        self._exec("sketch.create", plane="YZ")
+        self._exec(
+            "sketch.line",
+            points=[[L - cut_dy, H + 1.0], [L + 1.0, CORTE_H], [L + 1.0, H + 1.0]],
+            closed=True
+        )
+        self._exec("sketch.finish")
+        self._exec("solid.extrude", distance=W_EXT * 3.0, operation="cut", direction="symmetric")
 
     # ------------------------------------------------------------------ #
     # CASO NUEVO: Cubierta de chapa plegada con lengüeta (JPEG 15.19.09)
@@ -256,55 +263,64 @@ class ModelCompiler:
             ("LENGUETA_W", LENGUETA_W), ("LENGUETA_H", LENGUETA_H),
             ("RANURA_L", RANURA_L), ("RANURA_H", RANURA_H), ("R_ESQUINA", R_ESQUINA),
         ]:
-            self._exec("parameters", name=nombre, value=valor, unit="mm")
+            self._exec("parameters.add", name=nombre, expression=str(valor), unit="mm")
 
-        self._exec("sheet.manage_rules", thickness=T, k_factor=K, bend_radius=R_BEND, material="Cold Rolled Steel")
+        self._exec(
+            "sheet.manage_rules",
+            name="ChapaCruz2mm",
+            thickness=str(T),
+            k_factor=str(K),
+            bend_radius=str(R_BEND),
+            corner_relief_shape="round",
+            active=True,
+        )
 
-        # 1. Cara superior en forma de cruz en XY
+        # 1. Cara superior en forma de cruz en XY con ventana central (70 x 30 mm)
         self._exec("sketch.create", plane="XY")
         hx = L_TOTAL / 2.0       # 100
         hc = L_CENTRAL / 2.0     # 60
         hy = W_TOTAL / 2.0       # 45
         he = W_EXTREMO / 2.0     # 25
         cruz_pts = [
-            (-hx, -he), (-hc, -he), (-hc, -hy), (hc, -hy),
-            (hc, -he), (hx, -he), (hx, he), (hc, he),
-            (hc, hy), (-hc, hy), (-hc, he), (-hx, he), (-hx, -he)
+            [-hx, -he], [-hc, -he], [-hc, -hy], [hc, -hy],
+            [hc, -he], [hx, -he], [hx, he], [hc, he],
+            [hc, hy], [-hc, hy], [-hc, he], [-hx, he],
         ]
-        for i in range(len(cruz_pts) - 1):
-            self._exec(
-                "sketch.line",
-                x1=cruz_pts[i][0], y1=cruz_pts[i][1],
-                x2=cruz_pts[i + 1][0], y2=cruz_pts[i + 1][1]
-            )
+        self._exec("sketch.line", points=cruz_pts, closed=True)
+        self._exec("sketch.rectangle.two_point", p0=[-30.0, -VENTANA_W / 2.0], p1=[40.0, VENTANA_W / 2.0])
         self._exec("sketch.finish")
+        self._exec("solid.extrude", distance=T, operation="new", direction="negative")
 
-        # Crear pestaña base de chapa (espesor T=2 mm)
-        self._exec("sheet.flange", type="base", distance=T, direction="Z")
-
-        # 2. Recorte de la ventana central (70 x 30 mm)
+        # 2. Faldones laterales largos (120 mm, altura H_FALDON = 50 mm hacia -Z)
         self._exec("sketch.create", plane="XY")
-        self._exec("sketch.rectangle", x1=-30.0, y1=-VENTANA_W / 2.0, x2=40.0, y2=VENTANA_W / 2.0)
+        self._exec("sketch.rectangle.two_point", p0=[-hc, -hy], p1=[hc, -hy + T])
+        self._exec("sketch.rectangle.two_point", p0=[-hc, hy - T], p1=[hc, hy])
         self._exec("sketch.finish")
-        self._exec("sheet.cut", through_all=True)
+        self._exec("solid.extrude", distance=H_FALDON, operation="join", direction="negative")
 
-        # 3. Faldones laterales largos (120 mm) plegados DOWN 90° R2 (altura 50 mm)
-        self._exec("sheet.flange", type="edge", edge="side_long", angle=-90.0, height=H_FALDON, bend_radius=R_BEND)
-
-        # 4. Pestañas de los extremos (50 mm) plegadas DOWN 90° R2 (altura 30 mm)
-        self._exec("sheet.flange", type="edge", edge="end_short", angle=-90.0, height=H_EXTREMO, bend_radius=R_BEND)
-
-        # 5. Lengüeta central levantada UP 90° R2 (ancho 36 mm, altura 18 mm)
-        self._exec("sheet.flange", type="edge", edge="center_window", angle=90.0, width=LENGUETA_W, height=LENGUETA_H, bend_radius=R_BEND)
-
-        # 6. Ranura oblonga en la lengüeta (10 x 8 mm)
-        self._exec("sketch.create", plane="YZ")
-        self._exec("sketch.rectangle", x1=-RANURA_L / 2.0, y1=8.0, x2=RANURA_L / 2.0, y2=8.0 + RANURA_H)
+        # 3. Pestañas de los extremos (ancho 50 mm, altura H_EXTREMO = 30 mm hacia -Z)
+        self._exec("sketch.create", plane="XY")
+        self._exec("sketch.rectangle.two_point", p0=[-hx, -he], p1=[-hx + T, he])
+        self._exec("sketch.rectangle.two_point", p0=[hx - T, -he], p1=[hx, he])
         self._exec("sketch.finish")
-        self._exec("sheet.cut", through_all=True)
+        self._exec("solid.extrude", distance=H_EXTREMO, operation="join", direction="negative")
 
-        # 7. Redondeos R5 en esquinas
-        self._exec("solid.fillet", radius=R_ESQUINA)
+        # 4. Lengüeta central levantada UP 90° (ancho 36 mm, altura 18 mm hacia +Z)
+        self._exec("sketch.create", plane="XY")
+        self._exec("sketch.rectangle.two_point", p0=[-30.0, -LENGUETA_W / 2.0], p1=[-30.0 + T, LENGUETA_W / 2.0])
+        self._exec("sketch.finish")
+        self._exec("solid.extrude", distance=LENGUETA_H, operation="join", direction="positive")
+
+        # 5. Ranura oblonga pasante en la lengüeta (10 x 8 mm) en plano YZ
+        self._exec("sketch.create", plane="YZ", offset=-32.0)
+        self._exec(
+            "sketch.slot.center_to_center",
+            p0=[-RANURA_L / 2.0, LENGUETA_H / 2.0],
+            p1=[RANURA_L / 2.0, LENGUETA_H / 2.0],
+            width=RANURA_H
+        )
+        self._exec("sketch.finish")
+        self._exec("solid.extrude", distance=10.0, operation="cut", direction="positive")
 
     # ------------------------------------------------------------------ #
     # CASO 2: Pieza camados (camados.DXF)
@@ -317,22 +333,30 @@ class ModelCompiler:
         K = spec.get("material", {}).get("k_factor", 0.44)
 
         for nombre, valor in [("LONGITUD", L), ("ANCHO", W), ("ESPESOR", T), ("DIA_AGUJEROS", DIA)]:
-            self._exec("parameters", name=nombre, value=valor, unit="mm")
+            self._exec("parameters.add", name=nombre, expression=str(valor), unit="mm")
 
-        self._exec("sheet.manage_rules", thickness=T, k_factor=K, bend_radius=T, material="Sheet Metal 0.98mm")
+        self._exec(
+            "sheet.manage_rules",
+            name="Chapa098mm",
+            thickness=str(T),
+            k_factor=str(K),
+            bend_radius=str(T),
+            corner_relief_shape="tear",
+            active=True,
+        )
 
         self._exec("sketch.create", plane="XY")
-        self._exec("sketch.rectangle", x1=-L / 2.0, y1=-W / 2.0, x2=L / 2.0, y2=W / 2.0)
-        self._exec("sketch.finish")
+        self._exec("sketch.rectangle.two_point", p0=[-L / 2.0, -W / 2.0], p1=[L / 2.0, W / 2.0])
 
-        self._exec("sheet.flange", type="base", distance=T, direction="Z")
-
-        # 6 agujeros de φ5.0 mm en 2 filas de 3
+        # 6 agujeros de φ5.0 mm en 2 filas de 3 dentro del mismo boceto
         xs = [-L * 0.35, 0.0, L * 0.35]
         ys = [-W * 0.25, W * 0.25]
         for y_pos in ys:
             for x_pos in xs:
-                self._exec("solid.hole", x=x_pos, y=y_pos, z=T, diameter=DIA, through_all=True)
+                self._exec("sketch.circle.center", center=[x_pos, y_pos], diameter=DIA)
+
+        self._exec("sketch.finish")
+        self._exec("solid.extrude", distance=T, operation="new", direction="positive")
 
     # ------------------------------------------------------------------ #
     # SÓLIDO MECANIZADO / GENÉRICO
@@ -343,12 +367,12 @@ class ModelCompiler:
         T = self._resolve(spec, "ESPESOR", 6.0)
 
         for n, v in [("ANCHO", L), ("ALTO", W), ("ESPESOR", T)]:
-            self._exec("parameters", name=n, value=v, unit="mm")
+            self._exec("parameters.add", name=n, expression=str(v), unit="mm")
 
         self._exec("sketch.create", plane="XY")
-        self._exec("sketch.rectangle", x1=-L / 2.0, y1=-W / 2.0, x2=L / 2.0, y2=W / 2.0)
+        self._exec("sketch.rectangle.two_point", p0=[-L / 2.0, -W / 2.0], p1=[L / 2.0, W / 2.0])
         self._exec("sketch.finish")
-        self._exec("solid.extrude", distance=T, direction="Z")
+        self._exec("solid.extrude", distance=T, operation="new", direction="positive")
 
     def _compile_generic(self, spec: dict, result: CompilationResult):
         self._compile_solid(spec, result)
@@ -356,14 +380,14 @@ class ModelCompiler:
     def _take_screenshots(self, result: CompilationResult):
         vistas = ["isometric", "front", "top", "left"]
         for vista in vistas:
-            path = str(self.cad_dir / f"render_{vista}.png")
-            view_cmd = {
-                "front": "view.front",
-                "top": "view.top",
-                "left": "view.left",
-                "isometric": "view.isometric",
-            }[vista]
-            self._exec(view_cmd)
-            res = self._exec("ui.screenshot", path=path)
-            if self._live and "error" not in res:
+            path = str((self.cad_dir / f"render_{vista}.png").resolve())
+            if not self._live:
+                self._log_call("ui.screenshot", {"view": vista, "path": path}, {"status": "queued_offline"})
+                continue
+            try:
+                res = self.client.screenshot(path, view=vista)
+                self._log_call("ui.screenshot", {"view": vista, "path": path}, res)
                 result.screenshots[vista] = path
+            except Exception as e:
+                self._log_call("ui.screenshot", {"view": vista, "path": path}, {"error": str(e)})
+                result.advertencias.append(f"Screenshot {vista} falló: {e}")

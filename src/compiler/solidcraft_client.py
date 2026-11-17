@@ -4,7 +4,6 @@ Protocolo: JSON-Lines (una línea JSON por mensaje, terminada en \n).
 """
 import json
 import socket
-import time
 import os
 import logging
 from typing import Any, Optional
@@ -30,8 +29,6 @@ def _read_token() -> Optional[str]:
 class SolidCraftClient:
     """
     Cliente para el socket de control de SolidCraft.
-    Cada llamada abre y cierra la conexión (stateless), lo que evita
-    problemas de timeout en sesiones largas.
     """
 
     def __init__(self, host: str = SOLIDCRAFT_HOST, port: int = SOLIDCRAFT_PORT,
@@ -43,8 +40,7 @@ class SolidCraftClient:
         self._token: Optional[str] = None
 
     def _get_token(self) -> str:
-        if not self._token:
-            self._token = _read_token()
+        self._token = _read_token() or self._token
         if not self._token:
             raise RuntimeError(
                 "SolidCraft no está corriendo o el token no existe. "
@@ -57,7 +53,9 @@ class SolidCraftClient:
         return self._id_counter
 
     def is_available(self) -> bool:
-        """Comprueba si SolidCraft está escuchando en el puerto."""
+        """Comprueba si SolidCraft está escuchando en el puerto y el token es accesible."""
+        if not _read_token():
+            return False
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.settimeout(0.5)
         try:
@@ -82,10 +80,10 @@ class SolidCraftClient:
 
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.settimeout(self.timeout)
+        response = {}
         try:
             s.connect((self.host, self.port))
             s.sendall(raw.encode("utf-8"))
-            # Leer respuesta (puede ser multi-línea si el result es grande)
             buf = b""
             while True:
                 chunk = s.recv(65536)
@@ -96,7 +94,7 @@ class SolidCraftClient:
                     response = json.loads(buf.decode("utf-8").strip())
                     break
                 except json.JSONDecodeError:
-                    continue  # seguir leyendo
+                    continue
         finally:
             s.close()
 
@@ -116,46 +114,48 @@ class SolidCraftClient:
         return self.execute("file.new")
 
     def screenshot(self, output_path: str, view: str = "isometric") -> dict:
-        """Captura una vista del modelo a PNG."""
-        # Cambiar vista primero
-        view_cmd = {
-            "front": "view.front",
-            "top": "view.top",
-            "left": "view.left",
-            "right": "view.right",
-            "isometric": "view.isometric",
-        }.get(view, "view.isometric")
-        self.execute(view_cmd)
-        return self.execute("ui.screenshot", path=output_path)
+        """Cambia la vista con view.apply y captura el viewport a PNG mediante ui.screenshot."""
+        view_name = {
+            "front": "front",
+            "top": "top",
+            "left": "left",
+            "right": "right",
+            "isometric": "iso",
+        }.get(view, "iso")
+        self.execute("view.apply", view=view_name)
+        abs_path = str(Path(output_path).resolve())
+        return self.call("ui.screenshot", {"path": abs_path})
 
     def measure(self, body_name: str = "") -> dict:
         """Mide el modelo: bbox, volumen, masa."""
         params = {}
         if body_name:
-            params["body"] = body_name
+            params["bodies"] = [body_name]
         return self.execute("inspect.measure", **params)
 
     def set_parameter(self, name: str, value: float, unit: str = "mm") -> dict:
-        return self.execute("parameters", name=name, value=value, unit=unit)
+        return self.execute("parameters.add", name=name, expression=str(value), unit=unit)
 
     def set_sheet_rules(self, thickness: float, k_factor: float, bend_radius: float,
-                        material: str = "Cold Rolled Steel") -> dict:
+                        name: str = "ReglaChapa") -> dict:
         return self.execute(
             "sheet.manage_rules",
-            thickness=thickness,
-            k_factor=k_factor,
-            bend_radius=bend_radius,
-            material=material,
+            name=name,
+            thickness=str(thickness),
+            k_factor=str(k_factor),
+            bend_radius=str(bend_radius),
+            corner_relief_shape="tear",
+            active=True,
         )
 
     def export_step(self, path: str, body: str = "") -> dict:
-        params = {"path": path}
+        params: dict[str, Any] = {"path": str(Path(path).resolve())}
         if body:
-            params["body"] = body
+            params["bodies"] = [body]
         return self.execute("file.export_step", **params)
 
     def export_stl(self, path: str, body: str = "") -> dict:
-        params = {"path": path}
+        params: dict[str, Any] = {"path": str(Path(path).resolve())}
         if body:
-            params["body"] = body
+            params["bodies"] = [body]
         return self.execute("file.export_stl", **params)
