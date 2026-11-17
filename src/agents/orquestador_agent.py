@@ -58,9 +58,10 @@ class OrquestadorAgent(BaseAgent):
         inputs_dir = job_dir / "inputs"
         inputs_dir.mkdir(parents=True, exist_ok=True)
 
-        # Copiar archivo de entrada
+        # Copiar archivo de entrada sólo si no está ya en el directorio destino
         dest_input = inputs_dir / src_file.name
-        shutil.copy2(src_file, dest_input)
+        if src_file.resolve() != dest_input.resolve():
+            shutil.copy2(src_file, dest_input)
 
         # ------------------------------------------------------------------
         # Paso 1: Agente Analista CAD (Extracción Numérica y Vectorial)

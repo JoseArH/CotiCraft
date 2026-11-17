@@ -105,9 +105,11 @@ class PDFExtractor:
         rendered_png_path = out_folder / f"{self.file_path.stem}_render_p1.png"
         pix = page.get_pixmap(dpi=render_dpi)
         pix.save(str(rendered_png_path))
+        rect_w, rect_h = rect.width, rect.height
+        doc.close()
 
         # 4. Cálculo de Resumen
-        resumen = self._calcular_resumen(lineas, arcos, polilineas, textos, rect.width * pt_to_mm, rect.height * pt_to_mm)
+        resumen = self._calcular_resumen(lineas, arcos, polilineas, textos, rect_w * pt_to_mm, rect_h * pt_to_mm)
 
         evidencia = EvidenciaResult(
             job_id=self.job_id,

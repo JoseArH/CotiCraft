@@ -384,14 +384,21 @@ function showJobDetail(data) {
 
   // TAB AMBIGÜEDADES
   let ambHtml = '';
-  if (ambs.length === 0 && sups.length === 0) {
+  const contras = data.contradicciones || [];
+  if (ambs.length === 0 && sups.length === 0 && contras.length === 0) {
     ambHtml = '<div class="alert alert-success">✅ No se detectaron ambigüedades ni suposiciones.</div>';
   }
+  for (const c of contras) {
+    const txt = typeof c === 'string' ? c : `<strong>${c.elemento || 'Contradicción'}:</strong> ${c.diferencia || ''} <br><small>Propuesta: ${c.resolucion_propuesta || ''}</small>`;
+    ambHtml += `<div class="alert alert-danger">❗ ${txt}</div>`;
+  }
   for (const a of ambs) {
-    ambHtml += `<div class="alert alert-warn">⚠️ ${typeof a === 'string' ? a : JSON.stringify(a)}</div>`;
+    const txt = typeof a === 'string' ? a : `<strong>${a.descripcion || 'Ambigüedad'}:</strong> ${a.como_se_estimo_o_midio || ''} (Propuesto: <code>${a.valor_estimado ?? ''}</code>)`;
+    ambHtml += `<div class="alert alert-warn">⚠️ ${txt}</div>`;
   }
   for (const s of sups) {
-    ambHtml += `<div class="alert alert-info">ℹ️ Supuesto: ${typeof s === 'string' ? s : JSON.stringify(s)}</div>`;
+    const txt = typeof s === 'string' ? s : `<strong>${s.parametro_afectado || ''}:</strong> valor asumido <code>${s.valor_asumido ?? ''}</code> — ${s.justificacion || ''}`;
+    ambHtml += `<div class="alert alert-info">ℹ️ Supuesto — ${txt}</div>`;
   }
 
   // TAB CAD

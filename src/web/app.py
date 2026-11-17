@@ -89,10 +89,11 @@ async def process_file(
     inputs_dir = job_dir / "inputs"
     inputs_dir.mkdir(exist_ok=True)
 
-    # Guardar archivo
+    # Guardar archivo y cerrar el handle de subida inmediatamente
     ext = Path(file.filename).suffix.lower()
     input_path = inputs_dir / file.filename
     content = await file.read()
+    await file.close()
     input_path.write_bytes(content)
     logger.info(f"Archivo recibido: {file.filename} → {input_path}")
 
@@ -123,19 +124,28 @@ async def process_file(
         parametros = {}
         ambiguedades = []
         suposiciones = []
+        contradicciones = []
+        nombre_pieza = job_id
+        tipo_mat = "generico"
         if spec_path.exists():
             spec = json.loads(spec_path.read_text(encoding="utf-8"))
             parametros = spec.get("parametros", {})
             ambiguedades = spec.get("ambiguedades", [])
-            suposiciones = spec.get("suposiciones", [])
+            suposiciones = spec.get("supuestos", spec.get("suposiciones", []))
+            contradicciones = spec.get("contradicciones", [])
+            nombre_pieza = spec.get("nombre_pieza", job_id)
+            tipo_mat = spec.get("material", {}).get("tipo", "generico")
 
         return JSONResponse({
             "job_id": job_id,
+            "nombre_pieza": nombre_pieza,
+            "tipo": tipo_mat,
             "estado": "interpretado",
             "resumen": resumen,
             "parametros": parametros,
             "ambiguedades": ambiguedades,
             "suposiciones": suposiciones,
+            "contradicciones": contradicciones,
             "archivo": file.filename,
         })
 
@@ -164,9 +174,11 @@ async def get_job(job_id: str):
     sp = job_dir / "model_spec.json"
     if sp.exists():
         spec = json.loads(sp.read_text(encoding="utf-8"))
+        result["nombre_pieza"] = spec.get("nombre_pieza", job_id)
         result["parametros"] = spec.get("parametros", {})
         result["ambiguedades"] = spec.get("ambiguedades", [])
-        result["suposiciones"] = spec.get("suposiciones", [])
+        result["suposiciones"] = spec.get("supuestos", spec.get("suposiciones", []))
+        result["contradicciones"] = spec.get("contradicciones", [])
         result["tipo"] = spec.get("material", {}).get("tipo", "generico")
 
     # CAD resultado
