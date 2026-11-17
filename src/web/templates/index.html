@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anti-Lector v1 — Planos a 3D</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --bg2: #1a1d27;
+      --bg3: #232736;
+      --accent: #4f8ef7;
+      --accent2: #6ee7b7;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --border: #2d3748;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+    /* HEADER */
+    header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; gap: 16px; }
+    .logo { font-size: 1.5rem; font-weight: 700; color: var(--accent); letter-spacing: -0.5px; }
+    .logo span { color: var(--accent2); }
+    .status-badge { margin-left: auto; font-size: 0.8rem; padding: 4px 12px; border-radius: 20px; }
+    .status-ok { background: rgba(110,231,183,0.15); color: var(--accent2); border: 1px solid var(--accent2); }
+    .status-warn { background: rgba(251,191,36,0.15); color: var(--warn); border: 1px solid var(--warn); }
+
+    /* LAYOUT */
+    .container { display: grid; grid-template-columns: 380px 1fr; gap: 0; min-height: calc(100vh - 60px); }
+    .panel-left { background: var(--bg2); border-right: 1px solid var(--border); padding: 24px; overflow-y: auto; }
+    .panel-right { padding: 24px; overflow-y: auto; }
+
+    /* SECCIONES */
+    .section { margin-bottom: 24px; }
+    .section-title { font-size: 0.75rem; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+
+    /* UPLOAD ZONE */
+    .upload-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 32px 16px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--bg3); }
+    .upload-zone:hover, .upload-zone.drag-over { border-color: var(--accent); background: rgba(79,142,247,0.08); }
+    .upload-zone input { display: none; }
+    .upload-icon { font-size: 2.5rem; margin-bottom: 8px; }
+    .upload-hint { color: var(--text2); font-size: 0.85rem; }
+    .upload-hint strong { color: var(--text); }
+    .file-selected { margin-top: 10px; padding: 8px 12px; background: rgba(79,142,247,0.12); border-radius: 6px; font-size: 0.85rem; color: var(--accent); }
+
+    /* TEXTAREA */
+    textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); padding: 12px; font-size: 0.9rem; resize: vertical; min-height: 90px; font-family: inherit; }
+    textarea:focus { outline: none; border-color: var(--accent); }
+    textarea::placeholder { color: var(--text2); }
+
+    /* BOTONES */
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: var(--radius); font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.18s; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #3b7de0; }
+    .btn-success { background: var(--accent2); color: #0f1117; }
+    .btn-success:hover { background: #4cd4a0; }
+    .btn-warn { background: var(--warn); color: #0f1117; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-full { width: 100%; justify-content: center; }
+
+    /* JOBS LIST */
+    .jobs-list { display: flex; flex-direction: column; gap: 8px; }
+    .job-item { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; transition: all 0.18s; }
+    .job-item:hover, .job-item.active { border-color: var(--accent); background: rgba(79,142,247,0.08); }
+    .job-item-name { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .job-item-meta { font-size: 0.75rem; color: var(--text2); margin-top: 2px; display: flex; gap: 8px; align-items: center; }
+    .tag { padding: 1px 7px; border-radius: 10px; font-size: 0.7rem; font-weight: 600; }
+    .tag-metal { background: rgba(110,231,183,0.15); color: var(--accent2); }
+    .tag-solido { background: rgba(79,142,247,0.15); color: var(--accent); }
+    .tag-cad { background: rgba(251,191,36,0.15); color: var(--warn); }
+
+    /* PANEL DERECHO — DETALLE */
+    .detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .detail-title { font-size: 1.3rem; font-weight: 700; }
+    .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* RESUMEN */
+    .resumen-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; font-size: 0.88rem; line-height: 1.6; white-space: pre-wrap; overflow-x: auto; }
+    .resumen-box h1, .resumen-box h2, .resumen-box h3 { color: var(--accent2); margin: 12px 0 6px; }
+    .resumen-box code { background: var(--bg3); padding: 1px 5px; border-radius: 4px; font-size: 0.82rem; }
+    .resumen-box ul { padding-left: 18px; }
+    .resumen-box li { margin-bottom: 3px; }
+
+    /* PARÁMETROS */
+    .params-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .param-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .param-name { font-size: 0.75rem; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; }
+    .param-input { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 6px 10px; font-size: 0.95rem; }
+    .param-input:focus { outline: none; border-color: var(--accent); }
+    .param-meta { font-size: 0.7rem; color: var(--text2); margin-top: 4px; display: flex; justify-content: space-between; }
+    .conf-high { color: var(--accent2); }
+    .conf-med { color: var(--warn); }
+    .conf-low { color: var(--danger); }
+
+    /* ALERTAS */
+    .alert { border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; font-size: 0.88rem; }
+    .alert-warn { background: rgba(251,191,36,0.1); border-left: 3px solid var(--warn); color: var(--warn); }
+    .alert-danger { background: rgba(248,113,113,0.1); border-left: 3px solid var(--danger); color: var(--danger); }
+    .alert-success { background: rgba(110,231,183,0.1); border-left: 3px solid var(--accent2); color: var(--accent2); }
+    .alert-info { background: rgba(79,142,247,0.1); border-left: 3px solid var(--accent); color: var(--accent); }
+
+    /* RENDERS */
+    .renders-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .render-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .render-card img { width: 100%; display: block; background: #fff; min-height: 120px; object-fit: contain; }
+    .render-card-label { padding: 8px 12px; font-size: 0.75rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* LOADER */
+    .loader { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* TABS */
+    .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .tab { padding: 8px 16px; font-size: 0.85rem; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; transition: all 0.15s; }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* PLACEHOLDER */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text2); }
+    .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+
+    /* PROGRESS */
+    .progress-steps { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+    .step { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+    .step-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+    .step-dot.done { background: var(--accent2); }
+    .step-dot.active { background: var(--accent); animation: pulse 1s infinite; }
+    .step-dot.error { background: var(--danger); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+    /* RESPONSIVE */
+    @media (max-width: 800px) {
+      .container { grid-template-columns: 1fr; }
+      .panel-left { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Anti<span>-Lector</span> v1</div>
+  <span style="color:var(--text2);font-size:0.85rem;">Planos técnicos → Modelos 3D paramétricos</span>
+  <div id="scStatus" class="status-badge status-warn">SolidCraft: comprobando...</div>
+</header>
+
+<div class="container">
+  <!-- PANEL IZQUIERDO -->
+  <aside class="panel-left">
+
+    <!-- CARGA DE ARCHIVO -->
+    <div class="section">
+      <div class="section-title">📂 Cargar plano</div>
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon">🗂️</div>
+        <div class="upload-hint"><strong>Haga clic o arrastre</strong> un archivo</div>
+        <div class="upload-hint" style="margin-top:4px;">DXF · PDF · PNG · JPEG</div>
+        <input type="file" id="fileInput" accept=".dxf,.pdf,.png,.jpg,.jpeg">
+        <div id="fileName" class="file-selected" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- ESPECIFICACIONES -->
+    <div class="section">
+      <div class="section-title">📝 Especificaciones adicionales</div>
+      <textarea id="specs" placeholder="Ej: espesor 2mm, radio de doblez 2mm, escala 1:1, agujeros roscados M4..."></textarea>
+    </div>
+
+    <!-- BOTÓN PROCESAR -->
+    <div class="section">
+      <button class="btn btn-primary btn-full" id="btnProcess" onclick="processFile()">
+        <span>🔍</span> Analizar plano
+      </button>
+    </div>
+
+    <!-- SEPARADOR -->
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
+
+    <!-- JOBS RECIENTES -->
+    <div class="section">
+      <div class="section-title" style="display:flex;justify-content:space-between;">
+        <span>📋 Planos procesados</span>
+        <span style="cursor:pointer;color:var(--accent);" onclick="loadJobs()">↻</span>
+      </div>
+      <div class="jobs-list" id="jobsList">
+        <div class="empty-state" style="padding:20px;font-size:0.82rem;">Cargando...</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- PANEL DERECHO -->
+  <main class="panel-right" id="mainPanel">
+    <div class="empty-state">
+      <div class="empty-icon">📐</div>
+      <div style="font-size:1.1rem;font-weight:600;margin-bottom:8px;">Bienvenido a Anti-Lector</div>
+      <div>Cargue un plano técnico para comenzar el análisis.</div>
+      <div style="margin-top:20px;font-size:0.82rem;color:var(--text2);">
+        Soporta: DXF isométrico · PDF con cotas · PNG/JPEG de planos
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ===================== ESTADO =====================
+let currentJob = null;
+let currentSpec = null;
+
+// ===================== INIT =====================
+window.addEventListener('DOMContentLoaded', () => {
+  checkHealth();
+  loadJobs();
+  setupDragDrop();
+  setInterval(checkHealth, 15000);
+});
+
+// ===================== HEALTH =====================
+async function checkHealth() {
+  try {
+    const r = await fetch('/api/health');
+    const d = await r.json();
+    const badge = document.getElementById('scStatus');
+    if (d.solidcraft_disponible) {
+      badge.textContent = '✅ SolidCraft: conectado';
+      badge.className = 'status-badge status-ok';
+    } else {
+      badge.textContent = '⚠️ SolidCraft: no disponible';
+      badge.className = 'status-badge status-warn';
+    }
+  } catch(e) {
+    document.getElementById('scStatus').textContent = '🔴 Servidor no responde';
+  }
+}
+
+// ===================== DRAG & DROP =====================
+function setupDragDrop() {
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const f = e.dataTransfer.files[0];
+    if (f) setFile(f);
+  });
+  document.getElementById('fileInput').addEventListener('change', e => {
+    if (e.target.files[0]) setFile(e.target.files[0]);
+  });
+}
+
+function setFile(f) {
+  document.getElementById('fileInput')._file = f;
+  const fn = document.getElementById('fileName');
+  fn.textContent = `📄 ${f.name} (${(f.size/1024).toFixed(1)} KB)`;
+  fn.style.display = 'block';
+}
+
+// ===================== PROCESS =====================
+async function processFile() {
+  const fileInput = document.getElementById('fileInput');
+  const file = fileInput._file || fileInput.files[0];
+  if (!file) { alert('Seleccione un archivo primero.'); return; }
+
+  const btn = document.getElementById('btnProcess');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span> Analizando...';
+
+  showProgress([
+    {label: 'Extracción de datos (DXF/PDF/OCR)', state: 'active'},
+    {label: 'Percepción visual', state: 'pending'},
+    {label: 'Interpretación 3D', state: 'pending'},
+  ]);
+
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('especificaciones', document.getElementById('specs').value);
+
+    const r = await fetch('/api/process', { method: 'POST', body: fd });
+    const data = await r.json();
+
+    if (data.estado === 'error') {
+      showError(data.error);
+    } else {
+      currentJob = data.job_id;
+      currentSpec = data;
+      showJobDetail(data);
+      loadJobs();
+    }
+  } catch(e) {
+    showError(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span>🔍</span> Analizar plano';
+  }
+}
+
+// ===================== JOBS LIST =====================
+async function loadJobs() {
+  try {
+    const r = await fetch('/api/jobs');
+    const data = await r.json();
+    const list = document.getElementById('jobsList');
+    if (!data.jobs || data.jobs.length === 0) {
+      list.innerHTML = '<div style="color:var(--text2);font-size:0.82rem;text-align:center;padding:12px;">Sin planos procesados aún</div>';
+      return;
+    }
+    list.innerHTML = data.jobs.map(j => `
+      <div class="job-item ${j.job_id === currentJob ? 'active' : ''}" onclick="loadJob('${j.job_id}')">
+        <div class="job-item-name">${j.nombre || j.job_id}</div>
+        <div class="job-item-meta">
+          <span class="tag ${j.tipo === 'chapa_metalica' ? 'tag-metal' : 'tag-solido'}">${j.tipo || 'genérico'}</span>
+          ${j.modelado ? '<span class="tag tag-cad">🧊 3D</span>' : ''}
+        </div>
+      </div>
+    `).reverse().join('');
+  } catch(e) {}
+}
+
+async function loadJob(jobId) {
+  currentJob = jobId;
+  try {
+    const r = await fetch(`/api/jobs/${jobId}`);
+    const data = await r.json();
+    showJobDetail(data);
+    loadJobs();
+  } catch(e) {
+    showError(e.message);
+  }
+}
+
+// ===================== DETAIL VIEW =====================
+function showJobDetail(data) {
+  const panel = document.getElementById('mainPanel');
+  const jobId = data.job_id;
+  const nombre = data.nombre_pieza || jobId;
+  const tipo = data.tipo || 'generico';
+  const params = data.parametros || {};
+  const ambs = data.ambiguedades || [];
+  const sups = data.suposiciones || [];
+
+  let tabsHtml = `
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('resumen')">📋 Resumen</div>
+      <div class="tab" onclick="switchTab('parametros')">⚙️ Parámetros</div>
+      <div class="tab" onclick="switchTab('ambig')">⚠️ Ambigüedades ${ambs.length > 0 ? `<span style="background:var(--warn);color:#000;border-radius:10px;padding:0 6px;font-size:0.7rem;">${ambs.length}</span>` : ''}</div>
+      <div class="tab" onclick="switchTab('cad')">🧊 Modelo 3D</div>
+    </div>
+  `;
+
+  // TAB RESUMEN
+  let resumenHtml = data.resumen || data.cad?.estado || 'Sin resumen disponible';
+  resumenHtml = renderMarkdown(resumenHtml);
+
+  // TAB PARÁMETROS
+  let paramsHtml = '<div class="params-grid" id="paramsGrid">';
+  for (const [name, p] of Object.entries(params)) {
+    const conf = p.confianza || 0;
+    const confClass = conf >= 0.9 ? 'conf-high' : conf >= 0.75 ? 'conf-med' : 'conf-low';
+    const origenIcon = {cotas_plano:'📐', usuario:'👤', supuesto:'🤔', vision:'👁️', geometria:'📏'}[p.origen] || '❓';
+    paramsHtml += `
+      <div class="param-card">
+        <div class="param-name">${name}</div>
+        <input class="param-input" type="number" step="0.01" value="${p.valor}" id="param_${name}"
+               title="${p.descripcion || name}">
+        <div class="param-meta">
+          <span>${origenIcon} ${p.origen || '?'}</span>
+          <span class="${confClass}">${Math.round(conf*100)}%</span>
+        </div>
+        <div style="font-size:0.7rem;color:var(--text2);margin-top:3px;">${p.descripcion || ''} ${p.unidad ? '('+p.unidad+')' : ''}</div>
+      </div>
+    `;
+  }
+  paramsHtml += '</div>';
+
+  // TAB AMBIGÜEDADES
+  let ambHtml = '';
+  if (ambs.length === 0 && sups.length === 0) {
+    ambHtml = '<div class="alert alert-success">✅ No se detectaron ambigüedades ni suposiciones.</div>';
+  }
+  for (const a of ambs) {
+    ambHtml += `<div class="alert alert-warn">⚠️ ${typeof a === 'string' ? a : JSON.stringify(a)}</div>`;
+  }
+  for (const s of sups) {
+    ambHtml += `<div class="alert alert-info">ℹ️ Supuesto: ${typeof s === 'string' ? s : JSON.stringify(s)}</div>`;
+  }
+
+  // TAB CAD
+  let cadHtml = '';
+  const cad = data.cad || {};
+  const renders = data.renders || cad.screenshots || {};
+  const critico = data.critico || {};
+
+  if (cad.success) {
+    cadHtml += '<div class="alert alert-success">✅ Modelo 3D generado correctamente</div>';
+    if (data.step_url) cadHtml += `<a href="${data.step_url}" class="btn btn-ghost" style="margin-bottom:12px;" download>⬇️ Descargar STEP</a> `;
+    if (data.stl_url) cadHtml += `<a href="${data.stl_url}" class="btn btn-ghost" style="margin-bottom:12px;" download>⬇️ Descargar STL</a>`;
+    cadHtml += '<br><br>';
+  }
+
+  if (Object.keys(renders).length > 0) {
+    cadHtml += '<div class="section-title" style="margin-bottom:10px;">Vistas del modelo</div>';
+    cadHtml += '<div class="renders-grid">';
+    for (const [vista, url] of Object.entries(renders)) {
+      cadHtml += `
+        <div class="render-card">
+          <img src="${url}" alt="${vista}" onerror="this.style.display='none'">
+          <div class="render-card-label">${vista}</div>
+        </div>`;
+    }
+    cadHtml += '</div><br>';
+  } else {
+    cadHtml += '<div class="empty-state" style="padding:30px;"><div>🧊</div><div>El modelo aún no ha sido generado.<br>Revise los parámetros y haga clic en "Aprobar y modelar".</div></div>';
+  }
+
+  if (critico.aprobado !== undefined) {
+    cadHtml += `<div class="alert ${critico.aprobado ? 'alert-success' : 'alert-warn'}">
+      Crítico (iter. ${critico.iteracion}): ${critico.aprobado ? '✅ Aprobado' : '⚠️ ' + (critico.discrepancias?.length || 0) + ' discrepancias'}
+    </div>`;
+    if (critico.discrepancias?.length) {
+      for (const d of critico.discrepancias) {
+        cadHtml += `<div class="alert alert-danger">❌ ${d.descripcion} ${d.diferencia ? `(Δ ${d.diferencia.toFixed(2)} mm)` : ''}</div>`;
+      }
+    }
+  }
+
+  panel.innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-title">${nombre}</div>
+        <div style="color:var(--text2);font-size:0.85rem;margin-top:4px;">
+          <span class="tag ${tipo === 'chapa_metalica' ? 'tag-metal' : 'tag-solido'}" style="margin-right:6px;">${tipo}</span>
+          Job: <code style="font-size:0.8rem;">${jobId}</code>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn btn-success" onclick="approveJob('${jobId}')">✅ Aprobar y modelar</button>
+        <button class="btn btn-ghost" onclick="loadJob('${jobId}')">↻ Actualizar</button>
+      </div>
+    </div>
+
+    ${tabsHtml}
+
+    <div class="tab-content active" id="tab-resumen">
+      <div class="resumen-box">${resumenHtml}</div>
+    </div>
+    <div class="tab-content" id="tab-parametros">
+      <div style="margin-bottom:12px;font-size:0.85rem;color:var(--text2);">
+        Puede editar los valores antes de aprobar. Los cambios tienen prioridad máxima.
+      </div>
+      ${paramsHtml}
+      <br>
+      <button class="btn btn-primary" onclick="approveJob('${jobId}')">✅ Aprobar con estos parámetros</button>
+    </div>
+    <div class="tab-content" id="tab-ambig">
+      ${ambHtml}
+    </div>
+    <div class="tab-content" id="tab-cad">
+      ${cadHtml}
+    </div>
+  `;
+}
+
+// ===================== APPROVE =====================
+async function approveJob(jobId) {
+  // Recolectar parámetros editados
+  const edited = {};
+  document.querySelectorAll('[id^="param_"]').forEach(input => {
+    const name = input.id.replace('param_', '');
+    edited[name] = { valor: parseFloat(input.value) };
+  });
+
+  const btn = document.querySelector('.btn-success');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="loader"></span> Generando 3D...'; }
+
+  showProgress([
+    {label: 'Compilando model_spec.json', state: 'active'},
+    {label: 'Enviando comandos a SolidCraft', state: 'pending'},
+    {label: 'Verificación del Crítico', state: 'pending'},
+  ]);
+
+  try {
+    const r = await fetch(`/api/jobs/${jobId}/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.keys(edited).length ? edited : null),
+    });
+    const data = await r.json();
+
+    if (data.estado === 'aprobado') {
+      await loadJob(jobId);
+      // Ir a tab CAD
+      switchTab('cad');
+    } else if (data.estado === 'error_compilacion') {
+      showError('Error de compilación: ' + (data.errores || []).join(', '));
+      await loadJob(jobId);
+    } else {
+      await loadJob(jobId);
+    }
+  } catch(e) {
+    showError(e.message);
+  }
+}
+
+// ===================== HELPERS =====================
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const names = ['resumen', 'parametros', 'ambig', 'cad'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => {
+    c.classList.toggle('active', c.id === `tab-${name}`);
+  });
+}
+
+function showProgress(steps) {
+  const html = `
+    <div class="detail-header"><div class="detail-title">⏳ Procesando...</div></div>
+    <div class="progress-steps">
+      ${steps.map(s => `
+        <div class="step">
+          <div class="step-dot ${s.state === 'active' ? 'active' : s.state === 'done' ? 'done' : ''}"></div>
+          <span>${s.label}</span>
+        </div>`).join('')}
+    </div>`;
+  document.getElementById('mainPanel').innerHTML = html;
+}
+
+function showError(msg) {
+  document.getElementById('mainPanel').innerHTML = `
+    <div class="detail-header"><div class="detail-title">❌ Error</div></div>
+    <div class="alert alert-danger">${msg}</div>
+    <button class="btn btn-ghost" onclick="document.getElementById('mainPanel').innerHTML=''">← Volver</button>
+  `;
+}
+
+function renderMarkdown(text) {
+  // Conversión básica de Markdown a HTML
+  return text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, m => '<ul>' + m + '</ul>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+</script>
+</body>
+</html>

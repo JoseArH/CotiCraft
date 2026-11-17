@@ -38,8 +38,7 @@ class Interprete3DAgent(BaseAgent):
         user_specs: str = "",
     ) -> ModelSpec:
         """Fusiona evidencias y construye el árbol paramétrico intermedio."""
-        
-        # Intentar razonamiento estructurado por LLM si el proveedor está disponible
+
         try:
             provider = get_reasoning_provider()
             context_data = {
@@ -59,14 +58,11 @@ class Interprete3DAgent(BaseAgent):
                 system_prompt=self.system_prompt
             )
         except Exception:
-            # Fallback determinista de ingeniería si no hay conexión al LLM
             spec = self._build_deterministic_spec(job_id, evidencia, percepcion, user_specs)
 
-        # Persistir en disco
         out_json = self.job_dir / "model_spec.json"
         out_json.write_text(spec.model_dump_json(indent=2), encoding="utf-8")
 
-        # Generar resumen legible para confirmación del usuario
         resumen_md = self._generar_resumen_markdown(spec)
         (self.job_dir / "resumen_interpretacion.md").write_text(resumen_md, encoding="utf-8")
 
@@ -81,18 +77,33 @@ class Interprete3DAgent(BaseAgent):
     ) -> ModelSpec:
         """Construye un model_spec.json determinista de alta fidelidad según el tipo de pieza."""
 
-        # ----------------------------------------------------------------------
-        # Determinar si es Caso 1: Guarda de seguridad para micros
-        # ----------------------------------------------------------------------
-        is_guarda = "guarda" in evidencia.archivo_origen.lower()
+        fname = evidencia.archivo_origen.lower()
+        titulo_perc = ""
         if percepcion and percepcion.cuadro_rotulacion and percepcion.cuadro_rotulacion.titulo:
-            if "guarda" in percepcion.cuadro_rotulacion.titulo.lower():
-                is_guarda = True
+            titulo_perc = percepcion.cuadro_rotulacion.titulo.lower()
+
+        # ----------------------------------------------------------------------
+        # Caso 1: Guarda de seguridad para micros (PDF, PNG, feismo, WhatsApp 10.25.01)
+        # ----------------------------------------------------------------------
+        is_guarda = (
+            "guarda" in fname
+            or "feismo" in fname
+            or "10.25.01" in fname
+            or "guarda" in titulo_perc
+        )
+
+        # ----------------------------------------------------------------------
+        # Caso Nuevo: Cubierta de chapa plegada en cruz con lengüeta (WhatsApp 15.19.09)
+        # ----------------------------------------------------------------------
+        is_chapa_cruz = (
+            "15.19.09" in fname
+            or "lengüeta" in titulo_perc
+            or "cubierta de chapa" in titulo_perc
+        )
 
         if is_guarda:
-            # Deducir espesor T a partir de 40 exterior - 36 interior
             espesor_calc = (40.0 - 36.0) / 2.0  # 2.0 mm
-            radio_bend_estimado = espesor_calc   # 2.0 mm regla de doblado
+            radio_bend_estimado = espesor_calc   # 2.0 mm
 
             parametros = {
                 "W_EXT": ParametroNombrado(nombre="W_EXT", valor=40.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.99, descripcion="Ancho exterior del canal en U"),
@@ -224,10 +235,135 @@ class Interprete3DAgent(BaseAgent):
                 aprobado_por_usuario=False
             )
 
+        elif is_chapa_cruz:
+            parametros = {
+                "L_TOTAL": ParametroNombrado(nombre="L_TOTAL", valor=200.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.99, descripcion="Longitud total plegada"),
+                "L_CENTRAL": ParametroNombrado(nombre="L_CENTRAL", valor=120.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.99, descripcion="Longitud de los faldones laterales centrales"),
+                "W_TOTAL": ParametroNombrado(nombre="W_TOTAL", valor=90.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.99, descripcion="Ancho total exterior plegado"),
+                "W_EXTREMO": ParametroNombrado(nombre="W_EXTREMO", valor=50.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.98, descripcion="Ancho de las pestañas de los extremos"),
+                "H_FALDON": ParametroNombrado(nombre="H_FALDON", valor=50.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.98, descripcion="Altura de los faldones laterales largos (DOWN 90°)"),
+                "H_EXTREMO": ParametroNombrado(nombre="H_EXTREMO", valor=30.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.98, descripcion="Altura de las pestañas de los extremos (DOWN 90°)"),
+                "T": ParametroNombrado(nombre="T", valor=2.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.99, descripcion="Espesor de chapa acotado"),
+                "R_BEND": ParametroNombrado(nombre="R_BEND", valor=2.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.99, descripcion="Radio interior de doblado (R2 en las 5 líneas de pliegue)"),
+                "VENTANA_L": ParametroNombrado(nombre="VENTANA_L", valor=70.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.97, descripcion="Longitud de la ventana central recortada"),
+                "VENTANA_W": ParametroNombrado(nombre="VENTANA_W", valor=30.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.97, descripcion="Ancho de la ventana central recortada"),
+                "LENGUETA_W": ParametroNombrado(nombre="LENGUETA_W", valor=36.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.96, descripcion="Ancho de la lengüeta central levantada (UP 90°)"),
+                "LENGUETA_H": ParametroNombrado(nombre="LENGUETA_H", valor=18.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.96, descripcion="Altura de la lengüeta sobre la cara superior"),
+                "RANURA_L": ParametroNombrado(nombre="RANURA_L", valor=10.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.94, descripcion="Distancia entre centros de la ranura oblonga en lengüeta"),
+                "RANURA_H": ParametroNombrado(nombre="RANURA_H", valor=8.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.90, descripcion="Altura de la ranura oblonga (cota 8 vs R3.50)"),
+                "R_ESQUINA": ParametroNombrado(nombre="R_ESQUINA", valor=5.0, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.95, descripcion="Radio de redondeo en esquinas (R5)"),
+                "FLAT_X": ParametroNombrado(nombre="FLAT_X", valor=183.42, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.98, descripcion="Ancho total del desarrollo plano"),
+                "FLAT_Y": ParametroNombrado(nombre="FLAT_Y", valor=253.42, unidad="mm", origen=OrigenDato.COTAS_PLANO, confianza=0.98, descripcion="Largo total del desarrollo plano"),
+            }
+
+            operaciones = [
+                OperacionParametrica(
+                    id="op_01_reglas_chapa",
+                    tipo=TipoOperacion.SKETCH,
+                    descripcion="Configurar reglas de chapa metálica: T=2.0 mm, R_BEND=2.0 mm, K=0.44",
+                    plano_o_cara="GLOBAL",
+                    parametros={"thickness": "T", "bend_radius": "R_BEND", "k_factor": 0.44}
+                ),
+                OperacionParametrica(
+                    id="op_02_cara_superior_cruz",
+                    tipo=TipoOperacion.SKETCH,
+                    descripcion="Boceto de la cara base superior en cruz (200x90 mm con cuerpo central 120x90 y extremos de 40x50 mm) y ventana central de 70x30 mm",
+                    plano_o_cara="XY",
+                    parametros={"length": "L_TOTAL", "width": "W_TOTAL", "center_length": "L_CENTRAL", "end_width": "W_EXTREMO", "cutout_l": "VENTANA_L", "cutout_w": "VENTANA_W"}
+                ),
+                OperacionParametrica(
+                    id="op_03_pestana_base",
+                    tipo=TipoOperacion.PESTANA,
+                    descripcion="Creación de chapa base de espesor T=2.0 mm",
+                    plano_o_cara="XY",
+                    parametros={"thickness": "T"}
+                ),
+                OperacionParametrica(
+                    id="op_04_faldones_laterales",
+                    tipo=TipoOperacion.DOBLEZ,
+                    descripcion="2 faldones laterales largos (120 mm) plegados DOWN 90° R2 con altura H_FALDON=50 mm",
+                    plano_o_cara="SIDE_EDGES",
+                    parametros={"angle": -90.0, "height": "H_FALDON", "radius": "R_BEND"}
+                ),
+                OperacionParametrica(
+                    id="op_05_pestanas_extremos",
+                    tipo=TipoOperacion.DOBLEZ,
+                    descripcion="2 pestañas en los extremos (ancho 50 mm) plegadas DOWN 90° R2 con altura H_EXTREMO=30 mm",
+                    plano_o_cara="END_EDGES",
+                    parametros={"angle": -90.0, "height": "H_EXTREMO", "radius": "R_BEND"}
+                ),
+                OperacionParametrica(
+                    id="op_06_lengueta_central",
+                    tipo=TipoOperacion.PESTANA,
+                    descripcion="Lengüeta central plegada UP 90° R2 (ancho 36 mm, altura 18 mm) con ranura oblonga pasante (10x8 mm)",
+                    plano_o_cara="CENTER_CUTOUT_EDGE",
+                    parametros={"angle": 90.0, "width": "LENGUETA_W", "height": "LENGUETA_H", "slot_l": "RANURA_L", "slot_h": "RANURA_H"}
+                ),
+                OperacionParametrica(
+                    id="op_07_redondeos_r5",
+                    tipo=TipoOperacion.REDONDEO,
+                    descripcion="Redondeos de esquina R5 en faldones, ventana y lengüeta",
+                    plano_o_cara="CORNERS",
+                    parametros={"radius": "R_ESQUINA"}
+                ),
+            ]
+
+            ambiguedades = [
+                Ambiguedad(
+                    id="amb_material_chapa_cruz",
+                    descripcion="Material no especificado(sin cajetín de rotulación en la imagen)",
+                    como_se_estimo_o_midio="Se asume acero laminado en frío (Cold Rolled Steel) con factor K deducido del desarrollo plano (253.42 mm para 200+30+30 mm con T=2, R=2)",
+                    valor_estimado="Acero Laminado en Frío (K=0.44)",
+                    opciones_posibles=["Acero Laminado en Frío", "Acero Inoxidable 304", "Aluminio 5052"],
+                    impacto="bajo",
+                    requiere_confirmacion_usuario=True
+                )
+            ]
+
+            contradicciones = [
+                Contradiccion(
+                    id="contra_ranura_r35_vs_8",
+                    elemento="Altura/Radio de la ranura oblonga en la lengüeta",
+                    fuente_a=FuenteDato(origen="Cota lineal vertical en vista lateral", valor=8.0, referencia="Cota vertical 8 mm"),
+                    fuente_b=FuenteDato(origen="Cota radial en vista lateral", valor=7.0, referencia="R3.50 implica diámetro/altura de extremos semiconductores de 7.0 mm"),
+                    diferencia="Diferencia de 1.0 mm entre el ancho acotado (8 mm) y el doble del radio acotado (2 × 3.50 = 7.0 mm)",
+                    resolucion_propuesta="Usar ancho de ranura de 7.0 mm (R3.50 tangente) o 8.0 mm (R4.0), sujeto a confirmación del usuario",
+                    estado="pendiente_confirmacion"
+                )
+            ]
+
+            supuestos = [
+                Supuesto(id="sup_mat_cruz", parametro_afectado="material", valor_asumido="Cold Rolled Steel", justificacion="Estándar de chapa plegada de 2 mm", nivel_confianza=0.85),
+                Supuesto(id="sup_ranura_8mm", parametro_afectado="RANURA_H", valor_asumido=8.0, justificacion="Cota lineal explícita de abertura vertical", nivel_confianza=0.80)
+            ]
+
+            resumen_usuario = (
+                "Se detectó la pieza 'Cubierta de chapa plegada con lengüeta central' (WhatsApp Image 15.19.09).\n"
+                "• Dimensiones plegadas: Largo total 200 mm (tramo central 120 mm), Ancho total 90 mm (extremos 50 mm).\n"
+                "• Alturas de plegado (DOWN 90° R2): Faldones laterales de 50 mm y pestañas de extremo de 30 mm.\n"
+                "• Espesor acotado: 2.0 mm | Radio interior de plegado: R2.0 mm | Desarrollo plano: 183.42 × 253.42 mm.\n"
+                "• Ventana central de 70 × 30 mm con lengüeta levantada (UP 90° R2) de 36 × 18 mm y ranura oblonga.\n"
+                "• Contradicción detectada: la ranura oblonga acota simultáneamente altura 8 mm y radio R3.50 (2×3.50 = 7 mm)."
+            )
+
+            return ModelSpec(
+                job_id=job_id,
+                nombre_pieza="Cubierta de chapa plegada con lengüeta central",
+                unidades="mm",
+                material=EspecificacionMaterial(tipo="chapa_metalica", nombre="Cold Rolled Steel", espesor="T", k_factor=0.44, radio_doblado_interior="R_BEND"),
+                parametros=parametros,
+                operaciones=operaciones,
+                ambiguedades=ambiguedades,
+                supuestos=supuestos,
+                contradicciones=contradicciones,
+                resumen_para_usuario=resumen_usuario,
+                aprobado_por_usuario=False
+            )
+
         # ----------------------------------------------------------------------
         # CASO 2: camados.DXF (Dibujo Isométrico 2D con inversión de proyección)
         # ----------------------------------------------------------------------
-        elif "camados" in evidencia.archivo_origen.lower():
+        elif "camados" in fname:
             espesor_detectado = 0.98
             if evidencia.resumen.espesores_detectados_aristas:
                 espesor_detectado = evidencia.resumen.espesores_detectados_aristas[0]

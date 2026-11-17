@@ -30,9 +30,10 @@ class JobResult:
 class OrquestadorAgent(BaseAgent):
     """Agente Orquestador: coordina las pasadas aisladas de los agentes y mantiene el estado en disco."""
 
-    def __init__(self, work_base_dir: Optional[Path] = None, prompt_file: Optional[Path] = None):
+    def __init__(self, work_base_dir: Optional[Path | str] = None, prompt_file: Optional[Path] = None, work_base: Optional[Path | str] = None):
         prompt_path = prompt_file or (Path(__file__).resolve().parent.parent.parent / "agents" / "1_orquestador.md")
-        self.work_base = work_base_dir or Path(settings.work_dir)
+        chosen_base = work_base_dir or work_base or settings.work_dir
+        self.work_base = Path(chosen_base)
         self.work_base.mkdir(parents=True, exist_ok=True)
         super().__init__(prompt_path, self.work_base)
 
