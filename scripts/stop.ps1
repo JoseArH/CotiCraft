@@ -1,24 +1,16 @@
 # Anti-Lector v1 - Script de detencion
-Write-Host "Deteniendo Anti-Lector..." -ForegroundColor Yellow
-$procs = Get-Process -Name "python" -ErrorAction SilentlyContinue | Where-Object {
-    $_.MainWindowTitle -eq "" -or $_.CommandLine -like "*uvicorn*"
-}
-if ($procs) {
-    $procs | ForEach-Object {
-        Write-Host "  Deteniendo PID $($_.Id)..." -ForegroundColor Gray
-        Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+$ErrorActionPreference = "Continue"
+Write-Host "Deteniendo servidor Anti-Lector (puerto 8000)..." -ForegroundColor Yellow
+
+$conns = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue
+if ($conns) {
+    foreach ($c in $conns) {
+        $procId = $c.OwningProcess
+        Write-Host "  Deteniendo proceso PID $procId en puerto 8000..." -ForegroundColor Gray
+        Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
     }
-    Write-Host "Anti-Lector detenido." -ForegroundColor Green
+    Write-Host "Anti-Lector detenido correctamente." -ForegroundColor Green
 } else {
-    # Buscar por puerto
-    $conn = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue
-    if ($conn) {
-        $pid = $conn.OwningProcess
-        Write-Host "  Deteniendo proceso PID $pid en puerto 8000..." -ForegroundColor Gray
-        Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
-        Write-Host "Anti-Lector detenido." -ForegroundColor Green
-    } else {
-        Write-Host "No se encontro Anti-Lector corriendo." -ForegroundColor Gray
-    }
+    Write-Host "No se encontro servidor Anti-Lector activo en el puerto 8000." -ForegroundColor Gray
 }
-Start-Sleep 1
+Start-Sleep -Seconds 2
