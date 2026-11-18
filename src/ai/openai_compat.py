@@ -30,14 +30,36 @@ class OpenAICompatibleProvider(BaseAIProvider):
         base_url: str,
         api_key: str,
         model: str,
-        timeout: float = 10.0,
+        timeout: float = 25.0,
     ):
         self.base_url = base_url
-        self.client = OpenAI(base_url=base_url, api_key=api_key or "not-needed", timeout=timeout)
+        self.api_key = api_key or ""
+        self.client = OpenAI(base_url=base_url, api_key=self.api_key or "not-needed", timeout=timeout)
         self.model = model
+        self.models = [m.strip() for m in model.split(",") if m.strip()] or [model]
+
+    def _chat_completion_with_fallback(self, messages: list[dict[str, Any]], temperature: float) -> str:
+        """Intenta la llamada con cada modelo configurado en orden (ideal para rotación de modelos :free en OpenRouter)."""
+        last_err: Optional[Exception] = None
+        for candidate_model in self.models:
+            try:
+                response = self.client.chat.completions.create(
+                    model=candidate_model,
+                    messages=messages,
+                    temperature=temperature,
+                )
+                content = response.choices[0].message.content or ""
+                if content.strip():
+                    return content
+            except Exception as e:
+                last_err = e
+                continue
+        if last_err:
+            raise last_err
+        return ""
 
     def _check_local_endpoint(self) -> None:
-        """Comprueba de forma instantánea si el servidor local loopback está activo para evitar timeouts largos."""
+        """Comprueba de forma instantánea si el servidor local loopback está activo o si falta clave de OpenRouter."""
         parsed = urlparse(self.base_url)
         host = parsed.hostname or "localhost"
         if host in ["localhost", "127.0.0.1", "0.0.0.0"]:
@@ -51,6 +73,8 @@ class OpenAICompatibleProvider(BaseAIProvider):
                         f"No hay ningún servidor de IA escuchando en el endpoint local {target_ip}:{port}. "
                         f"Inicia Ollama/LM Studio o configura una clave de API externa en .env."
                     )
+        elif "openrouter.ai" in host and (not self.api_key or self.api_key in ["ollama", "not-needed"]):
+            raise ConnectionRefusedError("OPENROUTER_API_KEY no está definida en .env.")
 
     def generate_text(
         self,
@@ -64,12 +88,7 @@ class OpenAICompatibleProvider(BaseAIProvider):
             messages.append({"role": "system", "content": system_prompt})
         messages.append({"role": "user", "content": prompt})
 
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            temperature=temperature,
-        )
-        return response.choices[0].message.content or ""
+        return self._chat_completion_with_fallback(messages=messages, temperature=temperature)
 
     def analyze_image(
         self,
@@ -96,12 +115,7 @@ class OpenAICompatibleProvider(BaseAIProvider):
         ]
         messages.append({"role": "user", "content": user_content})
 
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            temperature=temperature,
-        )
-        return response.choices[0].message.content or ""
+        return self._chat_completion_with_fallback(messages=messages, temperature=temperature)
 
     def analyze_image_structured(
         self,

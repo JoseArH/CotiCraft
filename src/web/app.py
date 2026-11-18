@@ -14,7 +14,7 @@ import uuid
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -57,15 +57,45 @@ async def index():
 
 @app.get("/api/health")
 async def health():
-    """Estado del sistema."""
+    """Estado del sistema y del proveedor de IA seleccionado."""
     from src.compiler.solidcraft_client import SolidCraftClient
+    from src.config import settings, AVAILABLE_INTERPRETER_MODELS
     sc = SolidCraftClient()
     return {
         "status": "ok",
         "solidcraft_disponible": sc.is_available(),
         "trabajo_dir": str(WORK_DIR),
         "jobs_activos": len(list(WORK_DIR.iterdir())) if WORK_DIR.exists() else 0,
+        "active_model": settings.active_model_choice,
+        "gemini_key_ok": bool(settings.gemini_api_key),
+        "openrouter_key_ok": bool(settings.openrouter_api_key),
+        "models": AVAILABLE_INTERPRETER_MODELS,
     }
+
+
+@app.get("/api/models")
+async def list_models():
+    """Retorna el catálogo de modelos disponibles para el selector del Top Bar."""
+    from src.config import settings, AVAILABLE_INTERPRETER_MODELS
+    return {
+        "active_model": settings.active_model_choice,
+        "gemini_key_ok": bool(settings.gemini_api_key),
+        "openrouter_key_ok": bool(settings.openrouter_api_key),
+        "models": AVAILABLE_INTERPRETER_MODELS,
+    }
+
+
+@app.post("/api/models/select")
+async def select_model(payload: dict = Body(...)):
+    """Cambia en caliente el modelo intérprete activo."""
+    from src.config import settings
+    choice_id = payload.get("model_id", "")
+    try:
+        selected = settings.set_active_choice(choice_id)
+        logger.info(f"Modelo intérprete cambiado a: {choice_id}")
+        return {"status": "ok", "active_model": choice_id, "selected": selected}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.post("/api/process")
@@ -73,6 +103,7 @@ async def process_file(
     file: UploadFile = File(...),
     especificaciones: str = Form(default=""),
     job_id: Optional[str] = Form(default=None),
+    modelo_ia: Optional[str] = Form(default=None),
 ):
     """
     Acepta un archivo (DXF, PDF, PNG, JPEG, JPG) y texto de especificaciones.
@@ -107,6 +138,12 @@ async def process_file(
     try:
         import sys
         sys.path.insert(0, str(BASE_DIR))
+        from src.config import settings
+        if modelo_ia:
+            try:
+                settings.set_active_choice(modelo_ia)
+            except ValueError:
+                pass
         from src.agents.orquestador_agent import OrquestadorAgent
 
         orq = OrquestadorAgent(work_base=str(WORK_DIR))
