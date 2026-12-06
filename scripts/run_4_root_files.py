@@ -55,6 +55,9 @@ def main():
             "job_id": job_id,
             "archivo": file_path.name,
             "nombre_pieza": spec.nombre_pieza,
+            "que_estoy_viendo": spec.estrategia.que_estoy_viendo,
+            "familia_pieza": spec.estrategia.familia_pieza,
+            "enfoque_modelado": spec.estrategia.enfoque_modelado,
             "tipo_material": spec.material.tipo,
             "num_parametros": len(spec.parametros),
             "parametros_clave": {k: v.valor for k, v in spec.parametros.items()},
@@ -62,6 +65,7 @@ def main():
             "contradicciones": [c.diferencia for c in spec.contradicciones],
             "ambiguedades": [a.descripcion for a in spec.ambiguedades],
             "modo_compilacion": comp_res.modo_ejecucion,
+            "sheet_metal_verificado": comp_res.medidas.get("sheet_metal", False) if isinstance(comp_res.medidas, dict) else False,
             "total_llamadas_mcp": len(comp_res.llamadas_mcp),
             "critico_aprobado": crit_res["aprobado"],
         }

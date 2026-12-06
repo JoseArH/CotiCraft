@@ -6,13 +6,27 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+installer_output/
 
-# Entorno y credenciales
+# Entorno y credenciales (NUNCA subir a GitHub)
 .env
+.env.*
+!.env.example
 *.token
+*.key
+config/ai_providers.json
+CotiCraft-claves*.env
 
-# Salidas de trabajo temporales
+# Salidas de trabajo, logs y pruebas locales
 work/
 output/
 scratch/
+logs/
+pruebas_cad/
+sandbox_mitcad/
+archivos de prueba*/
 .pytest_cache/
+
+# Scripts locales de migracion de carpeta (solo uso del autor)
+scripts/renombrar_carpeta_a_coticraft.ps1
+scripts/Renombrar carpeta a CotiCraft.bat

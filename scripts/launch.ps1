@@ -1,11 +1,21 @@
-# Anti-Lector v1 - Script de lanzamiento
+﻿# CotiCraft - Script de lanzamiento silencioso (sin ventanas residuales)
 $ErrorActionPreference = "Continue"
 $WORKSPACE = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$PYTHON = "C:\Users\josei\AppData\Local\Programs\Python\Python312\python.exe"
-if (!(Test-Path $PYTHON)) { $PYTHON = "python" }
+$VENV_PYTHON = Join-Path $WORKSPACE ".venv\Scripts\python.exe"
+if (Test-Path $VENV_PYTHON) {
+    $PYTHON = $VENV_PYTHON
+} else {
+    $cmdPy = Get-Command python -ErrorAction SilentlyContinue
+    $PYTHON = if ($cmdPy -and $cmdPy.Source -notlike "*\WindowsApps\python*.exe") { $cmdPy.Source } else { "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" }
+    if (!(Test-Path $PYTHON)) { $PYTHON = "python" }
+}
+$PYTHON_DIR = Split-Path -Parent $PYTHON
+$PYTHONW = if ($PYTHON_DIR) { Join-Path $PYTHON_DIR "pythonw.exe" } else { "" }
+$WEB_RUNNER = if ($PYTHONW -and (Test-Path $PYTHONW)) { $PYTHONW } else { $PYTHON }
 
 $PORT = 8000
 $SC_EXE = "C:\Program Files\SolidCraft\solidcraft.exe"
+$SC_CLI = "C:\Program Files\SolidCraft\solidcraft-cli.exe"
 $SC_PORT = 27878
 $LOG_DIR = "$WORKSPACE\logs"
 
@@ -16,60 +26,73 @@ function Test-Port($port) {
     return ($null -ne $conn)
 }
 
-Write-Host ""
-Write-Host "  ================================================" -ForegroundColor Green
-Write-Host "    ANTI-LECTOR v1 - Iniciando Aplicacion..." -ForegroundColor Green
-Write-Host "  ================================================" -ForegroundColor Green
-Write-Host ""
-
 # 1. Crear .env si no existe
 $ENV_FILE = "$WORKSPACE\.env"
 if (!(Test-Path $ENV_FILE) -and (Test-Path "$WORKSPACE\.env.example")) {
     Copy-Item "$WORKSPACE\.env.example" "$ENV_FILE"
 }
 
-# 2. Iniciar SolidCraft si no esta corriendo
-Write-Host "[1/3] Verificando SolidCraft (puerto $SC_PORT)..." -ForegroundColor Cyan
-if (Test-Port $SC_PORT) {
-    Write-Host "      SolidCraft ya esta conectado en 127.0.0.1:$SC_PORT" -ForegroundColor Green
-} elseif (Test-Path $SC_EXE) {
-    Write-Host "      Abriendo SolidCraft..." -ForegroundColor Yellow
-    Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
-        CommandLine = "`"$SC_EXE`" --control $SC_PORT"
-        CurrentDirectory = $WORKSPACE
-    } | Out-Null
+# 2. Motor CAD: usar solidcraft-cli headless sin abrir ventana GUI en el escritorio.
+#    Solo abrir SolidCraft GUI minimizado si no existe el binario CLI headless instalado.
+$HAS_HEADLESS_CLI = Test-Path $SC_CLI
+if (-not $HAS_HEADLESS_CLI -and -not (Test-Port $SC_PORT) -and (Test-Path $SC_EXE)) {
+    Start-Process -FilePath $SC_EXE -ArgumentList @("--control", "$SC_PORT") -WorkingDirectory $WORKSPACE -WindowStyle Minimized | Out-Null
     $waited = 0
-    while (!(Test-Port $SC_PORT) -and $waited -lt 25) {
+    while (!(Test-Port $SC_PORT) -and $waited -lt 20) {
         Start-Sleep -Seconds 1
         $waited++
     }
-    if (Test-Port $SC_PORT) {
-        Write-Host "      SolidCraft listo." -ForegroundColor Green
-    } else {
-        Write-Host "      Aviso: SolidCraft aun esta cargando." -ForegroundColor Yellow
+}
+
+# 3. Iniciar servidor Ollama local en segundo plano (sin ventana) si está instalado
+$OLLAMA_EXE = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"
+if (!(Test-Path $OLLAMA_EXE)) {
+    $cmdOl = Get-Command ollama -ErrorAction SilentlyContinue
+    if ($cmdOl) { $OLLAMA_EXE = $cmdOl.Source }
+}
+if ((Test-Path $OLLAMA_EXE) -and -not (Test-Port 11434)) {
+    Start-Process -FilePath $OLLAMA_EXE `
+        -ArgumentList @("serve") `
+        -WindowStyle Hidden `
+        -RedirectStandardOutput "$LOG_DIR\ollama_stdout.log" `
+        -RedirectStandardError "$LOG_DIR\ollama_stderr.log" | Out-Null
+    $wo = 0
+    while (!(Test-Port 11434) -and $wo -lt 10) {
+        Start-Sleep -Milliseconds 500
+        $wo++
     }
 }
 
-# 3. Iniciar servidor web FastAPI si no esta corriendo
-Write-Host "[2/3] Verificando servidor web Anti-Lector (puerto $PORT)..." -ForegroundColor Cyan
+# 4. Iniciar servidor web FastAPI en segundo plano sin ventana de consola
 if (!(Test-Port $PORT)) {
-    Write-Host "      Iniciando servidor web en http://127.0.0.1:$PORT ..." -ForegroundColor Yellow
-    Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
-        CommandLine = "`"$PYTHON`" -m uvicorn src.web.app:app --host 127.0.0.1 --port $PORT"
-        CurrentDirectory = $WORKSPACE
-    } | Out-Null
+    Start-Process -FilePath $WEB_RUNNER `
+        -ArgumentList @("-m", "uvicorn", "src.web.app:app", "--host", "127.0.0.1", "--port", "$PORT") `
+        -WorkingDirectory $WORKSPACE `
+        -WindowStyle Hidden `
+        -RedirectStandardOutput "$LOG_DIR\web_stdout.log" `
+        -RedirectStandardError "$LOG_DIR\web_stderr.log" | Out-Null
+
     $w = 0
-    while (!(Test-Port $PORT) -and $w -lt 15) {
-        Start-Sleep -Seconds 1
+    while (!(Test-Port $PORT) -and $w -lt 20) {
+        Start-Sleep -Milliseconds 500
         $w++
     }
 }
-Write-Host "      Servidor web activo en http://127.0.0.1:$PORT" -ForegroundColor Green
 
-# 4. Abrir la interfaz web en el navegador predeterminado
-Write-Host "[3/3] Abriendo interfaz web en el navegador..." -ForegroundColor Cyan
-Start-Process "http://127.0.0.1:$PORT"
-
-Write-Host ""
-Write-Host "  Listo! La aplicacion esta abierta en: http://127.0.0.1:$PORT" -ForegroundColor Green
-Start-Sleep -Seconds 2
+# 5. Abrir la interfaz en una ventana propia (modo aplicación, sin pestañas ni barra de direcciones)
+$URL = "http://127.0.0.1:$PORT"
+$candidates = @(
+    "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+    "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
+    "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+    "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+    "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+)
+$BROWSER = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($BROWSER) {
+    # Perfil propio: la ventana es independiente del navegador normal y tiene su propio icono en la barra de tareas
+    $PROFILE_DIR = "$WORKSPACE\work\app_profile"
+    Start-Process -FilePath $BROWSER -ArgumentList @("--app=$URL", "--user-data-dir=`"$PROFILE_DIR`"", "--window-size=1400,900", "--no-first-run", "--no-default-browser-check")
+} else {
+    Start-Process $URL
+}

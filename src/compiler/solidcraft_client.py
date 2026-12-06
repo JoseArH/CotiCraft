@@ -1,13 +1,16 @@
 """
 Cliente TCP para SolidCraft control socket (127.0.0.1:27878).
-Protocolo: JSON-Lines (una línea JSON por mensaje, terminada en \n).
+Protocolo: JSON-Lines (una línea JSON por mensaje, terminada en \n), con socket persistente opcional.
 """
 import json
-import socket
-import os
 import logging
-from typing import Any, Optional
+import os
+import socket
+import threading
 from pathlib import Path
+from typing import Any, Optional
+
+from ..config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -23,21 +26,84 @@ def _read_token() -> Optional[str]:
             return TOKEN_PATH.read_text(encoding="utf-8").strip()
     except Exception:
         pass
+    try:
+        resolved = settings.resolve_token()
+        if resolved:
+            return resolved
+    except Exception:
+        pass
     return None
 
 
 class SolidCraftClient:
     """
-    Cliente para el socket de control de SolidCraft.
+    Cliente para el socket de control de SolidCraft con soporte de conexión TCP persistente
+    y framing estricto por salto de línea (`\\n`).
     """
 
-    def __init__(self, host: str = SOLIDCRAFT_HOST, port: int = SOLIDCRAFT_PORT,
-                 timeout: float = 30.0):
-        self.host = host
-        self.port = port
-        self.timeout = timeout
+    def __init__(
+        self,
+        host: Optional[str] = None,
+        port: Optional[int] = None,
+        timeout: Optional[float] = None,
+        persistent: bool = True,
+    ):
+        self.host = host if host is not None else (settings.cadcraft_host or SOLIDCRAFT_HOST)
+        self.port = int(port) if port is not None else int(settings.cadcraft_port or SOLIDCRAFT_PORT)
+        self.timeout = float(timeout) if timeout is not None else float(settings.cadcraft_timeout_s or 30.0)
+        self.persistent = persistent
         self._id_counter = 1
         self._token: Optional[str] = None
+        self._lock = threading.Lock()
+        self._sock: Optional[socket.socket] = None
+        self._rx_buf = bytearray()
+
+    def __enter__(self) -> "SolidCraftClient":
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        self.close()
+
+    def close(self) -> None:
+        """Cierra el socket TCP persistente si está abierto."""
+        if self._sock is not None:
+            try:
+                self._sock.close()
+            except Exception:
+                pass
+            finally:
+                self._sock = None
+        self._rx_buf.clear()
+
+    def _connect(self) -> socket.socket:
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(self.timeout)
+        s.connect((self.host, self.port))
+        return s
+
+    def _ensure_connected(self) -> socket.socket:
+        if self._sock is None:
+            self._sock = self._connect()
+            self._rx_buf.clear()
+        return self._sock
+
+    def _recv_line(self, sock: socket.socket) -> str:
+        """Lee exactamente una línea JSON terminada en `\\n`, preservando bytes extra en `_rx_buf`."""
+        while True:
+            nl_idx = self._rx_buf.find(b"\n")
+            if nl_idx >= 0:
+                line_bytes = bytes(self._rx_buf[:nl_idx])
+                del self._rx_buf[: nl_idx + 1]
+                return line_bytes.decode("utf-8").strip()
+            chunk = sock.recv(65536)
+            if not chunk:
+                if self._rx_buf:
+                    rem = bytes(self._rx_buf).decode("utf-8").strip()
+                    self._rx_buf.clear()
+                    if rem:
+                        return rem
+                raise EOFError("SolidCraft cerró el socket de control inesperadamente.")
+            self._rx_buf.extend(chunk)
 
     def _get_token(self) -> str:
         self._token = _read_token() or self._token
@@ -67,40 +133,58 @@ class SolidCraftClient:
             s.close()
 
     def call(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
-        """Envía un mensaje JSON-Lines y retorna la respuesta."""
-        token = self._get_token()
-        msg_id = self._next_id()
-        payload = {
-            "id": msg_id,
-            "method": method,
-            "params": params,
-            "token": token,
-        }
-        raw = json.dumps(payload, ensure_ascii=False) + "\n"
+        """Envía un mensaje JSON-Lines y retorna la respuesta (reutilizando socket si `persistent=True`)."""
+        with self._lock:
+            token = self._get_token()
+            msg_id = self._next_id()
+            payload = {
+                "id": msg_id,
+                "method": method,
+                "params": params,
+                "token": token,
+            }
+            raw_bytes = (json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8")
 
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        s.settimeout(self.timeout)
-        response = {}
-        try:
-            s.connect((self.host, self.port))
-            s.sendall(raw.encode("utf-8"))
-            buf = b""
-            while True:
-                chunk = s.recv(65536)
-                if not chunk:
-                    break
-                buf += chunk
+            response: dict[str, Any] = {}
+            max_tries = 2 if self.persistent else 1
+            for attempt in range(max_tries):
+                reused = self._sock is not None
+                sock = self._ensure_connected() if self.persistent else self._connect()
                 try:
-                    response = json.loads(buf.decode("utf-8").strip())
+                    sock.sendall(raw_bytes)
+                    line = self._recv_line(sock)
+                    response = json.loads(line) if line else {}
                     break
-                except json.JSONDecodeError:
-                    continue
-        finally:
-            s.close()
+                except (
+                    BrokenPipeError,
+                    ConnectionResetError,
+                    ConnectionAbortedError,
+                    EOFError,
+                    OSError,
+                    json.JSONDecodeError,
+                ) as exc:
+                    if self.persistent:
+                        self.close()
+                        if reused and attempt == 0:
+                            continue
+                    else:
+                        try:
+                            sock.close()
+                        except Exception:
+                            pass
+                        self._rx_buf.clear()
+                    raise RuntimeError(f"SolidCraft comunicación fallida: {exc}") from exc
+                finally:
+                    if not self.persistent:
+                        try:
+                            sock.close()
+                        except Exception:
+                            pass
+                        self._rx_buf.clear()
 
-        if "error" in response and response["error"]:
-            raise RuntimeError(f"SolidCraft error: {response['error']}")
-        return response.get("result", response)
+            if "error" in response and response["error"]:
+                raise RuntimeError(f"SolidCraft error: {response['error']}")
+            return response.get("result", response)
 
     def execute(self, command: str, **params) -> dict[str, Any]:
         """Atajo para engine.execute."""
@@ -124,7 +208,13 @@ class SolidCraftClient:
         }.get(view, "iso")
         self.execute("view.apply", view=view_name)
         abs_path = str(Path(output_path).resolve())
-        return self.call("ui.screenshot", {"path": abs_path})
+        try:
+            return self.call("ui.screenshot", {"path": abs_path})
+        except Exception as exc:
+            msg = str(exc).lower()
+            if "ui.render" in msg or "no frame" in msg or "window hidden" in msg:
+                return self.call("ui.render", {"path": abs_path})
+            raise
 
     def measure(self, body_name: str = "") -> dict:
         """Mide el modelo: bbox, volumen, masa."""
@@ -132,6 +222,31 @@ class SolidCraftClient:
         if body_name:
             params["bodies"] = [body_name]
         return self.execute("inspect.measure", **params)
+
+    def compare_picture(
+        self,
+        reference: str,
+        view: str = "front",
+        crop_fraction: Optional[list[float]] = None,
+        part_fills_crop: bool = False,
+        fit: str = "width",
+        overlay: Optional[Any] = None,
+    ) -> dict[str, Any]:
+        """Compara la silueta proyectada del modelo 3D contra una vista de referencia (inspect.compare_picture).
+
+        Nota SolidCraft 0.46.2: ``overlay`` debe ser una ruta de archivo .png (str/Path) o None; nunca booleano.
+        """
+        params: dict[str, Any] = {
+            "reference": str(Path(reference).resolve()),
+            "view": view,
+            "part_fills_crop": part_fills_crop,
+            "fit": fit,
+        }
+        if isinstance(overlay, (str, Path)) and str(overlay).strip():
+            params["overlay"] = str(Path(overlay).resolve())
+        if crop_fraction is not None:
+            params["crop_fraction"] = crop_fraction
+        return self.execute("inspect.compare_picture", **params)
 
     def set_parameter(self, name: str, value: float, unit: str = "mm") -> dict:
         return self.execute("parameters.add", name=name, expression=str(value), unit=unit)

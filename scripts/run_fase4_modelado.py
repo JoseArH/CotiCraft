@@ -22,7 +22,7 @@ nuevos = [f for f in ROOT.iterdir()
           if f.is_file() and f.suffix.lower() in EXTENSIONES]
 
 print(f"\n{'='*60}")
-print("  Anti-Lector v1 — Fase 4: Nuevos archivos + Modelado 3D")
+print("  CotiCraft — Fase 4: Nuevos archivos + Modelado 3D")
 print(f"{'='*60}\n")
 
 if nuevos:

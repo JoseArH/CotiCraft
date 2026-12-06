@@ -89,7 +89,7 @@
       "properties": {
         "tipo": {
           "default": "chapa_metalica",
-          "description": "chapa_metalica | solido_mecanizado | plastico",
+          "description": "chapa_metalica | perfil_estructural | tuberia_conducto | plastico_moldeado | madera_carpinteria | solido_mecanizado",
           "title": "Tipo",
           "type": "string"
         },
@@ -121,7 +121,7 @@
             }
           ],
           "default": 0.44,
-          "description": "Factor K de doblado",
+          "description": "Factor K de doblado (para chapa metálica)",
           "title": "K Factor"
         },
         "radio_doblado_interior": {
@@ -137,7 +137,7 @@
             }
           ],
           "default": 2.0,
-          "description": "Radio interior de doblez",
+          "description": "Radio interior de doblez o curvatura",
           "title": "Radio Doblado Interior"
         },
         "desahogo_esquinas": {
@@ -162,6 +162,53 @@
         "espesor"
       ],
       "title": "EspecificacionMaterial",
+      "type": "object"
+    },
+    "EstrategiaConstruccion": {
+      "description": "Define el contexto general de la pieza ('¿Qué estoy viendo?') y la estrategia de construcción en SolidCraft.",
+      "properties": {
+        "que_estoy_viendo": {
+          "default": "",
+          "description": "Explicación clara del objeto físico identificado y por qué no debe modelarse como un simple sólido extruido",
+          "title": "Que Estoy Viendo",
+          "type": "string"
+        },
+        "familia_pieza": {
+          "default": "chapa_metalica",
+          "description": "chapa_metalica | perfil_estructural | tuberia_conducto | plastico_moldeado | madera_carpinteria | solido_mecanizado",
+          "title": "Familia Pieza",
+          "type": "string"
+        },
+        "subtipo_pieza": {
+          "default": "general",
+          "description": "Subtipo específico (ej. canal_chapa_plegada, cubierta_plegada_con_lengueta, canal_estructural_c, tubo_doblado, carcasa_plastica_fillets, tablero_madera)",
+          "title": "Subtipo Pieza",
+          "type": "string"
+        },
+        "enfoque_modelado": {
+          "default": "chapa_nativa",
+          "description": "Estrategia CAD (ej. chapa_nativa_flange_unfold, miembro_estructural_frame, barrido_tubo_pipe, solido_fillet_shell, tablero_carpinteria_rebajes)",
+          "title": "Enfoque Modelado",
+          "type": "string"
+        },
+        "comandos_solidcraft_clave": {
+          "description": "Comandos reales del catálogo de SolidCraft que materializan la pieza (ej. sheet.manage_rules, sheet.flange, sheet.unfold, sheet.refold, sheet.flat_pattern)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Comandos Solidcraft Clave",
+          "type": "array"
+        },
+        "antipatrones_evitados": {
+          "description": "Errores de interpretación evitados (ej. 'No extruir un perfil en C cerrado con solid.extrude sin radios de plegado', 'No unir faldones como bloques macizos')",
+          "items": {
+            "type": "string"
+          },
+          "title": "Antipatrones Evitados",
+          "type": "array"
+        }
+      },
+      "title": "EstrategiaConstruccion",
       "type": "object"
     },
     "FuenteDato": {
@@ -189,12 +236,25 @@
     "OperacionParametrica": {
       "properties": {
         "id": {
-          "description": "ID único secuencial de la operación (ej. op_01_sketch_base)",
+          "description": "ID único secuencial de la operación (ej. op_01_reglas_chapa)",
           "title": "Id",
           "type": "string"
         },
         "tipo": {
           "$ref": "#/$defs/TipoOperacion"
+        },
+        "comando_mcp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Comando exacto del catálogo de SolidCraft (ej. 'sheet.manage_rules', 'sheet.flange', 'sheet.unfold', 'sheet.refold', 'frame.member', 'solid.pipe', 'solid.shell', 'solid.fillet')",
+          "title": "Comando Mcp"
         },
         "descripcion": {
           "title": "Descripcion",
@@ -202,7 +262,7 @@
         },
         "plano_o_cara": {
           "default": "XY",
-          "description": "Plano de referencia ('XY', 'XZ', 'YZ') o cara del modelo",
+          "description": "Plano de referencia ('XY', 'XZ', 'YZ') o cara/arista del modelo",
           "title": "Plano O Cara",
           "type": "string"
         },
@@ -384,13 +444,29 @@
         "corte",
         "patron",
         "redondeo",
-        "chaflan"
+        "chaflan",
+        "regla_chapa",
+        "cara_base_chapa",
+        "pestana_contorno",
+        "pestana_arista",
+        "pliegue_chapa",
+        "desplegar_chapa",
+        "replegar_chapa",
+        "dobladillo_chapa",
+        "desarrollo_plano",
+        "miembro_estructural",
+        "tapa_extremo",
+        "tuberia",
+        "barrido",
+        "revolucion",
+        "vaciado_shell",
+        "rebaje_madera"
       ],
       "title": "TipoOperacion",
       "type": "string"
     }
   },
-  "description": "Representación Intermedia (model_spec.json).",
+  "description": "Representación Intermedia (model_spec.json) de Gravity v3.",
   "properties": {
     "job_id": {
       "title": "Job Id",
@@ -409,6 +485,10 @@
       "default": "lo que escribo yo > cotas escritas en el plano > geometría vectorial exacta > medidas por píxel",
       "title": "Reglas Prioridad",
       "type": "string"
+    },
+    "estrategia": {
+      "$ref": "#/$defs/EstrategiaConstruccion",
+      "description": "Contexto general de la pieza ('¿Qué estoy viendo?') y estrategia de pasos para SolidCraft"
     },
     "sistema_coordenadas": {
       "$ref": "#/$defs/SistemaCoordenadas"

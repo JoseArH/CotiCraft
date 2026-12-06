@@ -1,5 +1,7 @@
 from .percepcion import (
     PercepcionResult,
+    FamiliaPieza,
+    ContextoPieza,
     VistaDetectada,
     TipoVista,
     CotaDetectada,
@@ -19,6 +21,7 @@ from .evidencia import (
 )
 from .model_spec import (
     ModelSpec,
+    EstrategiaConstruccion,
     ParametroNombrado,
     OrigenDato,
     EspecificacionMaterial,
@@ -28,6 +31,15 @@ from .model_spec import (
     Supuesto,
     Contradiccion,
     SistemaCoordenadas,
+)
+from .cad_ir import (
+    CAD_IR_OPS,
+    CadProgram,
+    CadStep,
+    EdgeSelector,
+    ExpectedVerification,
+    FaceSelector,
+    eval_expr,
 )
 from .critico import (
     CriticoResult,
@@ -39,6 +51,8 @@ from .critico import (
 
 __all__ = [
     "PercepcionResult",
+    "FamiliaPieza",
+    "ContextoPieza",
     "VistaDetectada",
     "TipoVista",
     "CotaDetectada",
@@ -54,6 +68,7 @@ __all__ = [
     "ResumenCuantitativo",
     "Punto3D",
     "ModelSpec",
+    "EstrategiaConstruccion",
     "ParametroNombrado",
     "OrigenDato",
     "EspecificacionMaterial",
@@ -68,4 +83,11 @@ __all__ = [
     "ComparacionVista",
     "DesviacionDimension",
     "VerificacionAgujero",
+    "CAD_IR_OPS",
+    "CadProgram",
+    "CadStep",
+    "EdgeSelector",
+    "ExpectedVerification",
+    "FaceSelector",
+    "eval_expr",
 ]

@@ -1,4 +1,4 @@
-# Esquemas de Datos del Sistema Anti-Lector
+# Esquemas de Datos del Sistema CotiCraft
 
 Este directorio contiene las definiciones formales en formato JSON Schema de los contratos de comunicación entre los agentes del sistema.
 

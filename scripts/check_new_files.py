@@ -2,7 +2,9 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-ROOT = r"c:\Users\josei\Desktop\anti lector v1"
+from pathlib import Path
+
+ROOT = str(Path(__file__).resolve().parent.parent)
 
 # Inspeccionar el PDF nuevo
 pdf_path = os.path.join(ROOT, "feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf")

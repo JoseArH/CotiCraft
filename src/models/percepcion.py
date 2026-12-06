@@ -5,6 +5,52 @@ from typing import Any, List, Optional
 from pydantic import BaseModel, Field
 
 
+class FamiliaPieza(str, Enum):
+    CHAPA_METALICA = "chapa_metalica"
+    PERFIL_ESTRUCTURAL = "perfil_estructural"
+    TUBERIA_CONDUCTO = "tuberia_conducto"
+    PLASTICO_MOLDEADO = "plastico_moldeado"
+    MADERA_CARPINTERIA = "madera_carpinteria"
+    SOLIDO_MECANIZADO = "solido_mecanizado"
+
+
+class ContextoPieza(BaseModel):
+    """Respuesta explícita a la pregunta previa: '¿Qué es lo que estoy viendo?'"""
+    que_estoy_viendo: str = Field(
+        default="Pieza mecánica en evaluación contextual",
+        description="Respuesta razonada sobre la naturaleza física, funcional y constructiva de la pieza antes de modelar"
+    )
+    familia_pieza: FamiliaPieza = Field(
+        default=FamiliaPieza.CHAPA_METALICA,
+        description="Familia tecnológica principal detectada"
+    )
+    subtipo_funcional: str = Field(
+        default="general",
+        description="Subtipo específico (ej. canal_chapa_plegada, cubierta_plegada_con_lengueta, canal_estructural_c, tubo_doblado, carcasa_plastica_fillets, tablero_madera_ranurado)"
+    )
+    es_chapa_o_pared_delgada: bool = Field(
+        default=True,
+        description="True si la pieza tiene espesor constante de chapa, tubo o carcasa vaciada (no debe extruirse como bloque macizo)"
+    )
+    tiene_desarrollo_plano: bool = Field(
+        default=False,
+        description="True si el plano incluye o requiere vista de patrón plano desplegado (Flat Pattern)"
+    )
+    indicadores_visuales: List[str] = Field(
+        default_factory=list,
+        description="Pistas geométricas y visuales que justifican qué se está viendo (ej. doble línea de espesor constante, radios de pliegue R2, notas UP/DOWN 90°)"
+    )
+    proceso_fabricacion_inferido: str = Field(
+        default="",
+        description="Proceso industrial inferido (ej. Corte láser 2D + Plegado CNC en prensa, Laminado estructural, Inyección con vaciado shell, Carpintería CNC)"
+    )
+    estrategia_cad_recomendada: str = Field(
+        default="",
+        description="Secuencia y familia de comandos nativos de SolidCraft recomendada (sheet.*, frame.*, solid.pipe, solid.shell + solid.fillet, etc.)"
+    )
+    confianza_clasificacion: float = Field(default=0.9, ge=0.0, le=1.0)
+
+
 class TipoVista(str, Enum):
     PLANTA = "planta"
     ALZADO = "alzado"
@@ -13,6 +59,7 @@ class TipoVista(str, Enum):
     ISOMETRICA = "isometrica"
     CORTE = "corte"
     DETALLE = "detalle"
+    DESARROLLO_PLANO = "desarrollo_plano"
     DESCONOCIDA = "desconocida"
 
 
@@ -69,7 +116,7 @@ class CuadroRotulacion(BaseModel):
 
 class SimboloNota(BaseModel):
     id: str
-    tipo: str = Field(..., description="acabado, soldadura, doblado, tolerancia, nota_general")
+    tipo: str = Field(..., description="acabado, soldadura, doblado, nota_plegado, tolerancia, nota_general")
     texto: str
     vista_asociada: Optional[str] = None
     confianza: float = Field(default=0.8, ge=0.0, le=1.0)
@@ -87,6 +134,10 @@ class PercepcionResult(BaseModel):
     job_id: str
     archivo_origen: str
     orientacion_detectada_grados: float = Field(default=0.0, description="Rotación global del plano (0, 90, 180, 270)")
+    contexto_pieza: ContextoPieza = Field(
+        default_factory=ContextoPieza,
+        description="Primera etapa cognitiva: ¿Qué es lo que estoy viendo? Clasificación contextual y tecnológica de la pieza"
+    )
     cuadro_rotulacion: CuadroRotulacion = Field(default_factory=CuadroRotulacion)
     vistas: List[VistaDetectada] = Field(default_factory=list)
     cotas: List[CotaDetectada] = Field(default_factory=list)

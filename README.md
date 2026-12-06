@@ -1,54 +1,57 @@
-# Anti-Lector v1
+# CotiCraft
 
-Sistema inteligente local para la conversión de planos técnicos (DXF, PDF, imágenes rasterizadas) y especificaciones escritas a modelos 3D paramétricos en SolidCraft / CADCraft a través de su canal de control / MCP (`127.0.0.1:27878`).
+<p align="left">
+  <a href="https://github.com/JoseArH/CotiCraft/releases/latest/download/CotiCraft-Setup.exe">
+    <img src="https://img.shields.io/badge/Descargar%20CotiCraft-Instalador%20Windows%20(.exe)-1B66E1?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar CotiCraft para Windows">
+  </a>
+</p>
 
-## Principio Rector
-No es un conversor determinista rígido. El sistema reproduce el proceso cognitivo de un proyectista humano que lee el plano: interpreta vistas, extrae evidencias exactas, formula supuestos explícitos ante datos faltantes, pregunta al usuario ante ambigüedades o contradicciones, y verifica el resultado mediante metrología y visión artificial.
+Sistema inteligente local de reconstrucción topológica 3D y conversión de planos técnicos (DXF, DWG, PDF, imágenes rasterizadas) y especificaciones escritas a modelos 3D paramétricos nativos en SolidCraft (`127.0.0.1:27878` y `solidcraft-cli.exe`).
+
+## Novedades Clave en CotiCraft
+1. **Reconstrucción Topológica 3D + Renderizado Vectorial DXF**:
+   - Renderiza automáticamente los planos DXF a imagen PNG de alto contraste para inspección visual y desproyecta en 3D no solo los ejes isométricos principales (`30°`, `90°`, `150°`), sino también **flancos inclinados fuera de eje** (como nervios trapezoidales, pliegues oblicuos y múltiples valles) reconstruyendo la polilínea de sección transversal y las coordenadas 3D exactas de las perforaciones.
+   - Comprime la evidencia vectorial (`to_compact_prompt_dict`) reduciendo ~85% el consumo de tokens y evitando gasto innecesario de cuota de API en archivos DXF con topología exacta.
+2. **Comprensión Contextual Primero ("¿Qué es lo que estoy viendo?")**:
+   - Antes de extraer cotas aisladas o extruir croquis, el Agente de Percepción Visual (`ContextoPieza`) y el Agente Intérprete (`EstrategiaConstruccion`) responden explícitamente **qué objeto físico e industrial tienen delante** y lo clasifican en 6 familias tecnológicas:
+     - `chapa_metalica`: Piezas de chapa plegada/punzonada/nervada (espesor uniforme, radios de pliegue $R$, líneas de doblado `UP`/`DOWN`, desarrollo plano *Flat Pattern*).
+     - `perfil_estructural`: Canales en C/U (`PFC`/`UPN`), ángulos (`RSA`), vigas (`I`) y tubos estructurales (`SHS`/`RHS`).
+     - `tuberia_conducto`: Tubos y conductos huecos rectos o curvados en trayectoria 2D/3D.
+     - `plastico_moldeado`: Carcasas y piezas inyectadas con múltiples redondeos (`fillet`) en cadena tangente y vaciado de pared constante (`shell`).
+     - `madera_carpinteria`: Tableros y piezas de carpintería con rebajes/ranuras de profundidad parcial, taladros ciegos para tarugos y cantos perfilados.
+     - `solido_mecanizado`: Bloques fresados CNC y piezas de revolución torneadas.
+3. **Secuencias de Pasos Nativas hacia SolidCraft y Verificación Topológica 3D**:
+   - **Chapa Metálica Real (`sheet.*`)**: Usa `sheet.manage_rules`, `sheet.flange` (`base`, `contour`, `edge`), `sheet.unfold` + corte + `sheet.refold` y `sheet.flat_pattern`, con corte de perforaciones posterior (`solid.extrude` `operation="cut"`).
+   - **Perfiles y Canales (`frame.*`)**, **Tuberías (`solid.pipe`)**, **Plásticos (`sketch.fillet` + `solid.fillet` + `solid.shell`)** y **Madera (`solid.extrude` parcial + `solid.hole` ciego)**.
+   - **Crítico Visual y Topológico**: Verifica `sheet_metal=True`, bounding box 3D ($X, Y, Z$ dentro de $\pm 0.1\text{ mm}$) y conteo de caras planas/cilíndricas.
+   - **Ejecución Dual (Socket en Vivo + Kernel CLI)**: Si SolidCraft está abierto en `127.0.0.1:27878`, construye en vivo; si está cerrado, ejecuta automáticamente el script en el kernel real mediante `solidcraft-cli.exe` generando `.step`, `.stl`, `.sc`, mediciones exactas y renders GPU.
+
+## Instalación y Actualización en Windows
+
+1. Haz clic en el botón **Descargar CotiCraft** arriba (o entra a [GitHub Releases](https://github.com/JoseArH/CotiCraft/releases/latest)) para descargar únicamente `CotiCraft-Setup.exe`.
+2. Ejecuta `CotiCraft-Setup.exe`: instalará automáticamente toda la aplicación y sus carpetas en `%LOCALAPPDATA%\CotiCraft`, configurará el entorno Python y creará los accesos directos en el Escritorio y Menú Inicio.
+3. Por seguridad, el repositorio público solo incluye la plantilla vacía `.env.example` (sin claves API). El instalador crea un `.env` local vacío listo para que configures tus APIs en `⚙ APIs y Modelos`, o importes en **1 clic** tu archivo `CotiCraft-claves.env` mediante `🔑 Importar archivo .env`.
+4. Cuando exista una versión nueva en GitHub, CotiCraft mostrará un aviso en la barra superior para **actualizar en 1 clic** sin perder tus claves ni tus proyectos.
 
 ## Estructura del Proyecto
 
 ```
-anti lector v1/
-├── .env.example              # Plantilla de configuración de proveedores y endpoints
-├── pyproject.toml            # Definición del paquete Python y dependencias
+CotiCraft/
+├── VERSION                   # Versión actual (ej. 1.0.0)
+├── .env.example              # Plantilla pública (sin claves reales)
+├── pyproject.toml            # Definición del paquete Python (coticraft)
 ├── README.md                 # Documentación general del proyecto
-├── agents/                   # Definición de roles y prompts de la Capa B
-│   ├── README.md             # Tabla de responsabilidades y flujo de agentes
-│   ├── 1_orquestador.md      # Flujo de trabajo, interacción con el usuario y estado
-│   ├── 2_percepcion.md       # Visión artificial: vistas, cotas, rótulos, bounding boxes
-│   ├── 3_analista_cad.md     # Extracción exacta: ezdxf, PyMuPDF, OCR e inversión isométrica
-│   ├── 4_interprete_3d.md    # Fusión con prioridades, reglas de chapa y model_spec.json
-│   ├── 5_modelador.md        # Compilador a llamadas MCP/socket reales de CADCraft
-│   └── 6_critico_visual.md   # Metrología dimensional (±0.1 mm), renders y corrección
+├── Lanzar CotiCraft.bat      # Lanzador directo en Windows
+├── Detener CotiCraft.bat     # Detención del servidor local
+├── Instalar CotiCraft.bat    # Instalador nativo de Windows (%LOCALAPPDATA%\CotiCraft)
+├── Desinstalar CotiCraft.bat # Desinstalador limpio
+├── assets/                   # Iconos oficiales (.png / .ico)
+├── installer/                # Script Inno Setup (coticraft.iss)
+├── agents/                   # Definición de roles y prompts de agentes
 ├── schemas/                  # Contratos JSON Schema formales
-│   ├── README.md             # Documentación del flujo de datos entre esquemas
-│   ├── percepcion.schema.json
-│   ├── evidencia.schema.json
-│   ├── model_spec.schema.json
-│   └── critico.schema.json
-├── src/                      # Código fuente de la aplicación
-│   ├── __init__.py
-│   ├── config.py             # Configuración dinámica desde .env
-│   ├── ai/                   # Interfaz unificada de proveedores de IA
-│   │   ├── base.py           # Clase abstracta BaseAIProvider
-│   │   ├── openai_compat.py  # Soporte Ollama, LM Studio, OpenAI, Gemini (OpenAI endpoint)
-│   │   └── anthropic_provider.py # Soporte Anthropic Claude (3.5 / 3.7 Sonnet)
-│   ├── models/               # Modelos Pydantic correspondientes a los esquemas
-│   │   ├── percepcion.py
-│   │   ├── evidencia.py
-│   │   ├── model_spec.py
-│   │   └── critico.py
-│   ├── extractors/           # (Fase 2) Extractores deterministas DXF, PDF y OCR
-│   ├── compiler/             # (Fase 4) Compilador determinista model_spec -> MCP
-│   ├── cadcraft/             # (Fase 4) Cliente TCP/JSON para SolidCraft 27878
-│   └── web/                  # (Fase 6) Interfaz web local FastAPI
-├── samples/                  # Casos de prueba obligatorios
-│   ├── guarda_seguridad.pdf  # Caso 1: Plano PDF ("Guarda de seguridad para micros")
-│   ├── guarda_seguridad.png  # Caso 1: Plano rasterizado idéntico
-│   └── camados.dxf           # Caso 2: Dibujo isométrico 2D con elipses y aristas
+├── src/                      # Código fuente de CotiCraft
+├── samples/                  # Casos de prueba
 ├── tests/                    # Pruebas automatizadas con pytest
-│   ├── test_schemas.py
-│   └── test_ai_providers.py
 └── work/                     # Espacio de trabajo persistente por trabajo (/work/<job_id>/)
 ```
 
@@ -57,12 +60,3 @@ anti lector v1/
 2. **Cotas escritas en el plano**
 3. **Geometría vectorial exacta (DXF / PDF)**
 4. **Medidas por píxel (visión)**
-
-## Configuración Rápida
-1. Copiar `.env.example` a `.env` y configurar el proveedor de visión deseado:
-   - Modelo local gratuito: `AI_VISION_PROVIDER=openai_compat`, `AI_VISION_BASE_URL=http://localhost:11434/v1`, `AI_VISION_MODEL=qwen2.5-vl:7b`.
-   - API de alta precisión: `AI_VISION_PROVIDER=anthropic`, `ANTHROPIC_API_KEY=sk-ant-...`, `AI_VISION_MODEL=claude-3-7-sonnet-20250219`.
-2. Ejecutar las pruebas:
-   ```bash
-   pytest tests/ -v
-   ```
