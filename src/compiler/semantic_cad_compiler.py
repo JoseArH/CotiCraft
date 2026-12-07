@@ -1,14 +1,14 @@
-"""Compilador Composable Universal hacia SolidCraft 0.55.0 (Gravity v4).
+"""Compilador Composable Universal hacia SolidCraft 0.57.0 (Gravity v4).
 
 CERO plantillas rígidas por pieza (`u_channel_xz` / `base_plate_xy` eliminados).
 Convierte cualquier especificación composable libre (`SemanticCadSpec`) o secuencia
-nativa (`solid_freeform`) en comandos verificados de SolidCraft 0.55.0:
+nativa (`solid_freeform`) en comandos verificados de SolidCraft 0.57.0:
 - Polígono base 2D arbitrario (`base_polygon_xy`) + redondeos de esquina + recortes (círculo, coliso, polígono/hexágono, rectángulo)
-- Pliegues composables ordenados por arista B-rep real (`body_topology`), resolviendo `flip` deterministamente (`up | down | outward | inward`)
-- Chaflanes simétricos/asimétricos (`solid.chamfer` con `distance2`/`angle`/`flip`), redondeos (`solid.fillet` con `tangent_chain: false`, `two_distance` y fallback `fit: reduce`), dobladillos (`sheet.hem`) y pestañas segmentadas (`sheet.unfold` + `shift_x`)
+- Pliegues composables ordenados por arista B-rep real (`body_topology`), resolviendo `flip` deterministamente (`up | down | outward | inward`) y evitando recortes diagonales en aristas contiguas no ortogonales (`start_setback`/`end_setback`)
+- Chaflanes simétricos/asimétricos (`solid.chamfer` con `distance2`/`angle`/`flip`), redondeos (`solid.fillet` con `tangent_chain: false`, `two_distance` y fallback `fit: reduce`), dobladillos (`sheet.hem`), escalones (`sheet.jog`) y pestañas segmentadas (`sheet.unfold` + `shift_x`)
 - Cortes ortogonales sobre cualquier cara doblada (`plane: {origin, x_dir, y_dir}`)
 - Pliegues troquelados interiores (`sheet.fold`)
-- Exportación `.sc`, `.step`, `.stl`, `_flat.dxf`, renders ortogonales y collage 2x2
+- Inspección de espesores (`inspect.thickness`), verificación STEP (`file.verify_export`), exportación `.sc`, `.step`, `.stl`, `_flat.dxf`, renders ortogonales y collage 2x2
 """
 from __future__ import annotations
 
@@ -87,10 +87,24 @@ class ComposableFlangeSpec(BaseModel):
     is_hem: bool = False
     hem_length_mm: float = 3.0
     hem_gap_mm: float = 1.0
+    start_setback_mm: Optional[float] = None
+    end_setback_mm: Optional[float] = None
     corner_chamfers: List[EdgeFeaturePoint] = Field(default_factory=list)
     corner_fillets: List[EdgeFeaturePoint] = Field(default_factory=list)
     wall_cutouts: List[WallCutout3D] = Field(default_factory=list)
     tabs: List[ComposableTabInterval] = Field(default_factory=list)
+
+
+class ComposableJogSpec(BaseModel):
+    """Escalón / doblez en Z (`sheet.jog`, nuevo en SolidCraft 0.57.0)."""
+    name: str = "jog"
+    line_points_xyz: List[List[float]] = Field(..., description="Dos puntos 3D [[x0,y0,z],[x1,y1,z]] de la línea de jog sobre una cara plana")
+    offset_mm: float = Field(..., description="Altura del escalón")
+    measure: Literal["outside", "inside", "faces"] = "outside"
+    angle_deg: float = 90.0
+    position: Literal["start", "middle", "end"] = "start"
+    fixed_point_xyz: Optional[List[float]] = Field(default=None, description="Punto [x,y,z] del lado fijo")
+    direction_goal: Literal["up", "down"] = "up"
 
 
 class InteriorFoldTabSpec(BaseModel):
@@ -132,6 +146,7 @@ class SemanticCadSpec(BaseModel):
     base_cutouts: List[Cutout2D] = Field(default_factory=list)
     flanges: List[ComposableFlangeSpec] = Field(default_factory=list)
     interior_folds: List[InteriorFoldTabSpec] = Field(default_factory=list)
+    jogs: List[ComposableJogSpec] = Field(default_factory=list)
     freeform_commands: List[Dict[str, Any]] = Field(default_factory=list)
     notes: List[str] = Field(default_factory=list)
 
@@ -310,6 +325,47 @@ def _pick_best_incremental_single(
         if not ok_best:
             return None
     return best_cand
+
+
+def _base_edge_has_non_orthogonal_corner(
+    pts: List[List[float]],
+    edge_mid: List[float],
+    T: float,
+) -> bool:
+    """Detecta si una arista de la placa base colinda con un quiebre no ortogonal (<83° o >97°)."""
+    if len(pts) < 3 or len(edge_mid) < 3 or float(edge_mid[2]) > T + 0.6:
+        return False
+    n = len(pts)
+    best_i = -1
+    best_d = 1e9
+    for i in range(n):
+        p0, p1 = pts[i], pts[(i + 1) % n]
+        mid_xy = [(p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0]
+        d = _dist2(mid_xy, edge_mid[:2])
+        if d < best_d:
+            best_d = d
+            best_i = i
+    if best_i < 0 or best_d > max(6.0, T * 5.0):
+        return False
+
+    def _u2(a: List[float], b: List[float]) -> Optional[Tuple[float, float]]:
+        dx, dy = float(b[0]) - float(a[0]), float(b[1]) - float(a[1])
+        ln = math.hypot(dx, dy)
+        return (dx / ln, dy / ln) if ln > 1e-6 else None
+
+    u_cur = _u2(pts[best_i], pts[(best_i + 1) % n])
+    u_prev = _u2(pts[(best_i - 1) % n], pts[best_i])
+    u_next = _u2(pts[(best_i + 1) % n], pts[(best_i + 2) % n])
+    if not u_cur:
+        return False
+    for u_adj in (u_prev, u_next):
+        if not u_adj:
+            continue
+        dot = abs(u_cur[0] * u_adj[0] + u_cur[1] * u_adj[1])
+        # Ni ortogonal (dot ~ 0) ni colineal (dot ~ 1) -> transición oblicua
+        if 0.12 < dot < 0.985:
+            return True
+    return False
 
 
 def _nearest_edge_mid(
@@ -786,6 +842,39 @@ def _build_composable_sheet_commands(
         else:
             warnings.append(f"interior_fold {ifold.name} falló en ambas orientaciones")
 
+    # Escalones en chapa (sheet.jog, SolidCraft 0.57.0+)
+    for jidx, jog in enumerate(getattr(spec, "jogs", []) or []):
+        _check_cancel(cancel_check)
+        b_prev = (mcp.measure().get("bodies") or [{}])[0].get("bbox")
+        jog_cands = []
+        for fl_bool in (False, True):
+            jp: Dict[str, Any] = {
+                "points": jog.line_points_xyz,
+                "offset": float(jog.offset_mm),
+                "measure": jog.measure,
+                "angle": float(jog.angle_deg or 90.0),
+                "radius": float(R),
+                "position": jog.position,
+                "flip": fl_bool,
+            }
+            if jog.fixed_point_xyz:
+                jp["fixed"] = jog.fixed_point_xyz
+            jog_cands.append({"command": "sheet.jog", "params": jp})
+
+        def _score_jog(b_new: Optional[Dict[str, Any]], _dir=jog.direction_goal, _bprev=b_prev) -> float:
+            if not b_new:
+                return -1e11
+            if _dir == "up":
+                return float(b_new["max"][2]) + (100.0 if float(b_new["min"][2]) >= -0.2 else 0.0)
+            pmax = float(_bprev["max"][2]) if _bprev else T
+            return -float(b_new["min"][2]) + (100.0 if float(b_new["max"][2]) <= pmax + 0.5 else 0.0)
+
+        chosen_jog = _pick_best_incremental_single(mcp, cmds, jog_cands, _score_jog, cancel_check=cancel_check)
+        if chosen_jog:
+            cmds.append(chosen_jog)
+        else:
+            warnings.append(f"sheet.jog {jog.name} falló en ambas orientaciones")
+
     # Pliegues composables en aristas reales (base, interiores de recortes o encadenados)
     for fidx, flg in enumerate(spec.flanges):
         _check_cancel(cancel_check)
@@ -827,18 +916,23 @@ def _build_composable_sheet_commands(
                 warnings.append(f"hem {flg.name} falló")
             continue
 
+        flange_base_params: Dict[str, Any] = {
+            "type": "edge",
+            "edges": real_edges,
+            "angle": float(flg.angle_deg or 90.0),
+            "height": float(flg.height_mm),
+            "height_from": flg.height_from,
+            "position": flg.position,
+        }
+        if flg.start_setback_mm is not None and float(flg.start_setback_mm) > 0:
+            flange_base_params["start_setback"] = float(flg.start_setback_mm)
+        if flg.end_setback_mm is not None and float(flg.end_setback_mm) > 0:
+            flange_base_params["end_setback"] = float(flg.end_setback_mm)
+
         flange_cands = [
             {
                 "command": "sheet.flange",
-                "params": {
-                    "type": "edge",
-                    "edges": real_edges,
-                    "angle": float(flg.angle_deg or 90.0),
-                    "height": float(flg.height_mm),
-                    "height_from": flg.height_from,
-                    "position": flg.position,
-                    "flip": fl_bool,
-                },
+                "params": {**flange_base_params, "flip": fl_bool},
             }
             for fl_bool in (False, True)
         ]
@@ -859,6 +953,41 @@ def _build_composable_sheet_commands(
 
         chosen_fl = _pick_best_incremental_single(mcp, cmds, flange_cands, _score_flange, cancel_check=cancel_check)
         if chosen_fl:
+            # Si una arista base linda con un quiebre oblicuo no ortogonal, SolidCraft puede biselar
+            # agresivamente toda la pestaña; probar setback mínimo (0.2 mm) y conservar si preserva volumen.
+            needs_oblique_guard = (
+                not flg.tabs
+                and flg.start_setback_mm is None
+                and flg.end_setback_mm is None
+                and any(_base_edge_has_non_orthogonal_corner(pts, em, T) for em in real_edges)
+            )
+            if needs_oblique_guard:
+                m0 = (mcp.measure().get("bodies") or [{}])[0]
+                vol0 = float(m0.get("volume_mm3") or 0.0)
+                sc0 = _score_flange(m0.get("bbox"))
+                best_fl = chosen_fl
+                best_vol = vol0
+                best_sb_applied = False
+                for sb_key in ("start_setback", "end_setback"):
+                    _undo_or_rebuild(mcp, cmds)
+                    sb_cand = {
+                        "command": "sheet.flange",
+                        "params": {**chosen_fl["params"], sb_key: 0.2},
+                    }
+                    ok_sb, _ = _try_incremental_batch(mcp, cmds, [sb_cand])
+                    if not ok_sb:
+                        continue
+                    m_sb = (mcp.measure().get("bodies") or [{}])[0]
+                    vol_sb = float(m_sb.get("volume_mm3") or 0.0)
+                    sc_sb = _score_flange(m_sb.get("bbox"))
+                    if sc_sb >= sc0 - 0.5 and vol_sb > best_vol * 1.01:
+                        best_fl = sb_cand
+                        best_vol = vol_sb
+                        best_sb_applied = True
+                if best_fl is not chosen_fl or not best_sb_applied:
+                    _undo_or_rebuild(mcp, cmds)
+                    mcp.batch([best_fl], rollback=False, verbose=False)
+                chosen_fl = best_fl
             cmds.append(chosen_fl)
         else:
             warnings.append(f"flange {flg.name} near {flg.edge_hints_xyz} falló en ambas orientaciones")
@@ -878,7 +1007,7 @@ def compile_semantic_to_solidcraft(
     job_id: str,
     cancel_check: Optional[Callable[[], bool]] = None,
 ) -> SemanticCompileResult:
-    """Compila `SemanticCadSpec` composable a SolidCraft 0.55.0 y persiste `.sc`, `.step`, `.stl`, `_flat.dxf` y renders."""
+    """Compila `SemanticCadSpec` composable a SolidCraft 0.57.0 y persiste `.sc`, `.step`, `.stl`, `_flat.dxf` y renders."""
     _check_cancel(cancel_check)
     cad_dir.mkdir(parents=True, exist_ok=True)
     T = max(0.2, float(spec.thickness_mm or 1.0))
@@ -963,6 +1092,12 @@ def compile_semantic_to_solidcraft(
             try:
                 mcp.export(step_f, fmt="step")
                 step_path = str(step_f)
+                try:
+                    v_res = mcp.execute("file.verify_export", {"path": str(step_f), "design": str(sc_f)})
+                    if isinstance(v_res, dict):
+                        medidas["export_verification"] = v_res
+                except Exception as exc:
+                    warnings.append(f"file.verify_export: {exc}")
             except Exception as exc:
                 warnings.append(f"export step: {exc}")
             try:
@@ -995,6 +1130,14 @@ def compile_semantic_to_solidcraft(
                 col_f = cad_dir / "render_collage_2x2.png"
                 make_render_collage(view_paths, col_f)
                 collage_path = str(col_f)
+
+            try:
+                th_res = mcp.execute("inspect.thickness", {"min": max(0.2, round(T * 0.6, 3))})
+                if isinstance(th_res, dict):
+                    medidas["thickness_check"] = th_res
+                mcp.execute("inspect.thickness", {"clear": True})
+            except Exception as exc:
+                warnings.append(f"inspect.thickness: {exc}")
 
     (cad_dir / "solidcraft_script.json").write_text(json.dumps(cmds, indent=2, ensure_ascii=False), encoding="utf-8")
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "coticraft"
-version = "1.0.1"
+version = "1.0.2"
 description = "CotiCraft — Reconstrucción topológica 3D y comprensión contextual de planos técnicos a modelos paramétricos nativos en SolidCraft"
 readme = "README.md"
 requires-python = ">=3.11"
