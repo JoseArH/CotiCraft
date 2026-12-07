@@ -64,6 +64,28 @@ if ((Test-Path $OLLAMA_EXE) -and -not (Test-Port 11434)) {
 }
 
 # 4. Iniciar servidor web FastAPI en segundo plano sin ventana de consola
+#    Si hay un servidor CotiCraft previo corriendo desde OTRO directorio (ej. AppData\Local\CotiCraft), reemplazarlo.
+$normWs = ([System.IO.Path]::GetFullPath($WORKSPACE)).TrimEnd('\').ToLowerInvariant()
+$existingConns = Get-NetTCPConnection -LocalPort $PORT -State Listen -ErrorAction SilentlyContinue
+if ($existingConns) {
+    foreach ($c in $existingConns) {
+        $pInfo = Get-CimInstance Win32_Process -Filter "ProcessId=$($c.OwningProcess)" -ErrorAction SilentlyContinue
+        if ($pInfo -and $pInfo.CommandLine -like "*src.web.app:app*") {
+            $ownExe = [string]$pInfo.ExecutablePath
+            $parInfo = if ($pInfo.ParentProcessId) { Get-CimInstance Win32_Process -Filter "ProcessId=$($pInfo.ParentProcessId)" -ErrorAction SilentlyContinue } else { $null }
+            $parExe = if ($parInfo) { [string]$parInfo.ExecutablePath } else { "" }
+            $fromThisWs = ($ownExe.ToLowerInvariant().StartsWith($normWs)) -or ($parExe.ToLowerInvariant().StartsWith($normWs))
+            if (-not $fromThisWs) {
+                Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue
+                if ($parInfo -and $parInfo.Name -like "python*") {
+                    Stop-Process -Id $parInfo.ProcessId -Force -ErrorAction SilentlyContinue
+                }
+                Start-Sleep -Milliseconds 700
+            }
+        }
+    }
+}
+
 if (!(Test-Port $PORT)) {
     Start-Process -FilePath $WEB_RUNNER `
         -ArgumentList @("-m", "uvicorn", "src.web.app:app", "--host", "127.0.0.1", "--port", "$PORT") `
