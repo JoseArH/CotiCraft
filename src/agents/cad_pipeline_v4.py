@@ -25,6 +25,10 @@ from ..compiler.semantic_cad_compiler import (
     SemanticCompileResult,
     compile_semantic_to_solidcraft,
 )
+from ..compiler.solidcraft_catalog import (
+    get_command_signature,
+    get_freeform_prompt_reference,
+)
 from ..compiler.solidcraft_mcp_client import SolidCraftCancelledError
 from ..config import settings
 from ..models.evidencia import EvidenciaResult
@@ -56,6 +60,11 @@ class VisualAuditV4Response(BaseModel):
     updated_spec: Optional[SemanticCadSpec] = None
 
 
+class FreeformRepairResponse(BaseModel):
+    freeform_commands: List[Dict[str, Any]] = Field(default_factory=list)
+    notes: List[str] = Field(default_factory=list)
+
+
 _SEMANTIC_SYSTEM_PROMPT = """Eres ingeniero mecánico CAD sénior leyendo planos técnicos 2D sin suponer NINGUNA plantilla previa de pieza.
 Construye cualquier pieza real describiendo su geometría mediante primitivas composables universales en `SemanticCadSpec`.
 
@@ -77,7 +86,15 @@ REGLAS CRÍTICAS DE LECTURA:
      * `corner_fillets`: redondeos en esquinas de pared (`R8`, `R5`, etc. con `near_xyz` en la esquina).
      * `wall_cutouts`: agujeros (`circle`), colisos (`slot` con `slot_length_cc_mm` y `slot_width_mm`) o escotes abiertos (`rect` extendiendo su altura/centro más allá del borde libre para que corte limpio en U) usando sus coordenadas globales `center_xyz: [cx, cy, cz]` y `slot_dir_xyz`. Incluye TODAS las repeticiones/rejillas visibles (p. ej. todas las ranuras, ventilaciones o taladros en filas/columnas, sin omitir ni fusionar instancias).
      * `tabs`: si ese pliegue va segmentado en pestañas con escotes intermedios o es una lengüeta centrada más estrecha que su arista padre, a lo largo de `Y` o `X` (puedes combinar `tabs` con `corner_fillets` y `wall_cutouts` sobre esa pestaña).
-4. Si la pieza NO es chapa metálica doblada (ej. sólidos mecanizados, piezas torneadas, tuberías, carpintería o perfiles estructurales), usa `mode: "solid_freeform"` y entrega `freeform_commands` en sintaxis nativa de SolidCraft 0.53.0."""
+4. Si la pieza NO es chapa metálica doblada (ej. sólidos mecanizados, piezas torneadas, tuberías, carpintería o perfiles estructurales), usa `mode: "solid_freeform"` y entrega `freeform_commands` en sintaxis nativa de la versión instalada de SolidCraft usando exclusivamente los comandos del catálogo vivo."""
+
+
+def _build_semantic_system_prompt() -> str:
+    """Combina el prompt base composable con el catálogo vivo de comandos SolidCraft para `solid_freeform`."""
+    freeform_ref = get_freeform_prompt_reference()
+    if freeform_ref:
+        return f"{_SEMANTIC_SYSTEM_PROMPT}\n\n{freeform_ref}"
+    return _SEMANTIC_SYSTEM_PROMPT
 
 
 class CadPipelineV4Agent(BaseAgent):
@@ -323,6 +340,7 @@ class CadPipelineV4Agent(BaseAgent):
                 "`base_corner_fillets`, pliegues individuales en `flanges` con `edge_hints_xyz`, `direction_goal`, `corner_chamfers`, `corner_fillets` y `wall_cutouts` en coordenadas 3D globales."
             )
             used_model = settings.active_model_choice
+            system_prompt = _build_semantic_system_prompt()
 
             def _analyze_structured_with_thinking(
                 provider: Any,
@@ -330,6 +348,7 @@ class CadPipelineV4Agent(BaseAgent):
                 prompt: str,
                 response_model: Any,
                 thinking_level: str = "MEDIUM",
+                sys_prompt: Optional[str] = None,
             ) -> Any:
                 trk = str(getattr(provider, "tracking_id", "") or "")
                 eff_imgs = imgs[:3] if trk.startswith("sensenova:") else imgs
@@ -337,7 +356,7 @@ class CadPipelineV4Agent(BaseAgent):
                     "images": eff_imgs,
                     "prompt": prompt,
                     "response_model": response_model,
-                    "system_prompt": _SEMANTIC_SYSTEM_PROMPT,
+                    "system_prompt": sys_prompt if sys_prompt is not None else system_prompt,
                 }
                 try:
                     sig_p = inspect.signature(provider.analyze_images_structured).parameters
@@ -356,9 +375,75 @@ class CadPipelineV4Agent(BaseAgent):
 
             spec = run_with_model_fallback("vision", _call_read, task_type="fast_read", estimated_tokens=16000)
 
-            # Etapa 2: Compilación composable determinista en SolidCraft 0.53.0 ($0 tokens)
+            # Etapa 2: Compilación composable determinista en SolidCraft ($0 tokens)
             _ckpt("Compilación determinista en SolidCraft", spec.part_name)
             comp = compile_semantic_to_solidcraft(spec, self.cad_dir, jid, cancel_check=cancel_check)
+
+            # Etapa 2b (solo solid_freeform): 1 intento de auto-reparación con error real y firmas vivas
+            if spec.mode == "solid_freeform" and not comp.success:
+                _ckpt("Reparación de comandos SolidCraft (freeform)", spec.part_name)
+                used_sigs: List[str] = []
+                seen_cids = set()
+                for item in spec.freeform_commands or []:
+                    cid = str(item.get("command") or "").strip() if isinstance(item, dict) else ""
+                    if cid and cid not in seen_cids:
+                        seen_cids.add(cid)
+                        sig = get_command_signature(cid)
+                        used_sigs.append(f"- {cid}: {sig or 'NO EXISTE en el catálogo instalado'}")
+                repair_prompt = (
+                    "La ejecución de `freeform_commands` falló en SolidCraft. Corrige la secuencia JSON manteniendo la geometría.\n"
+                    f"COMANDOS ENVIADOS:\n{json.dumps(spec.freeform_commands, indent=2, ensure_ascii=False)}\n\n"
+                    f"ERROR DE SOLIDCRAFT (`failed`):\n{json.dumps(comp.failed, ensure_ascii=False)}\n\n"
+                    f"ADVERTENCIAS:\n{json.dumps(comp.warnings, ensure_ascii=False)}\n\n"
+                    f"FIRMAS REALES DE LOS COMANDOS USADOS:\n" + ("\n".join(used_sigs) or "(ninguno)") + "\n\n"
+                    "Devuelve `freeform_commands` corregidos listos para `engine.batch`."
+                )
+
+                def _call_repair(provider: Any) -> FreeformRepairResponse:
+                    if hasattr(provider, "generate_structured"):
+                        return provider.generate_structured(
+                            prompt=repair_prompt,
+                            response_model=FreeformRepairResponse,
+                            system_prompt=system_prompt,
+                        )
+                    return _analyze_structured_with_thinking(
+                        provider,
+                        [images[0]],
+                        repair_prompt,
+                        FreeformRepairResponse,
+                        thinking_level=stage3_thinking,
+                        sys_prompt=system_prompt,
+                    )
+
+                try:
+                    repair = run_with_model_fallback("vision", _call_repair, task_type="audit_visual", estimated_tokens=10000)
+                except Exception as rexc:
+                    logger.warning(f"[CadPipelineV4] Reparación freeform omitida por error: {rexc}")
+                    repair = None
+
+                if repair and repair.freeform_commands:
+                    backup_dir = self.job_dir / ".cad_v4_freeform_backup"
+                    if backup_dir.exists():
+                        shutil.rmtree(backup_dir, ignore_errors=True)
+                    shutil.copytree(self.cad_dir, backup_dir)
+                    repaired_spec = spec.model_copy(update={"freeform_commands": repair.freeform_commands})
+                    try:
+                        comp_fix = compile_semantic_to_solidcraft(repaired_spec, self.cad_dir, jid, cancel_check=cancel_check)
+                        if comp_fix.success:
+                            spec = repaired_spec
+                            comp = comp_fix
+                        else:
+                            shutil.rmtree(self.cad_dir, ignore_errors=True)
+                            shutil.copytree(backup_dir, self.cad_dir)
+                    except SolidCraftCancelledError:
+                        shutil.rmtree(self.cad_dir, ignore_errors=True)
+                        shutil.copytree(backup_dir, self.cad_dir)
+                        shutil.rmtree(backup_dir, ignore_errors=True)
+                        raise
+                    except Exception:
+                        shutil.rmtree(self.cad_dir, ignore_errors=True)
+                        shutil.copytree(backup_dir, self.cad_dir)
+                    shutil.rmtree(backup_dir, ignore_errors=True)
 
             # Etapa 3: Auditoría visual 2x2 (1 llamada VLM comparando collage vs plano + cuadrantes zoom)
             audit: Optional[VisualAuditV4Response] = None

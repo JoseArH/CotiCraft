@@ -30,6 +30,7 @@ class OpenAICompatibleProvider(BaseAIProvider):
     """
 
     supports_native_pdf: bool = False
+    _MAX_RETRY_ELAPSED_S: float = 65.0
 
     def __init__(
         self,
@@ -176,6 +177,7 @@ class OpenAICompatibleProvider(BaseAIProvider):
             cand_low = candidate_model.lower()
             is_deepseek = "deepseek" in base_low or "deepseek" in cand_low
             is_xiaomi = "xiaomi" in base_low or "mimo" in cand_low
+            is_minimax = "minimax" in base_low or "minimax" in cand_low
             if self.tracking_id:
                 track_key = self.tracking_id
             elif is_openrouter:
@@ -198,6 +200,7 @@ class OpenAICompatibleProvider(BaseAIProvider):
                 cur_low_reasoning = bool(low_reasoning)
 
             for attempt in range(2):
+                attempt_started = time.monotonic()
                 try:
                     req_kwargs: dict[str, Any] = {
                         "model": candidate_model,
@@ -223,6 +226,8 @@ class OpenAICompatibleProvider(BaseAIProvider):
                             req_kwargs["extra_body"] = {"reasoning_effort": ds_eff}
                         elif cur_low_reasoning or json_object:
                             req_kwargs["extra_body"] = {"reasoning_effort": "low"}
+                    elif is_minimax and (cur_low_reasoning or t_lvl in ("minimal", "low")):
+                        req_kwargs["extra_body"] = {"reasoning_split": True}
                     if json_object and not is_sensenova:
                         req_kwargs["response_format"] = {"type": "json_object"}
                     response = None
@@ -287,19 +292,27 @@ class OpenAICompatibleProvider(BaseAIProvider):
                         )
                         return content
                     if reasoning_only_no_json and attempt == 0:
-                        cur_max_tokens = 16384
-                        cur_low_reasoning = True
-                        cur_messages = list(messages) + [
-                            {
-                                "role": "user",
-                                "content": "Responde DIRECTAMENTE con el objeto JSON válido sin razonamiento extenso.",
-                            }
-                        ]
-                        logger.info(
-                            f"[OpenAICompat] {track_key} devolvió solo razonamiento sin JSON en intento 1; "
-                            f"reintentando con max_tokens={cur_max_tokens} y low_reasoning=True."
-                        )
-                        continue
+                        attempt_elapsed = time.monotonic() - attempt_started
+                        if attempt_elapsed >= self._MAX_RETRY_ELAPSED_S:
+                            logger.warning(
+                                f"[OpenAICompat] {track_key} tardó {attempt_elapsed:.1f}s en intento 1 solo razonando; "
+                                f"omitido reintento interno para permitir AutoFallback."
+                            )
+                        else:
+                            cur_max_tokens = 16384
+                            cur_low_reasoning = True
+                            t_lvl = "minimal"
+                            cur_messages = list(messages) + [
+                                {
+                                    "role": "user",
+                                    "content": "Responde DIRECTAMENTE con el objeto JSON válido sin razonamiento extenso.",
+                                }
+                            ]
+                            logger.info(
+                                f"[OpenAICompat] {track_key} devolvió solo razonamiento sin JSON en intento 1; "
+                                f"reintentando con max_tokens={cur_max_tokens} y low_reasoning=True (t_lvl=minimal)."
+                            )
+                            continue
                     empty_detail = (
                         "Contenido vacío (solo razonamiento sin objeto JSON)"
                         if reasoning_only_no_json
@@ -466,6 +479,42 @@ class OpenAICompatibleProvider(BaseAIProvider):
         )
         return self._parse_json_to_model(raw_text, response_model)
 
+    @staticmethod
+    def _optimize_image_for_openai_compat(
+        img_bytes: bytes,
+        mime_type: str,
+        max_side: int = 1152,
+        quality: int = 85,
+    ) -> tuple[bytes, str]:
+        """Comprime PNG pesados a JPEG compacto (<=1152px) solo para proveedores OpenAI-compatibles."""
+        try:
+            from io import BytesIO
+            from PIL import Image
+
+            with Image.open(BytesIO(img_bytes)) as raw:
+                if raw.mode in ("RGBA", "LA") or (raw.mode == "P" and "transparency" in raw.info):
+                    bg = Image.new("RGB", raw.size, (255, 255, 255))
+                    rgba = raw.convert("RGBA")
+                    bg.paste(rgba, mask=rgba.split()[-1])
+                    im = bg
+                else:
+                    im = raw.convert("RGB")
+                w, h = im.size
+                if max(w, h) > max_side:
+                    scale = max_side / float(max(w, h))
+                    im = im.resize(
+                        (max(1, int(round(w * scale))), max(1, int(round(h * scale)))),
+                        Image.Resampling.LANCZOS,
+                    )
+                buf = BytesIO()
+                im.save(buf, format="JPEG", quality=quality, optimize=True)
+                out_bytes = buf.getvalue()
+            if out_bytes and len(out_bytes) < len(img_bytes):
+                return out_bytes, "image/jpeg"
+        except Exception:
+            pass
+        return img_bytes, mime_type
+
     def analyze_images_structured(
         self,
         images: list[tuple[bytes, str]],
@@ -491,8 +540,9 @@ class OpenAICompatibleProvider(BaseAIProvider):
             messages.append({"role": "system", "content": system_prompt})
         user_content: list[dict[str, Any]] = [{"type": "text", "text": augmented_prompt}]
         for img_bytes, mt in images:
-            b64 = base64.b64encode(img_bytes).decode("utf-8")
-            user_content.append({"type": "image_url", "image_url": {"url": f"data:{mt};base64,{b64}"}})
+            opt_bytes, opt_mt = self._optimize_image_for_openai_compat(img_bytes, mt)
+            b64 = base64.b64encode(opt_bytes).decode("utf-8")
+            user_content.append({"type": "image_url", "image_url": {"url": f"data:{opt_mt};base64,{b64}"}})
         messages.append({"role": "user", "content": user_content})
         raw_text = self._chat_completion_with_fallback(
             messages=messages,

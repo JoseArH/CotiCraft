@@ -35,12 +35,14 @@ def test_semver_and_windows_installer_selection():
 def test_command_diff_detects_added_removed_enabled_and_gravity_impact():
     prev_snap = {
         "sheet.flange": {"enabled": True, "params": "{height}", "planned": False},
+        "solid.torus": {"enabled": True, "params": "{radius}", "planned": False},
         "drawing.export": {"enabled": False, "params": "{path}", "planned": True},
         "solid.extrude": {"enabled": True, "params": "{distance}", "planned": False},
         "sheet.obsolete_cmd": {"enabled": True, "params": "{}", "planned": False},
     }
     cur_snap = {
         "sheet.flange": {"enabled": True, "params": "{height, angle?}", "planned": False},
+        "solid.torus": {"enabled": True, "params": "{radius, tube_radius?}", "planned": False},
         "drawing.export": {"enabled": True, "params": "{path}", "planned": False},
         "solid.extrude": {"enabled": True, "params": "{distance}", "planned": False},
         "sheet.miter_bend": {"enabled": True, "params": "{edges}", "planned": False},
@@ -50,8 +52,9 @@ def test_command_diff_detects_added_removed_enabled_and_gravity_impact():
     assert diff.added_commands == ["sheet.miter_bend"]
     assert diff.removed_commands == ["sheet.obsolete_cmd"]
     assert diff.newly_enabled_commands == ["drawing.export"]
-    assert diff.signature_changes == ["sheet.flange"]
+    assert set(diff.signature_changes) == {"sheet.flange", "solid.torus"}
     assert "sheet.flange" in diff.gravity_used_impacted
+    assert "solid.torus" not in diff.gravity_used_impacted
 
 
 def test_analyze_update_ai_cloud_ollama_and_deterministic_fallback(tmp_path: Path, monkeypatch):
@@ -205,6 +208,7 @@ def test_cad_update_web_endpoints_and_recently_updated_detection(tmp_path: Path,
     assert r_h.status_code == 200
     hd = r_h.json()
     assert "cad_updates_summary" in hd
+    assert hd.get("solidcraft_tested_version")
     assert hd["cad_updates_summary"]["apps"]["solidcraft"]["recently_updated"] is True
 
     r_u = client.get("/api/cad/updates?force=true")
@@ -212,6 +216,7 @@ def test_cad_update_web_endpoints_and_recently_updated_detection(tmp_path: Path,
     ud = r_u.json()
     assert ud["any_recently_updated"] is True
     assert ud["apps"]["solidcraft"]["recently_updated"] is True
+    assert ud["apps"]["solidcraft"]["certified_solidcraft_version"] == hd["solidcraft_tested_version"]
     assert "mitcad" not in ud["apps"]
 
     monkeypatch.setattr(adv.settings, "active_model_choice", "deterministic:local")
@@ -492,7 +497,7 @@ def test_full_cad_update_sync_skips_ai_patch_when_current_compiler_is_green(tmp_
     assert out["sandbox"]["skipped_reason"] == "current_compiler_already_compatible"
 
 
-def test_full_cad_update_sync_stages_verified_patch_without_overwriting_by_default(tmp_path: Path, monkeypatch):
+def test_full_cad_update_sync_never_patches_and_signals_github_update(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(adv, "run_golden_compiler_check", lambda wd: {"ok": False, "details": ["golden failed"]})
     monkeypatch.setattr(
         adv,
@@ -506,23 +511,38 @@ def test_full_cad_update_sync_stages_verified_patch_without_overwriting_by_defau
             motor_ia_usado="determinista:diff_cli",
         ),
     )
-    monkeypatch.setattr(adv, "_fetch_combined_release_notes", lambda repo, f, t: "Breaking note")
     monkeypatch.setattr(
         adv,
         "prepare_compiler_patch_sandbox",
-        lambda *a, **kw: {
-            "verified_ok": True,
-            "has_changes": True,
-            "diff_text": "--- a\n+++ b\n@@ -1 +1 @@\n-old\n+new\n",
-            "motor_ia_usado": "fake:ai",
-        },
+        lambda *a, **kw: (_ for _ in ()).throw(AssertionError("No debe invocar el parcher Sandbox en clientes")),
     )
-    applied_calls = []
-    monkeypatch.setattr(adv, "apply_verified_compiler_patch", lambda wd: applied_calls.append(wd) or {"status": "applied"})
+    monkeypatch.setattr(
+        adv,
+        "apply_verified_compiler_patch",
+        lambda *a, **kw: (_ for _ in ()).throw(AssertionError("No debe aplicar parches locales en clientes")),
+    )
 
     out = adv.run_full_cad_update_sync("solidcraft", tmp_path)
+    assert out["current_compiler_ok"] is False
     assert out["auto_applied"] is False
-    assert out["pending_user_approval"] is True
-    assert applied_calls == []
+    assert out["pending_user_approval"] is False
+    assert out["needs_coticraft_update"] is True
+    assert out["sandbox"]["disabled"] is True
+    assert out["sandbox"]["skipped_reason"] == "github_update_required"
+
+
+def test_sandbox_endpoints_removed_and_ui_cleaned():
+    client = TestClient(web_app.app)
+    assert client.get("/api/cad/updates/sandbox-status").status_code == 404
+    assert client.post("/api/cad/updates/sandbox-patch", json={}).status_code == 404
+    assert client.post("/api/cad/updates/apply-patch").status_code == 404
+    assert client.post("/api/cad/updates/rollback-patch").status_code == 404
+
+    html = client.get("/").text
+    assert "applyCadSandboxPatch" not in html
+    assert "rollbackCadSandboxPatch" not in html
+    assert "Ver diff propuesto en Sandbox" not in html
+    assert "/api/cad/updates/full-sync" in html
+    assert "openAppUpdateModal()" in html
 
 

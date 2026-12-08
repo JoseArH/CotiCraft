@@ -5,7 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CotiCraft — Comprensión Contextual y Reconstrucción 3D</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%231B66E1'/%3E%3Cpolygon points='32,14 48,23 48,41 32,50 16,41 16,23' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpolyline points='16,23 32,32 48,23' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cline x1='32' y1='32' x2='32' y2='50' stroke='%23ffffff' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='32' r='4.2' fill='%230D9468' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
-  <script>
+  <div id="imageLightboxModal" class="img-lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="imageLightboxTitle" onclick="if(event.target===this) closeImageLightbox()">
+  <div class="img-lightbox">
+    <div class="img-lightbox-head">
+      <div id="imageLightboxTitle" style="font-size:0.98rem;font-weight:800;color:var(--g-text);">Vista previa</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a id="imageLightboxExternalLink" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="display:none;">Abrir archivo</a>
+        <button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="closeImageLightbox()">Cerrar</button>
+      </div>
+    </div>
+    <div id="imageLightboxBody"></div>
+  </div>
+</div>
+
+<script>
     (function () {
       try {
         var validThemes = { precision: 1, swiss: 1, steel: 1, twin: 1 };
@@ -1377,6 +1390,10 @@
       width: min(370px, calc(100vw - 32px));
       pointer-events: none;
     }
+    body.has-corner-update-toast #winToastContainer {
+      bottom: 148px;
+      transition: bottom 0.2s ease;
+    }
     .win-toast {
       pointer-events: auto;
       background: var(--g-surface);
@@ -1515,6 +1532,285 @@
       .panel-left { border-right: none; border-bottom: 1px solid var(--g-border); }
       .renders-grid { grid-template-columns: 1fr; }
       .brand-sub { display: none; }
+      .delivery-grid { grid-template-columns: 1fr !important; }
+      .img-lightbox-compare { grid-template-columns: 1fr !important; }
+    }
+
+    /* PANTALLA DE ENTREGA 60/40 + ACCESO RÁPIDO AL PLANO PREVIO */
+    .delivery-hero {
+      background: var(--g-surface);
+      border: 1px solid var(--g-border);
+      border-radius: var(--g-radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--g-shadow);
+    }
+    .delivery-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .iso-stage {
+      background: var(--g-render-bg);
+      background-image:
+        linear-gradient(to right, rgba(128, 128, 128, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(128, 128, 128, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid var(--g-border);
+      border-radius: var(--g-radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+      position: relative;
+    }
+    .iso-stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .iso-stage-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--g-text);
+      background: var(--g-surface);
+      border: 1px solid var(--g-border);
+      border-radius: var(--g-radius-sm);
+      padding: 2px 8px;
+    }
+    .iso-stage-img-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: var(--g-radius-sm);
+    }
+    .iso-stage-img {
+      max-width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      cursor: zoom-in;
+      transition: transform 0.15s ease;
+      display: block;
+    }
+    .iso-stage-img:hover { transform: scale(1.015); }
+    .iso-stage-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--g-text2);
+      flex-wrap: wrap;
+    }
+    .delivery-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+    .source-ref-card {
+      background: var(--g-subtle);
+      border: 1px solid var(--g-border);
+      border-radius: var(--g-radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .source-ref-card:hover { border-color: var(--g-primary); }
+    .source-ref-thumb {
+      width: 68px;
+      height: 50px;
+      border-radius: 4px;
+      border: 1px solid var(--g-border);
+      background: var(--g-render-bg);
+      object-fit: contain;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--g-text3);
+      overflow: hidden;
+    }
+    .source-ref-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .delivery-summary {
+      background: var(--g-context-bg);
+      border: 1px solid var(--g-context-border);
+      border-radius: var(--g-radius-sm);
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: var(--g-text);
+    }
+    .delivery-summary-label {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--g-primary);
+      margin-bottom: 4px;
+    }
+    .delivery-specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .delivery-spec-box {
+      background: var(--g-canvas);
+      border: 1px solid var(--g-border);
+      border-radius: var(--g-radius-sm);
+      padding: 7px 9px;
+      min-width: 0;
+    }
+    .delivery-spec-k {
+      font-size: 0.67rem;
+      color: var(--g-text3);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .delivery-spec-v {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--g-text);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .delivery-downloads {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .delivery-dl-main {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .delivery-dl-sec {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .delivery-dl-sec .btn { flex: 1 1 auto; justify-content: center; }
+    .delivery-footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--g-border);
+    }
+    .delivery-micro-meta {
+      font-family: 'Cascadia Code', Consolas, ui-monospace, monospace;
+      font-size: 0.68rem;
+      line-height: 1.25;
+      color: var(--g-text3);
+      opacity: 0.76;
+    }
+    .delivery-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--g-success-soft);
+      color: var(--g-success);
+      border: 1px solid var(--g-success-border);
+    }
+    .delivery-tech-details {
+      background: var(--g-surface);
+      border: 1px solid var(--g-border);
+      border-radius: var(--g-radius);
+      padding: 10px 14px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--g-text2);
+    }
+    .delivery-tech-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--g-text);
+      user-select: none;
+    }
+
+    /* LIGHTBOX DE IMAGEN / COMPARACIÓN PLANO VS 3D */
+    .img-lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      background: rgba(9, 13, 22, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .img-lightbox-backdrop.open { display: flex; }
+    .img-lightbox {
+      width: min(1040px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--g-surface);
+      color: var(--g-text);
+      border: 1px solid var(--g-border-strong);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--g-shadow-pop);
+    }
+    .img-lightbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .img-lightbox-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .img-lightbox-pane {
+      background: var(--g-render-bg);
+      border: 1px solid var(--g-border);
+      border-radius: var(--g-radius-sm);
+      padding: 10px;
+      text-align: center;
+    }
+    .img-lightbox-pane-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--g-text2);
+      margin-bottom: 8px;
+      text-align: left;
+    }
+    .img-lightbox-pane img {
+      max-width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
     }
   </style>
 </head>
@@ -1563,8 +1859,10 @@
       <span id="scStatusText">SolidCraft: comprobando...</span>
     </div>
 
-    <button id="cadUpdateBtn" type="button" class="auto-pill" onclick="openCadUpdatesModal()" title="Comprobar actualizaciones de SolidCraft + Asesor IA de compatibilidad">CAD: al día</button>
+    <button id="cadUpdateBtn" type="button" class="auto-pill" onclick="openCadUpdatesModal()" title="Comprobar actualizaciones de SolidCraft y verificar compatibilidad">SolidCraft: al día</button>
     <button id="appUpdateBtn" type="button" class="auto-pill allow-when-busy" onclick="openAppUpdateModal()" title="Comprobar e instalar actualizaciones de CotiCraft desde GitHub">CotiCraft: al día</button>
+    <button id="authorCompilerBtn" type="button" class="auto-pill allow-when-busy" style="display:none;" onclick="openAuthorCompilerModal()" title="Entorno de autor: actualizar compilador SolidCraft con IA elegida">🛠️ Compilador</button>
+    <button id="authorPublishBtn" type="button" class="auto-pill allow-when-busy" style="display:none;" onclick="openAuthorPublishModal()" title="Entorno de autor: publicar nueva versión en GitHub">🚀 Publicar</button>
 
     <!-- MODO CLARO / OSCURO (SOLO ÍCONO) A LA IZQUIERDA DEL ESTILO VISUAL -->
     <div class="theme-controls" id="themeControls">
@@ -1742,19 +2040,19 @@
   </div>
 </div>
 
-<!-- MODAL DE ACTUALIZACIONES CAD + ASESOR IA -->
+<!-- MODAL DE ACTUALIZACIONES SOLIDCRAFT Y COMPATIBILIDAD -->
 <div id="cadUpdateModal" class="error-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cadUpdateModalTitle">
   <div class="error-modal-card" style="width:min(740px, 100%);border-color:var(--g-border-strong);border-top-color:var(--g-primary);">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
       <div id="cadUpdateModalTitle" style="font-size:1.05rem;font-weight:800;color:var(--g-text);">
-        Actualizaciones CAD y Asesor IA de Compatibilidad
+        Actualizaciones de SolidCraft y Compatibilidad
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <button type="button" id="btnCheckCadUpdatesNow" class="btn btn-ghost btn-sm allow-when-busy" onclick="checkCadUpdates(true, true)">Buscar ahora</button>
         <button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="closeCadUpdatesModal()">Cerrar</button>
       </div>
     </div>
-    <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--g-text2);margin-bottom:10px;cursor:pointer;">
+    <label style="display:none;align-items:center;gap:6px;font-size:0.78rem;color:var(--g-text2);margin-bottom:10px;cursor:pointer;">
       <input type="checkbox" id="cadUpdatePreferLocalChk" class="allow-when-busy">
       <span>Priorizar IA local interna en lugar de SenseNova/DeepSeek cloud (solo texto)</span>
     </label>
@@ -1778,6 +2076,104 @@
     <div id="appUpdateModalBody" style="font-size:0.84rem;color:var(--g-text2);line-height:1.5;">
       Consultando última versión en GitHub...
     </div>
+  </div>
+</div>
+
+<!-- MODAL DE AUTOR: COMPILADOR SOLIDCRAFT -->
+<div id="authorCompilerModal" class="error-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authorCompilerModalTitle">
+  <div class="error-modal-card" style="width:min(820px, 100%);max-height:90vh;overflow:auto;border-color:var(--g-border-strong);border-top-color:var(--g-primary);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div>
+        <div id="authorCompilerModalTitle" style="font-size:1.05rem;font-weight:800;color:var(--g-text);">
+          🛠️ Entorno de Autor — Actualizador del Compilador
+        </div>
+        <div style="font-size:0.74rem;color:var(--g-text3);">Solo visible en tu repositorio local (.git). Lee versiones intermedias, elige IA + nivel de pensamiento y valida en Sandbox antes de aplicar.</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="closeAuthorCompilerModal()">Cerrar</button>
+    </div>
+    <div id="authorCompilerStatusBox" class="mono" style="padding:10px 12px;border:1px solid var(--g-border);border-radius:var(--g-radius);background:var(--g-canvas);font-size:0.78rem;line-height:1.55;">
+      Cargando estado del compilador...
+    </div>
+    <details id="authorCompilerNotesDetails" style="margin-top:10px;">
+      <summary style="cursor:pointer;font-size:0.78rem;font-weight:600;color:var(--g-primary);">Notas intermedias acumuladas de SolidCraft</summary>
+      <pre id="authorCompilerNotesPre" style="margin-top:6px;padding:10px;border-radius:7px;background:var(--g-subtle);border:1px solid var(--g-border);font-size:0.74rem;white-space:pre-wrap;max-height:200px;overflow:auto;color:var(--g-text);"></pre>
+    </details>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:12px;">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:0.76rem;color:var(--g-text2);">
+        <span>IA que actualizará el compilador</span>
+        <select id="authorCompilerModelSel" class="model-select allow-when-busy" style="width:100%;"></select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:0.76rem;color:var(--g-text2);">
+        <span>Nivel de pensamiento</span>
+        <select id="authorCompilerThinkingSel" class="model-select allow-when-busy" style="width:100%;">
+          <option value="high">Alto (high)</option>
+          <option value="medium" selected>Medio (medium)</option>
+          <option value="low">Bajo (low)</option>
+          <option value="minimal">Mínimo (minimal)</option>
+        </select>
+      </label>
+    </div>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:0.76rem;color:var(--g-text2);margin-top:10px;">
+      <span>Instrucción opcional para la IA (ej. aprovechar un comando nuevo específico)</span>
+      <input id="authorCompilerInstruction" type="text" class="allow-when-busy" placeholder="Opcional: deja vacío para verificar compatibilidad y adaptar si hace falta" style="padding:7px 10px;border:1px solid var(--g-border);border-radius:6px;background:var(--g-canvas);color:var(--g-text);font-size:0.8rem;">
+    </label>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+      <button type="button" id="btnAuthorGolden" class="btn btn-ghost btn-sm allow-when-busy" onclick="runAuthorGoldenCheck()">1. Verificar Golden ($0)</button>
+      <button type="button" id="btnAuthorPatch" class="btn btn-primary btn-sm allow-when-busy" onclick="runAuthorCompilerPatch()">2. Generar parche en Sandbox</button>
+      <button type="button" id="btnAuthorCertifyOnly" class="btn btn-ghost btn-sm allow-when-busy" style="display:none;" onclick="certifyAuthorSolidcraftVersion()">✓ Certificar versión sin cambios</button>
+      <button type="button" id="btnAuthorRollback" class="btn btn-ghost btn-sm allow-when-busy" style="display:none;" onclick="rollbackAuthorCompilerPatch()">↩️ Revertir último compilador</button>
+    </div>
+    <div id="authorCompilerResultBox" style="margin-top:12px;"></div>
+  </div>
+</div>
+
+<!-- MODAL DE AUTOR: PUBLICAR EN GITHUB -->
+<div id="authorPublishModal" class="error-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authorPublishModalTitle">
+  <div class="error-modal-card" style="width:min(640px, 100%);max-height:90vh;overflow:auto;border-color:var(--g-border-strong);border-top-color:var(--g-primary);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div>
+        <div id="authorPublishModalTitle" style="font-size:1.05rem;font-weight:800;color:var(--g-text);">
+          🚀 Publicar Nueva Versión en GitHub
+        </div>
+        <div style="font-size:0.74rem;color:var(--g-text3);">Audita secretos, actualiza VERSION/pyproject.toml, hace commit + tag y sube a GitHub para compilar el instalador.</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="closeAuthorPublishModal()">Cerrar</button>
+    </div>
+    <div id="authorPublishStatusBox" class="mono" style="padding:10px 12px;border:1px solid var(--g-border);border-radius:var(--g-radius);background:var(--g-canvas);font-size:0.78rem;line-height:1.55;">
+      Cargando estado de Git...
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:12px;">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:0.76rem;color:var(--g-text2);">
+        <span>Nueva versión (ej. 1.0.3)</span>
+        <input id="authorPublishVersionInput" type="text" class="mono allow-when-busy" placeholder="1.0.3" style="padding:7px 10px;border:1px solid var(--g-border);border-radius:6px;background:var(--g-canvas);color:var(--g-text);font-size:0.84rem;font-weight:700;">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:0.76rem;color:var(--g-text2);">
+        <span>Mensaje del release (opcional)</span>
+        <input id="authorPublishMsgInput" type="text" class="allow-when-busy" placeholder="Release CotiCraft v..." style="padding:7px 10px;border:1px solid var(--g-border);border-radius:6px;background:var(--g-canvas);color:var(--g-text);font-size:0.8rem;">
+      </label>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" id="btnAuthorPublishNow" class="btn btn-primary btn-sm allow-when-busy" onclick="publishAuthorReleaseNow()">🚀 Validar secretos y publicar en GitHub</button>
+    </div>
+    <div id="authorPublishResultBox" style="margin-top:12px;"></div>
+  </div>
+</div>
+
+<!-- NOTIFICACIÓN FLOTANTE INFERIOR DERECHA DE ACTUALIZACIÓN PARA USUARIOS -->
+<div id="appUpdateCornerToast" style="display:none;position:fixed;right:18px;bottom:18px;z-index:9999;max-width:340px;padding:14px 16px;border-radius:10px;background:var(--g-surface);border:1px solid var(--g-primary);box-shadow:0 12px 32px rgba(0,0,0,0.28);color:var(--g-text);">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+    <div>
+      <div style="font-size:0.88rem;font-weight:800;color:var(--g-text);">
+        Nueva versión disponible <span id="appUpdateCornerVerTag" class="mono" style="color:var(--g-primary);"></span>
+      </div>
+      <div style="font-size:0.76rem;color:var(--g-text2);margin-top:3px;line-height:1.4;">
+        Hay una actualización oficial de CotiCraft lista en GitHub.
+      </div>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm allow-when-busy" style="padding:2px 6px;min-width:0;line-height:1;" onclick="dismissAppUpdateCornerToast(true)" title="Ocultar aviso">✕</button>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:10px;">
+    <button type="button" class="btn btn-primary btn-sm allow-when-busy" style="width:100%;" onclick="dismissAppUpdateCornerToast(false); openAppUpdateModal(true); applyAppUpdateNow();">Actualizar a la nueva versión</button>
   </div>
 </div>
 
@@ -1937,6 +2333,19 @@
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<div id="imageLightboxModal" class="img-lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="imageLightboxTitle" onclick="if(event.target===this) closeImageLightbox()">
+  <div class="img-lightbox">
+    <div class="img-lightbox-head">
+      <div id="imageLightboxTitle" style="font-size:0.98rem;font-weight:800;color:var(--g-text);">Vista previa</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a id="imageLightboxExternalLink" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="display:none;">Abrir archivo</a>
+        <button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="closeImageLightbox()">Cerrar</button>
+      </div>
+    </div>
+    <div id="imageLightboxBody"></div>
   </div>
 </div>
 
@@ -2322,6 +2731,7 @@ window.addEventListener('DOMContentLoaded', () => {
   setInterval(checkHealth, 15000);
   setTimeout(() => { checkCadUpdates(false, false); }, 1200);
   setTimeout(() => { checkAppUpdate(false, false); }, 1800);
+  setInterval(() => { checkAppUpdate(false, false); }, 30 * 60 * 1000);
 });
 
 /* =========================================================================
@@ -2567,6 +2977,11 @@ async function checkHealth() {
     if (d.cad_updates_summary) {
       updateCadUpdateButtonBadge(d.cad_updates_summary);
     }
+    const isAuthor = Boolean(d.is_author_mode);
+    const acBtn = document.getElementById('authorCompilerBtn');
+    const apBtn = document.getElementById('authorPublishBtn');
+    if (acBtn) acBtn.style.display = isAuthor ? '' : 'none';
+    if (apBtn) apBtn.style.display = isAuthor ? '' : 'none';
     if (d.models) {
       renderModelSelector(d.models, d.active_model, d.auto_priority, d.hybrid_local, d.openrouter_account);
     }
@@ -3274,6 +3689,113 @@ async function loadJob(jobId) {
   }
 }
 
+function formatDeliveryDuration(seconds) {
+  if (typeof seconds !== 'number' || Number.isNaN(seconds) || seconds < 0) return '';
+  if (seconds < 60) return `${seconds.toFixed(1)}s`;
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.round(seconds % 60);
+  return `${mins}m ${String(secs).padStart(2, '0')}s`;
+}
+
+function extractDeliveryMetrics(data, params, cad, critico, tipo) {
+  const meds = cad.medidas || critico.medidas_reales || {};
+  const body0 = (Array.isArray(meds.bodies) && meds.bodies[0]) ? meds.bodies[0] : {};
+  const bb = meds.bounding_box || {};
+  let bx = bb.x ?? bb.width ?? null;
+  let by = bb.y ?? bb.length ?? null;
+  let bz = bb.z ?? bb.height ?? null;
+  if ((bx == null || by == null || bz == null) && body0.bbox && Array.isArray(body0.bbox.min) && Array.isArray(body0.bbox.max)) {
+    bx = Math.abs(body0.bbox.max[0] - body0.bbox.min[0]);
+    by = Math.abs(body0.bbox.max[1] - body0.bbox.min[1]);
+    bz = Math.abs(body0.bbox.max[2] - body0.bbox.min[2]);
+  }
+  if (bx == null && params.ANCHO_X?.valor != null) bx = Number(params.ANCHO_X.valor);
+  if (by == null && params.LARGO_Y?.valor != null) by = Number(params.LARGO_Y.valor);
+  if (bz == null && params.ALTURA_Z?.valor != null) bz = Number(params.ALTURA_Z.valor);
+  const envTxt = (bx != null && by != null && bz != null)
+    ? `${Math.round(bx)} × ${Math.round(by)} × ${Math.round(bz)} mm`
+    : '—';
+
+  const isSheet = Boolean(meds.sheet_metal || body0.sheet_metal || tipo === 'chapa_metalica');
+  const fp = meds.flat_pattern || cad.flat_pattern_info || {};
+  const blank = Array.isArray(fp.blank_size_mm) && fp.blank_size_mm.length >= 2
+    ? fp.blank_size_mm
+    : (Array.isArray(fp.flat_size_mm) && fp.flat_size_mm.length >= 2 ? fp.flat_size_mm : null);
+  const blankTxt = blank ? `${Math.round(blank[0])} × ${Math.round(blank[1])} mm` : '—';
+  const bendsCount = fp.bends_count ?? (Array.isArray(fp.bends) ? fp.bends.length : (params.NUM_PLIEGUES?.valor ?? null));
+  const thick = (Array.isArray(fp.flat_size_mm) && fp.flat_size_mm[2] != null)
+    ? fp.flat_size_mm[2]
+    : (params.ESPESOR?.valor ?? null);
+
+  const massG = meds.total?.mass_g ?? body0.mass_g ?? null;
+  const massTxt = (typeof massG === 'number' && massG > 0) ? `${(massG / 1000).toFixed(2)} kg` : '—';
+  const volMm3 = meds.total?.volume_mm3 ?? body0.volume_mm3 ?? null;
+  const volTxt = (typeof volMm3 === 'number' && volMm3 > 0) ? `${(volMm3 / 1000).toFixed(1)} cm³` : '—';
+
+  const sheetLine = `${thick != null ? `e = ${thick} mm` : 'Chapa'}${bendsCount != null ? ` · ${Math.round(bendsCount)} pliegues` : ''}`;
+  const specs = [
+    { label: 'Envolvente 3D', value: envTxt, mono: true },
+    isSheet
+      ? { label: 'Desarrollo Plano', value: blankTxt, mono: true }
+      : { label: 'Volumen Sólido', value: volTxt, mono: true },
+    isSheet
+      ? { label: 'Chapa / Pliegues', value: sheetLine, mono: false }
+      : { label: 'Familia Pieza', value: tipo || 'sólido', mono: false },
+    { label: 'Masa Estimada', value: massTxt, mono: true },
+  ];
+  return { envTxt, isSheet, isSheetVerified: Boolean(meds.sheet_metal || body0.sheet_metal), specs };
+}
+
+function openImageLightbox(primarySrc, primaryTitle = 'Vista previa', compareSrc = '', compareTitle = 'Comparación', externalHref = '') {
+  const modal = document.getElementById('imageLightboxModal');
+  const titleEl = document.getElementById('imageLightboxTitle');
+  const bodyEl = document.getElementById('imageLightboxBody');
+  const extEl = document.getElementById('imageLightboxExternalLink');
+  if (!modal || !bodyEl) return;
+
+  titleEl.textContent = compareSrc ? `${primaryTitle} ↔ ${compareTitle}` : primaryTitle;
+  const linkUrl = externalHref || primarySrc || '';
+  if (extEl) {
+    if (linkUrl) {
+      extEl.href = linkUrl;
+      extEl.style.display = 'inline-flex';
+    } else {
+      extEl.style.display = 'none';
+    }
+  }
+
+  if (compareSrc) {
+    bodyEl.innerHTML = `
+      <div class="img-lightbox-compare">
+        <div class="img-lightbox-pane">
+          <div class="img-lightbox-pane-title">${escapeHtml(primaryTitle)}</div>
+          <img src="${escapeHtml(primarySrc)}" alt="${escapeHtml(primaryTitle)}">
+        </div>
+        <div class="img-lightbox-pane">
+          <div class="img-lightbox-pane-title">${escapeHtml(compareTitle)}</div>
+          <img src="${escapeHtml(compareSrc)}" alt="${escapeHtml(compareTitle)}">
+        </div>
+      </div>
+    `;
+  } else {
+    bodyEl.innerHTML = `
+      <div class="img-lightbox-pane">
+        <img src="${escapeHtml(primarySrc)}" alt="${escapeHtml(primaryTitle)}">
+      </div>
+    `;
+  }
+  modal.classList.add('open');
+}
+
+function closeImageLightbox() {
+  const modal = document.getElementById('imageLightboxModal');
+  if (modal) modal.classList.remove('open');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeImageLightbox();
+});
+
 function showJobDetail(data, projectCtx = null) {
   const panel = document.getElementById('mainPanel');
   const jobId = data.job_id;
@@ -3282,10 +3804,18 @@ function showJobDetail(data, projectCtx = null) {
   const params = data.parametros || {};
   const ambs = data.ambiguedades || [];
   const sups = data.suposiciones || [];
+  const contras = data.contradicciones || [];
   const estr = data.estrategia || {};
   const proj = projectCtx || currentProjectData;
   const projId = data.project_id || proj?.project_id || '';
   const projName = data.project_nombre || proj?.nombre || projId;
+  const cad = data.cad || {};
+  const renders = data.renders || cad.screenshots || {};
+  const critico = data.critico || {};
+  const isDelivered = Boolean(cad.success);
+  const excelUrl = data.excel_url || `/api/jobs/${encodeURIComponent(jobId)}/excel`;
+  const compsConjunto = data.componentes_conjunto || [];
+  const asmLayout = data.assembly_layout || null;
 
   let autoSwitchHtml = '';
   if (data.auto_switched) {
@@ -3297,21 +3827,7 @@ function showJobDetail(data, projectCtx = null) {
     `;
   }
 
-  let contextCardHtml = '';
-  if (estr && estr.que_estoy_viendo) {
-    const cmds = (estr.comandos_solidcraft_clave || []).map(c => `<span class="context-pill">${escapeHtml(c)}</span>`).join('');
-    contextCardHtml = `
-      <div class="context-card">
-        <div class="context-badge">${ICONS.eye} ¿Qué estoy viendo? · ${escapeHtml(estr.familia_pieza || tipo)} (${escapeHtml(estr.enfoque_modelado || 'nativo')})</div>
-        <div class="context-text">${escapeHtml(estr.que_estoy_viendo)}</div>
-        ${cmds ? `<div class="context-pills">${cmds}</div>` : ''}
-      </div>
-    `;
-  }
-
-  const compsConjunto = data.componentes_conjunto || [];
-  const asmLayout = data.assembly_layout || null;
-  const excelUrl = data.excel_url || `/api/jobs/${encodeURIComponent(jobId)}/excel`;
+  let assemblyCardsHtml = '';
   if (compsConjunto.length > 0) {
     const modoLabels = {
       reconstruido_3d: 'Assembly 3D Reconstruido (Planta + Alzados / Vistas)',
@@ -3342,25 +3858,20 @@ function showJobDetail(data, projectCtx = null) {
         <button type="button" class="btn btn-ghost btn-sm" onclick="loadJob('${escapeHtml(c.sub_job_id)}')">Abrir →</button>
       </div>`;
     }).join('');
-    contextCardHtml += `
+    assemblyCardsHtml = `
       <div class="context-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
           <div class="context-badge" style="margin-bottom:0;">${ICONS.layers} ${escapeHtml(modoTag)} · ${compsConjunto.length} referencias · ${totalInst} uds${pesoTot ? ' · ' + pesoTot : ''}</div>
           <a href="${excelUrl}" class="btn btn-ghost btn-sm" download>${ICONS.table} Descargar Excel (BOM)</a>
         </div>
         ${clasif ? `<div style="font-size:0.78rem;color:var(--g-text);margin-bottom:6px;"><strong>Tipo de proyecto:</strong> ${escapeHtml(clasif.tipo_proyecto || '')} &nbsp;·&nbsp; <strong>Área de expertise:</strong> ${escapeHtml(clasif.area_expertise || '')}</div>` : ''}
-        <div style="font-size:0.8rem;color:var(--g-text2);margin-bottom:10px;">Al pulsar <strong>"Aprobar y modelar"</strong> se compilan las ${compsConjunto.length} piezas vinculadas y se ensamblan las <strong>${totalInst} instancias reales</strong> en un Assembly nativo de SolidCraft:</div>
+        <div style="font-size:0.8rem;color:var(--g-text2);margin-bottom:10px;">${isDelivered ? 'Piezas vinculadas del conjunto ensamblado en SolidCraft:' : `Al pulsar <strong>"Aprobar y modelar"</strong> se compilan las ${compsConjunto.length} piezas vinculadas y se ensamblan las <strong>${totalInst} instancias reales</strong> en un Assembly nativo de SolidCraft:`}</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;">${cards}</div>
-      </div>
-    `;
-  } else {
-    contextCardHtml += `
-      <div style="margin-bottom:12px;display:flex;justify-content:flex-end;">
-        <a href="${excelUrl}" class="btn btn-ghost btn-sm" download>${ICONS.table} Descargar Excel (BOM)</a>
       </div>
     `;
   }
 
+  let planConstructivoHtml = '';
   const planConstructivo = data.plan_constructivo || null;
   if (planConstructivo && (planConstructivo.resumen_contextual || (planConstructivo.pasos_parametricos || []).length)) {
     const numPiezas = planConstructivo.cantidad_piezas_en_archivo || (planConstructivo.piezas || []).length || 1;
@@ -3368,14 +3879,14 @@ function showJobDetail(data, projectCtx = null) {
       ? `<span class="tag tag-warn" style="margin-left:6px;">${numPiezas} piezas detectadas en este archivo</span>`
       : `<span class="tag tag-metal" style="margin-left:6px;">${numPiezas} pieza</span>`;
     const pasosHtml = (planConstructivo.pasos_parametricos || [])
-      .map((paso, idx) => `<li style="margin-bottom:3px;">${escapeHtml(paso)}</li>`)
+      .map(paso => `<li style="margin-bottom:3px;">${escapeHtml(paso)}</li>`)
       .join('');
     const piezasListHtml = (planConstructivo.hay_multiples_piezas && (planConstructivo.piezas || []).length > 1)
       ? `<div style="margin:8px 0 6px;font-size:0.78rem;"><strong>Desglose de piezas en archivo:</strong><ul style="margin:4px 0 0 18px;padding:0;">` +
         planConstructivo.piezas.map(pz => `<li><strong>${escapeHtml(pz.nombre || 'Pieza')}</strong> (${escapeHtml(pz.familia_pieza || '')}${pz.espesor_mm ? ` · e=${pz.espesor_mm} mm` : ''}${pz.cantidad_pliegues ? ` · ${pz.cantidad_pliegues} pliegues` : ''}${pz.cotas_principales_mm ? ` · ${escapeHtml(pz.cotas_principales_mm)}` : ''})</li>`).join('') +
         `</ul></div>`
       : '';
-    contextCardHtml += `
+    planConstructivoHtml = `
       <div class="context-card" style="margin-bottom:14px;">
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
           <div class="context-badge" style="margin-bottom:0;">${ICONS.layers} Plan Constructivo Paramétrico (IA)</div>
@@ -3389,16 +3900,6 @@ function showJobDetail(data, projectCtx = null) {
       </div>
     `;
   }
-
-  const paramCount = Object.keys(params).length;
-  let tabsHtml = `
-    <div class="tabs">
-      <div class="tab active" onclick="switchTab('resumen')">${ICONS.file} Contexto y Resumen</div>
-      <div class="tab" onclick="switchTab('parametros')">${ICONS.sliders} Parámetros ${paramCount > 0 ? `<span class="mono" style="font-size:0.72rem;color:var(--g-text3);">(${paramCount})</span>` : ''}</div>
-      <div class="tab" onclick="switchTab('ambig')">${ICONS.alert} Ambigüedades ${ambs.length > 0 ? `<span class="tab-badge">${ambs.length}</span>` : ''}</div>
-      <div class="tab" onclick="switchTab('cad')">${ICONS.cube} Modelo 3D</div>
-    </div>
-  `;
 
   let resumenHtml = data.resumen || data.cad?.estado || 'Sin resumen disponible';
   resumenHtml = renderMarkdown(resumenHtml);
@@ -3430,7 +3931,6 @@ function showJobDetail(data, projectCtx = null) {
   paramsHtml += '</div>';
 
   let ambHtml = '';
-  const contras = data.contradicciones || [];
   if (ambs.length === 0 && sups.length === 0 && contras.length === 0) {
     ambHtml = '<div class="alert alert-success">No se detectaron ambigüedades, contradicciones ni suposiciones pendientes.</div>';
   }
@@ -3445,80 +3945,6 @@ function showJobDetail(data, projectCtx = null) {
   for (const s of sups) {
     const txt = typeof s === 'string' ? escapeHtml(s) : `<strong>${escapeHtml(s.parametro_afectado || '')}:</strong> valor asumido <code class="mono">${escapeHtml(s.valor_asumido ?? '')}</code> — ${escapeHtml(s.justificacion || '')}`;
     ambHtml += `<div class="alert alert-info">Supuesto — ${txt}</div>`;
-  }
-
-  let cadHtml = '';
-  const cad = data.cad || {};
-  const renders = data.renders || cad.screenshots || {};
-  const critico = data.critico || {};
-
-  if (cad.success) {
-    const smBadge = cad.medidas?.sheet_metal ? ' · <strong>Chapa Metálica Verificada (sheet_metal: true)</strong>' : '';
-    const scPathDisplay = escapeHtml(data.sc_path || cad.sc_path || '');
-    const motorLabel = 'SolidCraft';
-    const baseExt = '.sc';
-    cadHtml += `<div class="alert alert-success">Modelo 3D generado correctamente en <strong>${motorLabel}</strong> (${escapeHtml(cad.modo_ejecucion || 'ok')})${smBadge}</div>`;
-    cadHtml += `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">`;
-    if (data.step_url) cadHtml += `<a href="${data.step_url}" class="btn btn-ghost btn-sm" title="Descarga el modelo 3D en formato STEP" download>${ICONS.download} Descargar STEP</a>`;
-    if (data.stl_url) cadHtml += `<a href="${data.stl_url}" class="btn btn-ghost btn-sm" download>${ICONS.download} Descargar STL</a>`;
-    cadHtml += `<a href="${excelUrl}" class="btn btn-ghost btn-sm" title="Descarga la tabla Excel con tipo de proyecto, área de expertise, despiece completo, espesores, pesos y ubicaciones 3D" download>${ICONS.table} Descargar Excel (BOM)</a>`;
-    cadHtml += `<button type="button" class="btn btn-ghost btn-sm" onclick="downloadOnDemandDxf('${escapeHtml(jobId)}', this)" title="Genera el archivo DXF bajo demanda solo al hacer clic">${ICONS.download} Descargar archivo DXF</button>`;
-    cadHtml += `<button type="button" class="btn btn-ghost btn-sm" onclick="openScLocation('${escapeHtml(jobId)}', false)" title="Abre la carpeta seleccionando el archivo nativo (${baseExt})">${ICONS.folder} Ir a ruta del archivo ${motorLabel} (${baseExt})</button>`;
-    cadHtml += `<button type="button" class="btn btn-ghost btn-sm" onclick="runVisualAudit('${escapeHtml(jobId)}', this)" title="Audita el 3D contra el plano original (prioriza Ollama local)">${ICONS.search} Auditar visualmente (IA)</button>`;
-    cadHtml += `</div>`;
-    if (scPathDisplay) {
-      const syncBtn = `<button type="button" class="btn btn-ghost btn-sm" onclick="syncStepFromSc('${escapeHtml(jobId)}', this)" title="Fuerza la actualización inmediata del STEP desde el archivo .sc editado">${ICONS.refresh} Actualizar STEP desde .sc</button>`;
-      const editHint = 'Al editar y guardar este archivo base en SolidCraft, el archivo STEP disponible se actualiza automáticamente.';
-      cadHtml += `<div class="sc-path-bar">
-        <span><strong>Archivo base editable (${baseExt}):</strong> <code class="mono" style="user-select:all;color:var(--g-text);">${scPathDisplay}</code><br><small style="color:var(--g-text3);">${editHint}</small></span>
-        ${syncBtn}
-      </div>`;
-    }
-  }
-
-  if (Object.keys(renders).length > 0) {
-    cadHtml += '<div class="section-title" style="margin-bottom:10px;"><span>Vistas del modelo</span></div>';
-    cadHtml += '<div class="renders-grid">';
-    for (const [vista, url] of Object.entries(renders)) {
-      cadHtml += `
-        <div class="render-card">
-          <img src="${url}" alt="${escapeHtml(vista)}" onerror="this.style.display='none'">
-          <div class="render-card-label">${escapeHtml(vista)}</div>
-        </div>`;
-    }
-    cadHtml += '</div><br>';
-  } else {
-    cadHtml += `<div class="empty-state" style="padding:36px;">
-      <div class="empty-icon-box">${ICONS.drafting}</div>
-      <div style="font-weight:700;color:var(--g-text);margin-bottom:4px;">El modelo 3D aún no ha sido generado</div>
-      <div style="font-size:0.84rem;">Revise los parámetros y haga clic en <strong>"Aprobar y modelar"</strong>.</div>
-    </div>`;
-  }
-
-  if (critico.aprobado !== undefined) {
-    cadHtml += `<div class="alert ${critico.aprobado ? 'alert-success' : 'alert-warn'}">
-      Crítico Visual (iter. ${critico.iteracion}): ${critico.aprobado ? 'Aprobado' : (critico.discrepancias?.length || 0) + ' discrepancias detectadas'}
-    </div>`;
-    if (critico.comparaciones_vistas?.length) {
-      cadHtml += '<div class="section-title" style="margin:12px 0 8px;"><span>Comparación de silueta 3D vs plano (inspect.compare_picture)</span></div>';
-      cadHtml += '<div class="renders-grid">';
-      for (const cv of critico.comparaciones_vistas) {
-        const ovUrl = data.overlays?.[cv.vista] || '';
-        const pct = Math.round((cv.similitud_estimada || 0) * 1000) / 10;
-        const statusTxt = cv.coincide_silueta ? 'OK' : 'DIFF';
-        cadHtml += `
-          <div class="render-card">
-            ${ovUrl ? `<img src="${ovUrl}" alt="overlay_${escapeHtml(cv.vista)}" onerror="this.style.display='none'">` : ''}
-            <div class="render-card-label">[${statusTxt}] ${escapeHtml(cv.vista)} ↔ ${escapeHtml(cv.vista_solidcraft || '')} · Overlap ${pct}% (Δ máx ${cv.desviacion_max_borde_mm ?? 0} mm)</div>
-          </div>`;
-      }
-      cadHtml += '</div><br>';
-    }
-    if (critico.discrepancias?.length) {
-      for (const d of critico.discrepancias) {
-        cadHtml += `<div class="alert alert-danger">${escapeHtml(d.descripcion)} ${d.diferencia ? `(Δ ${d.diferencia.toFixed(2)} mm)` : ''}</div>`;
-      }
-    }
   }
 
   let projectBreadcrumbHtml = '';
@@ -3568,6 +3994,263 @@ function showJobDetail(data, projectCtx = null) {
     }
   }
 
+  const paramCount = Object.keys(params).length;
+  const cmdsList = estr?.comandos_solidcraft_clave || [];
+  const scPathDisplay = data.sc_path || cad.sc_path || '';
+  const scFileName = scPathDisplay ? scPathDisplay.split(/[/\\]/).pop() : `${jobId}.sc`;
+  const metrics = extractDeliveryMetrics(data, params, cad, critico, tipo);
+
+  if (isDelivered) {
+    const renderEntries = Object.entries(renders);
+    const isoUrl = renders.isometric || (renderEntries[0] ? renderEntries[0][1] : '');
+    const sourcePreviewUrl = data.source_preview_url || '';
+    const sourceFileUrl = data.source_file_url || '';
+    const sourceLabel = data.archivo || 'Plano de entrada';
+
+    const deliveryMeta = data.delivery_meta || {};
+    const durTxt = formatDeliveryDuration(deliveryMeta.elapsed_s);
+    const aiTxt = deliveryMeta.primary_ai_model || '';
+    const footerRightParts = [];
+    if (durTxt) footerRightParts.push(`⏱ ${durTxt}`);
+    if (aiTxt) footerRightParts.push(`IA principal: ${aiTxt}`);
+
+    const isoCompareArgs = sourcePreviewUrl
+      ? `'${escapeHtml(isoUrl)}', 'Resultado 3D (Isométrica)', '${escapeHtml(sourcePreviewUrl)}', '${escapeHtml('Plano previo: ' + sourceLabel)}', '${escapeHtml(sourceFileUrl || sourcePreviewUrl)}'`
+      : `'${escapeHtml(isoUrl)}', '${escapeHtml(nombre + ' — Vista Isométrica')}'`;
+
+    const sourceQuickAccessHtml = (sourcePreviewUrl || sourceFileUrl || data.archivo) ? `
+      <div class="source-ref-card" onclick="${sourcePreviewUrl ? `openImageLightbox('${escapeHtml(sourcePreviewUrl)}', '${escapeHtml('Plano previo: ' + sourceLabel)}', '${escapeHtml(isoUrl)}', 'Resultado 3D (Isométrica)', '${escapeHtml(sourceFileUrl || sourcePreviewUrl)}')` : (sourceFileUrl ? `window.open('${escapeHtml(sourceFileUrl)}', '_blank')` : '')}" title="Ver o comparar el archivo previo del que se generó este dibujo">
+        <div class="source-ref-thumb">
+          ${sourcePreviewUrl
+            ? `<img src="${escapeHtml(sourcePreviewUrl)}" alt="${escapeHtml(sourceLabel)}" onerror="this.style.display='none'">`
+            : ICONS.file}
+        </div>
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:0.67rem;font-weight:800;color:var(--g-text3);text-transform:uppercase;letter-spacing:0.05em;">Archivo previo</div>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--g-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(sourceLabel)}</div>
+        </div>
+        <span class="btn btn-ghost btn-sm" style="flex-shrink:0;">${sourcePreviewUrl ? 'Ver plano' : 'Abrir'}</span>
+      </div>
+    ` : '';
+
+    const specsCardsHtml = metrics.specs.map(sp => `
+      <div class="delivery-spec-box">
+        <div class="delivery-spec-k">${escapeHtml(sp.label)}</div>
+        <div class="delivery-spec-v ${sp.mono ? 'mono' : ''}" title="${escapeHtml(sp.value)}">${escapeHtml(sp.value)}</div>
+      </div>
+    `).join('');
+
+    const deliveryHeroHtml = `
+      <div class="delivery-hero">
+        <div class="delivery-grid">
+          <div class="iso-stage">
+            <div class="iso-stage-top">
+              <span class="iso-stage-pill">Vista Isométrica 3D</span>
+              ${isoUrl ? `
+                <div style="display:flex;gap:6px;">
+                  ${sourcePreviewUrl ? `<button type="button" class="btn btn-ghost btn-sm" onclick="openImageLightbox(${isoCompareArgs})">${ICONS.eye} Comparar</button>` : ''}
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="openImageLightbox('${escapeHtml(isoUrl)}', '${escapeHtml(nombre + ' — Vista Isométrica')}')">⤢ Ampliar</button>
+                </div>
+              ` : ''}
+            </div>
+            <div class="iso-stage-img-wrap">
+              ${isoUrl
+                ? `<img src="${escapeHtml(isoUrl)}" alt="Vista isométrica de ${escapeHtml(nombre)}" class="iso-stage-img" onclick="openImageLightbox(${isoCompareArgs})" onerror="this.style.display='none'">`
+                : `<div class="empty-state" style="padding:24px;"><div class="empty-icon-box">${ICONS.drafting}</div><div style="font-size:0.8rem;">Sin render isométrico disponible</div></div>`}
+            </div>
+            <div class="iso-stage-foot">
+              <span>${escapeHtml(estr.familia_pieza || tipo)} · SolidCraft</span>
+              <span class="mono">${escapeHtml(metrics.envTxt)}</span>
+            </div>
+          </div>
+
+          <div class="delivery-side">
+            ${sourceQuickAccessHtml}
+            <div class="delivery-summary">
+              <div class="delivery-summary-label">${ICONS.eye} Resumen de la pieza</div>
+              <div>${escapeHtml((estr && estr.que_estoy_viendo) ? estr.que_estoy_viendo : 'Modelo 3D reconstruido y verificado en SolidCraft.')}</div>
+            </div>
+            <div class="delivery-specs-grid">${specsCardsHtml}</div>
+            <div class="delivery-downloads">
+              <div class="delivery-dl-main">
+                ${data.step_url ? `<a href="${escapeHtml(data.step_url)}" class="btn btn-primary btn-sm" style="justify-content:center;" title="Descarga el modelo 3D en formato STEP" download>${ICONS.download} Descargar STEP</a>` : ''}
+                <a href="${excelUrl}" class="btn btn-ghost btn-sm" style="justify-content:center;" title="Descarga la tabla Excel (BOM)" download>${ICONS.table} Excel (BOM)</a>
+              </div>
+              <div class="delivery-dl-sec">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="downloadOnDemandDxf('${escapeHtml(jobId)}', this)" title="Genera el archivo DXF bajo demanda">${ICONS.download} DXF Plano</button>
+                ${data.stl_url ? `<a href="${escapeHtml(data.stl_url)}" class="btn btn-ghost btn-sm" download>${ICONS.download} STL 3D</a>` : ''}
+                <button type="button" class="btn btn-ghost btn-sm" onclick="openScLocation('${escapeHtml(jobId)}', false)" title="Abre la carpeta del archivo .sc">${ICONS.folder} Abrir .sc</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="delivery-footer-meta">
+          <span class="delivery-micro-meta">Archivo base: <span style="user-select:all;">${escapeHtml(scFileName)}</span></span>
+          <span class="delivery-micro-meta" id="deliveryFooterTiming">${escapeHtml(footerRightParts.join(' · ') || 'SolidCraft listo')}</span>
+        </div>
+      </div>
+    `;
+
+    // Pestaña 1 (Vistas y Auditoría): otras vistas + barras técnicas .sc + Crítico Visual
+    const orthoEntries = renderEntries.filter(([vista]) => vista !== 'isometric');
+    const galleryEntries = orthoEntries.length > 0 ? orthoEntries : renderEntries;
+    let vistasTabHtml = `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:0.82rem;color:var(--g-text2);">Vistas ortogonales, sincronización con <code>.sc</code> y auditoría visual.</div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="runVisualAudit('${escapeHtml(jobId)}', this)" title="Audita el 3D contra el plano original (prioriza Ollama local)">${ICONS.search} Auditar visualmente (IA)</button>
+      </div>
+    `;
+    if (scPathDisplay) {
+      const syncBtn = `<button type="button" class="btn btn-ghost btn-sm" onclick="syncStepFromSc('${escapeHtml(jobId)}', this)" title="Fuerza la actualización inmediata del STEP desde el archivo .sc editado">${ICONS.refresh} Actualizar STEP desde .sc</button>`;
+      vistasTabHtml += `<div class="sc-path-bar">
+        <span><strong>Archivo base editable (.sc):</strong> <code class="mono" style="user-select:all;color:var(--g-text);">${escapeHtml(scPathDisplay)}</code><br><small style="color:var(--g-text3);">Al editar y guardar este archivo base en SolidCraft, el archivo STEP disponible se actualiza automáticamente.</small></span>
+        ${syncBtn}
+      </div>`;
+    }
+    if (galleryEntries.length > 0) {
+      vistasTabHtml += '<div class="section-title" style="margin-bottom:10px;"><span>Vistas del modelo</span></div>';
+      vistasTabHtml += '<div class="renders-grid">';
+      for (const [vista, url] of galleryEntries) {
+        vistasTabHtml += `
+          <div class="render-card" style="cursor:zoom-in;" onclick="openImageLightbox('${escapeHtml(url)}', '${escapeHtml(nombre + ' — Vista ' + vista)}')">
+            <img src="${escapeHtml(url)}" alt="${escapeHtml(vista)}" onerror="this.style.display='none'">
+            <div class="render-card-label">${escapeHtml(vista)}</div>
+          </div>`;
+      }
+      vistasTabHtml += '</div><br>';
+    }
+    if (critico.aprobado !== undefined) {
+      vistasTabHtml += `<div class="alert ${critico.aprobado ? 'alert-success' : 'alert-warn'}">
+        Crítico Visual (iter. ${critico.iteracion}): ${critico.aprobado ? 'Aprobado' : (critico.discrepancias?.length || 0) + ' discrepancias detectadas'}
+      </div>`;
+      if (critico.comparaciones_vistas?.length) {
+        vistasTabHtml += '<div class="section-title" style="margin:12px 0 8px;"><span>Comparación de silueta 3D vs plano (inspect.compare_picture)</span></div>';
+        vistasTabHtml += '<div class="renders-grid">';
+        for (const cv of critico.comparaciones_vistas) {
+          const ovUrl = data.overlays?.[cv.vista] || '';
+          const pct = Math.round((cv.similitud_estimada || 0) * 1000) / 10;
+          const statusTxt = cv.coincide_silueta ? 'OK' : 'DIFF';
+          vistasTabHtml += `
+            <div class="render-card" ${ovUrl ? `style="cursor:zoom-in;" onclick="openImageLightbox('${escapeHtml(ovUrl)}', '${escapeHtml('Overlay ' + cv.vista)}')"` : ''}>
+              ${ovUrl ? `<img src="${escapeHtml(ovUrl)}" alt="overlay_${escapeHtml(cv.vista)}" onerror="this.style.display='none'">` : ''}
+              <div class="render-card-label">[${statusTxt}] ${escapeHtml(cv.vista)} ↔ ${escapeHtml(cv.vista_solidcraft || '')} · Overlap ${pct}% (Δ máx ${cv.desviacion_max_borde_mm ?? 0} mm)</div>
+            </div>`;
+        }
+        vistasTabHtml += '</div><br>';
+      }
+      if (critico.discrepancias?.length) {
+        for (const d of critico.discrepancias) {
+          vistasTabHtml += `<div class="alert alert-danger">${escapeHtml(d.descripcion)} ${d.diferencia ? `(Δ ${d.diferencia.toFixed(2)} mm)` : ''}</div>`;
+        }
+      }
+    }
+
+    const cmdsPillsHtml = cmdsList.map(c => `<span class="context-pill">${escapeHtml(c)}</span>`).join('');
+    const techCmdsDetails = cmdsList.length > 0 ? `
+      <details class="delivery-tech-details">
+        <summary>Comandos SolidCraft ejecutados (${cmdsList.length}) · ${escapeHtml(estr.enfoque_modelado || 'nativo')}</summary>
+        <div class="context-pills" style="margin-top:10px;">${cmdsPillsHtml}</div>
+      </details>
+    ` : '';
+
+    const issuesCount = ambs.length + contras.length;
+    panel.innerHTML = `
+      ${projectBreadcrumbHtml}
+      <div class="detail-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="detail-title">${escapeHtml(nombre)}</div>
+            <span class="delivery-status-pill">${ICONS.check} ${metrics.isSheetVerified ? 'Chapa Verificada' : 'Modelo 3D Listo'}</span>
+          </div>
+          <div class="detail-sub">
+            <span class="tag ${tipo === 'chapa_metalica' ? 'tag-metal' : 'tag-solido'}">${escapeHtml(tipo)}</span>
+            <span>Job: <code class="mono" style="font-size:0.78rem;color:var(--g-text2);">${escapeHtml(jobId)}</code></span>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--g-text3);cursor:pointer;margin-right:2px;" title="Al re-modelar el 3D, valida los renders contra el plano/imagen usando una IA gratuita">
+            <input type="checkbox" id="chkExtraAiReview" checked>
+            Revisión IA
+          </label>
+          <button id="btnModelAction" class="btn btn-ghost btn-sm" onclick="approveJob('${escapeHtml(jobId)}')" title="Recalcular el modelo 3D con los parámetros actuales">${ICONS.refresh} Re-modelar</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadJob('${escapeHtml(jobId)}')">${ICONS.refresh} Actualizar</button>
+          <button class="btn btn-danger-ghost btn-sm" onclick="deleteJob(event, '${escapeHtml(jobId)}', '${escapeHtml(nombre)}')">${ICONS.trash} Eliminar</button>
+        </div>
+      </div>
+
+      ${autoSwitchHtml}
+      ${deliveryHeroHtml}
+      ${assemblyCardsHtml}
+
+      <div class="tabs">
+        <div class="tab active" data-tab="vistas" onclick="switchTab('vistas')">${ICONS.cube} Vistas y Auditoría</div>
+        <div class="tab" data-tab="parametros" onclick="switchTab('parametros')">${ICONS.sliders} Parámetros ${paramCount > 0 ? `<span class="mono" style="font-size:0.72rem;color:var(--g-text3);">(${paramCount})</span>` : ''}</div>
+        <div class="tab" data-tab="tecnico" onclick="switchTab('tecnico')">${ICONS.file} Detalle Técnico ${issuesCount > 0 ? `<span class="tab-badge">${issuesCount}</span>` : ''}</div>
+      </div>
+
+      <div class="tab-content active" id="tab-vistas">
+        ${vistasTabHtml}
+      </div>
+      <div class="tab-content" id="tab-parametros">
+        <div style="margin-bottom:12px;font-size:0.83rem;color:var(--g-text2);">
+          Puede editar los valores y volver a generar el modelo. Los cambios ingresados tienen prioridad máxima.
+        </div>
+        ${paramsHtml}
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="approveJob('${escapeHtml(jobId)}')">${ICONS.refresh} Re-modelar con estos parámetros</button>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-tecnico">
+        ${ambHtml}
+        <div class="resumen-box">${resumenHtml}</div>
+        ${planConstructivoHtml ? `<div style="margin-top:14px;">${planConstructivoHtml}</div>` : ''}
+        ${techCmdsDetails}
+      </div>
+    `;
+    return;
+  }
+
+  // FLUJO PREVIO AL MODELADO (AÚN PENDIENTE DE APROBAR)
+  let contextCardHtml = '';
+  if (estr && estr.que_estoy_viendo) {
+    const cmds = cmdsList.map(c => `<span class="context-pill">${escapeHtml(c)}</span>`).join('');
+    contextCardHtml = `
+      <div class="context-card">
+        <div class="context-badge">${ICONS.eye} ¿Qué estoy viendo? · ${escapeHtml(estr.familia_pieza || tipo)} (${escapeHtml(estr.enfoque_modelado || 'nativo')})</div>
+        <div class="context-text">${escapeHtml(estr.que_estoy_viendo)}</div>
+        ${cmds ? `<div class="context-pills">${cmds}</div>` : ''}
+      </div>
+    `;
+  }
+  if (assemblyCardsHtml) {
+    contextCardHtml += assemblyCardsHtml;
+  } else {
+    contextCardHtml += `
+      <div style="margin-bottom:12px;display:flex;justify-content:flex-end;">
+        <a href="${excelUrl}" class="btn btn-ghost btn-sm" download>${ICONS.table} Descargar Excel (BOM)</a>
+      </div>
+    `;
+  }
+  contextCardHtml += planConstructivoHtml;
+
+  const tabsHtml = `
+    <div class="tabs">
+      <div class="tab active" data-tab="resumen" onclick="switchTab('resumen')">${ICONS.file} Contexto y Resumen</div>
+      <div class="tab" data-tab="parametros" onclick="switchTab('parametros')">${ICONS.sliders} Parámetros ${paramCount > 0 ? `<span class="mono" style="font-size:0.72rem;color:var(--g-text3);">(${paramCount})</span>` : ''}</div>
+      <div class="tab" data-tab="ambig" onclick="switchTab('ambig')">${ICONS.alert} Ambigüedades ${ambs.length > 0 ? `<span class="tab-badge">${ambs.length}</span>` : ''}</div>
+      <div class="tab" data-tab="cad" onclick="switchTab('cad')">${ICONS.cube} Modelo 3D</div>
+    </div>
+  `;
+
+  const cadEmptyHtml = `
+    <div class="empty-state" style="padding:36px;">
+      <div class="empty-icon-box">${ICONS.drafting}</div>
+      <div style="font-weight:700;color:var(--g-text);margin-bottom:4px;">El modelo 3D aún no ha sido generado</div>
+      <div style="font-size:0.84rem;">Revise los parámetros y haga clic en <strong>"Aprobar y modelar"</strong>.</div>
+    </div>
+  `;
+
   panel.innerHTML = `
     ${projectBreadcrumbHtml}
     <div class="detail-header">
@@ -3583,7 +4266,7 @@ function showJobDetail(data, projectCtx = null) {
           <input type="checkbox" id="chkExtraAiReview" checked>
           Revisión extra IA
         </label>
-        <button class="btn btn-success" onclick="approveJob('${escapeHtml(jobId)}')">${ICONS.check} Aprobar y modelar</button>
+        <button id="btnModelAction" class="btn btn-success" onclick="approveJob('${escapeHtml(jobId)}')">${ICONS.check} Aprobar y modelar</button>
         <button class="btn btn-ghost" onclick="loadJob('${escapeHtml(jobId)}')">${ICONS.refresh} Actualizar</button>
         <button class="btn btn-danger-ghost" onclick="deleteJob(event, '${escapeHtml(jobId)}', '${escapeHtml(nombre)}')">${ICONS.trash} Eliminar</button>
       </div>
@@ -3609,7 +4292,7 @@ function showJobDetail(data, projectCtx = null) {
       ${ambHtml}
     </div>
     <div class="tab-content" id="tab-cad">
-      ${cadHtml}
+      ${cadEmptyHtml}
     </div>
   `;
 }
@@ -3626,7 +4309,7 @@ async function approveJob(jobId) {
   const session = startActionSession(`Modelando 3D (${jobId})`);
   if (!session) return;
 
-  const btn = document.querySelector('.btn-success');
+  const btn = document.getElementById('btnModelAction') || document.querySelector('.btn-success');
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="loader"></span> Generando 3D...'; }
 
   setActionStage(session, `Compilando secuencia en ${engineTxt}`);
@@ -3700,12 +4383,18 @@ async function approveJob(jobId) {
 }
 
 function switchTab(name) {
-  document.querySelectorAll('.tab').forEach((t, i) => {
-    const names = ['resumen', 'parametros', 'ambig', 'cad'];
-    t.classList.toggle('active', names[i] === name);
+  let target = name;
+  if (target === 'cad' && !document.getElementById('tab-cad') && document.getElementById('tab-vistas')) {
+    target = 'vistas';
+  }
+  if (target === 'resumen' && !document.getElementById('tab-resumen') && document.getElementById('tab-tecnico')) {
+    target = 'tecnico';
+  }
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === target);
   });
   document.querySelectorAll('.tab-content').forEach(c => {
-    c.classList.toggle('active', c.id === `tab-${name}`);
+    c.classList.toggle('active', c.id === `tab-${target}`);
   });
 }
 
@@ -3957,25 +4646,23 @@ let _cadInstallPollTimer = null;
 function updateCadUpdateButtonBadge(summary) {
   const btn = document.getElementById('cadUpdateBtn');
   if (!btn || !summary) return;
-  if (summary.any_recently_updated) {
-    btn.textContent = 'CAD actualizado · Auditar';
-    btn.classList.add('active');
-    btn.style.borderColor = 'var(--g-warn)';
-    btn.style.color = 'var(--g-warn)';
-  } else if (summary.any_update_available) {
-    btn.textContent = '⬆ Actualización CAD';
+  if (summary.any_update_available) {
+    btn.textContent = '⬆ Actualizar SolidCraft';
     btn.classList.add('active');
     btn.style.borderColor = '';
     btn.style.color = '';
+  } else if (summary.any_recently_updated) {
+    btn.textContent = 'SolidCraft actualizado · Verificar';
+    btn.classList.add('active');
+    btn.style.borderColor = 'var(--g-warn)';
+    btn.style.color = 'var(--g-warn)';
   } else {
-    btn.textContent = 'CAD: al día';
+    btn.textContent = 'SolidCraft: al día';
     btn.classList.remove('active');
     btn.style.borderColor = '';
     btn.style.color = '';
   }
 }
-
-let lastCadBackupAvailable = false;
 
 function openCadUpdatesModal() {
   const modal = document.getElementById('cadUpdateModal');
@@ -3985,7 +4672,6 @@ function openCadUpdatesModal() {
     renderCadUpdatesModal(lastCadUpdatesData, lastCadReportData);
   }
   checkCadUpdates(false, false);
-  refreshCadSandboxStatus();
 }
 
 function closeCadUpdatesModal() {
@@ -4020,15 +4706,15 @@ function renderCadUpdatesModal(data, report = null) {
       ? `<span class="tag" style="background:var(--g-primary-soft);color:var(--g-primary);">Nueva v${escapeHtml(app.latest_version || '')}</span>`
       : '<span class="tag tag-cad">Al día</span>';
     const actionBtn = app.update_available
-      ? `<button type="button" class="btn btn-primary btn-sm allow-when-busy" data-cad-action-app="${escapeHtml(app.app_id)}" onclick="updateAndAuditCadApp('${escapeHtml(app.app_id)}')">Actualizar y auditar</button>`
+      ? `<button type="button" class="btn btn-primary btn-sm allow-when-busy" data-cad-action-app="${escapeHtml(app.app_id)}" onclick="updateAndAuditCadApp('${escapeHtml(app.app_id)}')">Actualizar SolidCraft</button>`
       : app.installed
-      ? `<button type="button" class="btn btn-ghost btn-sm allow-when-busy" data-cad-action-app="${escapeHtml(app.app_id)}" onclick="analyzeCadUpdate('${escapeHtml(app.app_id)}', false)">Auditar y adaptar compilador</button>`
-      : '';
-    const backupBtn = (app.app_id === 'solidcraft' && (lastCadBackupAvailable || report?.has_backup))
-      ? `<button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="rollbackCadSandboxPatch()" title="Restaurar la última copia funcional de semantic_cad_compiler.py">↩️ Revertir último compilador</button>`
+      ? `<button type="button" class="btn btn-ghost btn-sm allow-when-busy" data-cad-action-app="${escapeHtml(app.app_id)}" onclick="analyzeCadUpdate('${escapeHtml(app.app_id)}', false)">Verificar compatibilidad ($0)</button>`
       : '';
     const relLink = app.release_url
       ? `<a href="${escapeHtml(app.release_url)}" target="_blank" rel="noopener" style="font-size:0.74rem;color:var(--g-primary);">Notas en GitHub ↗</a>`
+      : '';
+    const certifiedLine = app.certified_solidcraft_version
+      ? `Certificada por CotiCraft: <strong>${escapeHtml(app.certified_solidcraft_version)}</strong><br>`
       : '';
     return `
       <div style="border:1px solid var(--g-border);border-radius:var(--g-radius);padding:12px;background:var(--g-canvas);">
@@ -4038,16 +4724,16 @@ function renderCadUpdatesModal(data, report = null) {
         </div>
         <div class="mono" style="font-size:0.76rem;color:var(--g-text2);line-height:1.5;">
           Instalada: <strong>${escapeHtml(app.installed ? (app.installed_version || 'desconocida') : 'No instalado')}</strong><br>
+          ${certifiedLine}
           Última oficial: <strong>${escapeHtml(app.latest_version || '—')}</strong><br>
-          Última auditada IA: ${escapeHtml(app.last_audited_version || '—')}
+          Última verificada: ${escapeHtml(app.last_audited_version || '—')}
         </div>
         ${app.check_error ? `<div style="font-size:0.73rem;color:var(--g-warn);margin-top:4px;">${escapeHtml(app.check_error)}</div>` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;">
           ${actionBtn}
-          ${backupBtn}
           ${relLink}
         </div>
-        <div style="font-size:0.7rem;color:var(--g-text3);margin-top:6px;">Proceso seguro: actualiza SolidCraft → verifica compatibilidad Golden + Unit Tests ($0) → solo propone parche en Sandbox si hay incompatibilidad real (nunca sobrescribe sin tu aprobación).</div>
+        <div style="font-size:0.7rem;color:var(--g-text3);margin-top:6px;">Verificación local segura ($0): actualiza SolidCraft si hay nueva versión y comprueba compatibilidad con el compilador de CotiCraft.</div>
       </div>
     `;
   }).join('');
@@ -4055,53 +4741,33 @@ function renderCadUpdatesModal(data, report = null) {
   if (!repBox) return;
   const activeRep = report || (data.last_reports && data.last_reports.solidcraft) || null;
   if (!activeRep) {
-    repBox.innerHTML = '<div style="font-size:0.8rem;color:var(--g-text3);padding:8px 0;">Pulsa "Actualizar y auditar" (o "Auditar y adaptar compilador") para validar y actualizar automáticamente según las nuevas versiones.</div>';
+    repBox.innerHTML = '<div style="font-size:0.8rem;color:var(--g-text3);padding:8px 0;">Pulsa "Actualizar SolidCraft" o "Verificar compatibilidad ($0)" para comprobar el estado de SolidCraft sin consumir IA.</div>';
     return;
   }
   const st = _recBadgeStyle(activeRep.recomendacion);
-  const diff = activeRep.command_diff;
-  const diffHtml = diff
-    ? `<div class="mono" style="font-size:0.72rem;color:var(--g-text2);margin-top:6px;">Diff CLI: +${(diff.added_commands || []).length} nuevos · -${(diff.removed_commands || []).length} removidos · ${(diff.gravity_used_impacted || []).length} usados impactados</div>`
-    : '';
+  const diffHtml = '';
   const mkList = (title, items) => (Array.isArray(items) && items.length)
     ? `<div style="margin-top:8px;"><strong style="font-size:0.78rem;">${title}</strong><ul style="margin:4px 0 0 18px;font-size:0.78rem;">${items.slice(0, 6).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul></div>`
     : '';
   const sb = activeRep.sandbox || null;
   let sbBadge = '';
-  if (activeRep.auto_applied) {
-    sbBadge = `<div style="margin-top:8px;font-size:0.75rem;color:var(--g-success);">✓ Compilador actualizado y verificado automáticamente (py_compile + AST + Golden + pytest · respaldo guardado)${sb?.motor_ia_usado ? ' · ' + escapeHtml(sb.motor_ia_usado) : ''}.</div>`;
-  } else if (sb && sb.skipped_reason === 'current_compiler_already_compatible') {
-    sbBadge = `<div style="margin-top:8px;font-size:0.75rem;color:var(--g-success);">✓ Compilador actual 100% compatible (Golden + Unit tests en verde — sin cambios necesarios).</div>`;
-  } else if (activeRep.pending_user_approval && sb && sb.verified_ok && sb.has_changes) {
-    const diffPreview = sb.diff_text
-      ? `<details style="margin-top:6px;"><summary style="cursor:pointer;font-size:0.74rem;color:var(--g-primary);">Ver diff propuesto en Sandbox</summary><pre style="margin-top:6px;padding:8px;border-radius:6px;background:var(--g-subtle);border:1px solid var(--g-border);font-size:0.71rem;white-space:pre-wrap;max-height:200px;overflow:auto;color:var(--g-text);">${escapeHtml(sb.diff_text)}</pre></details>`
-      : '';
-    sbBadge = `
-      <div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--g-warn-soft);border:1px solid var(--g-warn-border);color:var(--g-warn);font-size:0.75rem;">
-        ⚠ Parche verificado en Sandbox listo para revisar (py_compile + AST + Golden + pytest en verde${sb?.motor_ia_usado ? ' · ' + escapeHtml(sb.motor_ia_usado) : ''}). No se sobrescribió el compilador automáticamente.
-        ${diffPreview}
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-          <button type="button" class="btn btn-primary btn-sm allow-when-busy" onclick="applyCadSandboxPatch()">✓ Aplicar parche verificado (con respaldo)</button>
-          <button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="copyCadUpdateReport()">📋 Copiar informe para Antigravity</button>
-        </div>
-      </div>`;
-  } else if (sb && sb.verified_ok) {
-    sbBadge = `<div style="margin-top:8px;font-size:0.75rem;color:var(--g-success);">✓ Pruebas Golden + pytest aprobadas en verde; compilador actual 100% compatible.</div>`;
-  } else if (sb && !sb.verified_ok) {
-    const failDetails = Array.isArray(sb.verification?.details) && sb.verification.details.length
+  const goldenOk = (typeof activeRep.current_compiler_ok === 'boolean')
+    ? activeRep.current_compiler_ok
+    : Boolean(sb && sb.verified_ok);
+  const needsUpdate = Boolean(activeRep.needs_coticraft_update || (sb && sb.verified_ok === false));
+  if (goldenOk && !needsUpdate) {
+    sbBadge = `<div style="margin-top:8px;font-size:0.75rem;color:var(--g-success);">✓ Pruebas Golden aprobadas — compilador 100% compatible con esta versión de SolidCraft.</div>`;
+  } else if (needsUpdate) {
+    const failDetails = Array.isArray(sb?.verification?.details) && sb.verification.details.length
       ? `<div class="mono" style="margin-top:4px;font-size:0.71rem;opacity:0.9;">${escapeHtml(sb.verification.details.slice(0, 3).join(' | '))}</div>`
       : '';
     sbBadge = `
-      <div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--g-danger-soft);border:1px solid var(--g-danger-border);color:var(--g-danger);font-size:0.75rem;">
-        ✗ Parche IA bloqueado por seguridad — compilador actual intacto.${failDetails}
-        <div style="margin-top:6px;">
-          <button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="copyCadUpdateReport()">📋 Copiar informe para Antigravity</button>
+      <div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--g-warn-soft);border:1px solid var(--g-warn-border);color:var(--g-warn);font-size:0.75rem;">
+        ⚠ Esta versión de SolidCraft requiere una actualización oficial del compilador en CotiCraft.${failDetails}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button type="button" class="btn btn-primary btn-sm allow-when-busy" onclick="closeCadUpdatesModal(); openAppUpdateModal(); checkAppUpdate(true, true);">🔄 Buscar actualización de CotiCraft (GitHub)</button>
+          <button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="copyCadUpdateReport()">📋 Copiar informe</button>
         </div>
-      </div>`;
-  } else if (activeRep.recomendacion === 'CAMBIO_URGENTE_BREAKING') {
-    sbBadge = `
-      <div style="margin-top:8px;">
-        <button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="copyCadUpdateReport()">📋 Copiar informe para Antigravity</button>
       </div>`;
   }
   const timeNote = (typeof activeRep.elapsed_s === 'number')
@@ -4136,18 +4802,13 @@ async function checkCadUpdates(force = false, notifyIfNone = false) {
     }
 
     for (const app of Object.values(d.apps || {})) {
-      const rKey = `recent:${app.app_id}:${app.installed_version}`;
-      if (app.recently_updated && !_cadAutoAnalyzedKeys.has(rKey)) {
-        _cadAutoAnalyzedKeys.add(rKey);
-        showWinToast(`${app.display_name} actualizado a v${app.installed_version}`, 'Analizando release notes y comandos CLI con IA...', '', 'info');
-        await analyzeCadUpdate(app.app_id, false, { auto: true });
-      } else if (app.update_available) {
+      if (app.update_available) {
         const uKey = `coticraft_cad_upd_seen_${app.app_id}_${app.latest_version}`;
         if (!sessionStorage.getItem(uKey)) {
           sessionStorage.setItem(uKey, '1');
           showWinToast(
             `${app.display_name} v${app.latest_version} disponible`,
-            `Instalada: v${app.installed_version || '?'}. Abre "Actualización CAD" en la barra superior para actualizar y auditar compatibilidad.`,
+            `Instalada: v${app.installed_version || '?'}. Abre "Actualizar SolidCraft" en la barra superior para instalar la nueva versión.`,
             '',
             'warn'
           );
@@ -4167,7 +4828,7 @@ async function updateAndAuditCadApp(appId) {
   const prevLabel = btn ? btn.textContent : '';
   if (btn) {
     btn.disabled = true;
-    btn.textContent = 'Actualizando y auditando…';
+    btn.textContent = 'Actualizando SolidCraft…';
   }
   const app = lastCadUpdatesData && lastCadUpdatesData.apps && lastCadUpdatesData.apps[appId];
   try {
@@ -4184,7 +4845,7 @@ async function updateAndAuditCadApp(appId) {
       if (d.is_portable) {
         showWinToast(
           `${app.display_name || appId} portable abierto`,
-          `Ejecutando análisis IA de notas v${d.target_version || ''} para actualizar estado automáticamente...`,
+          `Verificando compatibilidad v${d.target_version || ''} automáticamente...`,
           '',
           'info'
         );
@@ -4195,8 +4856,8 @@ async function updateAndAuditCadApp(appId) {
         });
       } else {
         const modeTxt = d.install_mode === 'msi_passive'
-          ? 'Acepta la ventana de Windows (UAC) si aparece; la actualización termina sola y luego se auditarán las notas automáticamente.'
-          : 'Completa el asistente en pantalla (cierra SolidCraft si está abierto). CotiCraft auditará las notas al terminar.';
+          ? 'Acepta la ventana de Windows (UAC) si aparece; la actualización termina sola y luego se verificará la compatibilidad automáticamente.'
+          : 'Completa el asistente en pantalla (cierra SolidCraft si está abierto). CotiCraft verificará la compatibilidad al terminar.';
         showWinToast(
           `Actualizador ${app.display_name || appId} iniciado`,
           modeTxt,
@@ -4227,7 +4888,7 @@ async function updateAndAuditCadApp(appId) {
       await analyzeCadUpdate(appId, Boolean(app && app.update_available), { auto: false });
     }
   } catch (e) {
-    showWinToast('Error actualizando/auditando CAD', e.message || String(e), '', 'error');
+    showWinToast('Error actualizando/verificando SolidCraft', e.message || String(e), '', 'error');
   } finally {
     const curBtn = document.querySelector(`[data-cad-action-app="${appId}"]`);
     if (curBtn && curBtn.disabled) {
@@ -4243,7 +4904,7 @@ async function analyzeCadUpdate(appId, previewLatest = false, opts = {}) {
   const startTs = Date.now();
   let timerId = null;
   if (repBox) {
-    repBox.innerHTML = '<div style="font-size:0.82rem;color:var(--g-text2);"><span class="loader"></span> Auditando versiones intermedias, validando Golden ($0) y adaptando compilador en Sandbox… <span id="cadSyncElapsed" class="mono">0s</span> <span style="opacity:0.75;">(suele tardar ~30–90 s)</span></div>';
+    repBox.innerHTML = '<div style="font-size:0.82rem;color:var(--g-text2);"><span class="loader"></span> Verificando compatibilidad con SolidCraft ($0)… <span id="cadSyncElapsed" class="mono">0s</span></div>';
     timerId = setInterval(() => {
       const el = document.getElementById('cadSyncElapsed');
       if (el) el.textContent = `${Math.floor((Date.now() - startTs) / 1000)}s`;
@@ -4254,6 +4915,7 @@ async function analyzeCadUpdate(appId, previewLatest = false, opts = {}) {
       app_id: appId,
       prefer_local: preferLocal,
       preview_latest: Boolean(previewLatest),
+      skip_ai: true,
     };
     if (opts.markUpdated) {
       bodyPayload.mark_updated = true;
@@ -4265,9 +4927,8 @@ async function analyzeCadUpdate(appId, previewLatest = false, opts = {}) {
       body: JSON.stringify(bodyPayload),
     });
     const rep = await r.json();
-    if (!r.ok) throw new Error(rep.detail || 'Error analizando y adaptando compilador');
+    if (!r.ok) throw new Error(rep.detail || 'Error verificando compatibilidad y notas');
     lastCadReportData = rep;
-    if (typeof rep.has_backup === 'boolean') lastCadBackupAvailable = rep.has_backup;
     if (lastCadUpdatesData && lastCadUpdatesData.apps && lastCadUpdatesData.apps[appId]) {
       const appObj = lastCadUpdatesData.apps[appId];
       if (!previewLatest || opts.markUpdated) {
@@ -4283,15 +4944,11 @@ async function analyzeCadUpdate(appId, previewLatest = false, opts = {}) {
       }
       renderCadUpdatesModal(lastCadUpdatesData, rep);
     }
-    const variant = rep.recomendacion === 'CAMBIO_URGENTE_BREAKING'
-      ? 'error'
-      : rep.recomendacion === 'ACTUALIZACION_RECOMENDADA'
+    const variant = rep.needs_coticraft_update || rep.recomendacion === 'CAMBIO_URGENTE_BREAKING'
       ? 'warn'
       : 'success';
     showWinToast(
-      rep.auto_applied
-        ? `${appId} actualizado y compilador adaptado (${rep.elapsed_s || ''}s)`
-        : `Sincronización CAD completada (${rep.app_id} ${rep.to_version})`,
+      `Verificación CAD completada (${rep.app_id} ${rep.to_version})`,
       rep.resumen_ejecutivo || '',
       rep.motor_ia_usado || '',
       variant
@@ -4301,45 +4958,17 @@ async function analyzeCadUpdate(appId, previewLatest = false, opts = {}) {
     }
   } catch (e) {
     if (repBox) {
-      repBox.innerHTML = `<div class="alert alert-danger">Error en actualización/adaptación automática: ${escapeHtml(e.message || String(e))}</div>`;
+      repBox.innerHTML = `<div class="alert alert-danger">Error verificando compatibilidad: ${escapeHtml(e.message || String(e))}</div>`;
     }
   } finally {
     if (timerId) clearInterval(timerId);
   }
 }
 
-async function refreshCadSandboxStatus() {
-  try {
-    const r = await fetch('/api/cad/updates/sandbox-status');
-    if (r.ok) {
-      const d = await r.json();
-      lastCadBackupAvailable = Boolean(d?.has_backup);
-      if (lastCadUpdatesData) renderCadUpdatesModal(lastCadUpdatesData, lastCadReportData);
-    }
-  } catch (_) {}
-}
-
-async function applyCadSandboxPatch() {
-  try {
-    const r = await fetch('/api/cad/updates/apply-patch', { method: 'POST' });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || 'No se pudo aplicar el parche');
-    if (lastCadReportData) {
-      lastCadReportData.auto_applied = true;
-      lastCadReportData.pending_user_approval = false;
-      lastCadReportData.has_backup = true;
-    }
-    showWinToast('Parche aplicado con respaldo', 'El parche verificado de semantic_cad_compiler.py se aplicó correctamente. Reinicia el servidor para aplicarlo en memoria.', '', 'success');
-    await refreshCadSandboxStatus();
-  } catch (e) {
-    showWinToast('Error aplicando parche', e.message || String(e), '', 'error');
-  }
-}
-
 async function copyCadUpdateReport() {
   const rep = lastCadReportData || (lastCadUpdatesData?.last_reports?.solidcraft) || null;
   if (!rep) {
-    showWinToast('Sin informe disponible', 'Ejecuta primero una auditoría de SolidCraft.', '', 'warn');
+    showWinToast('Sin informe disponible', 'Ejecuta primero una verificación de SolidCraft.', '', 'warn');
     return;
   }
   const parts = [];
@@ -4348,27 +4977,14 @@ async function copyCadUpdateReport() {
     parts.push(`SolidCraft ${rep.from_version || '?'} -> ${rep.to_version || '?'} (${rep.recomendacion || ''})`);
     if (rep.resumen_ejecutivo) parts.push(rep.resumen_ejecutivo);
   }
-  if (rep.sandbox?.diff_text) parts.push(`DIFF SANDBOX:\n${rep.sandbox.diff_text}`);
   if (Array.isArray(rep.sandbox?.verification?.details) && rep.sandbox.verification.details.length) {
     parts.push(`DETALLES VERIFICACION:\n${rep.sandbox.verification.details.join('\n')}`);
   }
   try {
     await navigator.clipboard.writeText(parts.join('\n\n'));
-    showWinToast('Informe copiado', 'Puedes pegarlo directamente en Antigravity para revisar o adaptar el compilador.', '', 'success');
+    showWinToast('Informe copiado', 'Informe de compatibilidad copiado al portapapeles.', '', 'success');
   } catch (e) {
     showWinToast('No se pudo copiar', e.message || String(e), '', 'error');
-  }
-}
-
-async function rollbackCadSandboxPatch() {
-  try {
-    const r = await fetch('/api/cad/updates/rollback-patch', { method: 'POST' });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || 'No se pudo revertir');
-    showWinToast('Rollback completado', 'Se restauró la copia previa de semantic_cad_compiler.py. Reinicia el servidor para aplicarlo en memoria.', '', 'info');
-    await refreshCadSandboxStatus();
-  } catch (e) {
-    showWinToast('Error en rollback', e.message || String(e), '', 'error');
   }
 }
 
@@ -5086,13 +5702,15 @@ function updateAppUpdateButtonBadge(info) {
   }
 }
 
-function openAppUpdateModal() {
+function openAppUpdateModal(skipCheck = false) {
   const modal = document.getElementById('appUpdateModal');
   if (modal) modal.classList.add('open');
   if (lastAppUpdateInfo) {
     renderAppUpdateModal(lastAppUpdateInfo);
   }
-  checkAppUpdate(false, false);
+  if (!skipCheck) {
+    checkAppUpdate(false, false);
+  }
 }
 
 function closeAppUpdateModal() {
@@ -5159,18 +5777,12 @@ async function checkAppUpdate(force = false, notifyIfNone = false) {
       renderAppUpdateModal(info);
     }
     if (info.update_available) {
-      const seenKey = `coticraft_app_upd_seen_${info.latest_version}_${info.latest_commit || ''}`;
-      if (!sessionStorage.getItem(seenKey)) {
-        sessionStorage.setItem(seenKey, '1');
-        showWinToast(
-          `CotiCraft v${info.latest_version} disponible`,
-          'Se recomienda actualizar. Haz clic en el botón "Actualizar" de la barra superior para instalar en 1 clic.',
-          '',
-          'warn'
-        );
+      showAppUpdateCornerToast(info);
+    } else {
+      dismissAppUpdateCornerToast(false);
+      if (notifyIfNone && !info.check_error) {
+        showWinToast('CotiCraft está al día', `Versión instalada v${info.current_version} es la más reciente.`, '', 'success');
       }
-    } else if (notifyIfNone && !info.check_error) {
-      showWinToast('CotiCraft está al día', `Versión instalada v${info.current_version} es la más reciente.`, '', 'success');
     }
   } catch (e) {
     console.debug('Error comprobando actualizaciones de CotiCraft:', e);
@@ -5221,6 +5833,282 @@ async function applyAppUpdateNow() {
       btn.disabled = false;
       btn.textContent = 'Reintentar actualización';
     }
+  }
+}
+
+function showAppUpdateCornerToast(info) {
+  const el = document.getElementById('appUpdateCornerToast');
+  const tag = document.getElementById('appUpdateCornerVerTag');
+  if (!el || !info || !info.update_available) return;
+  const disKey = `coticraft_corner_upd_dismissed_${info.latest_version || ''}_${info.latest_commit || ''}`;
+  if (sessionStorage.getItem(disKey)) return;
+  if (tag) tag.textContent = info.latest_version ? `v${info.latest_version}` : '';
+  el.style.display = 'block';
+  document.body.classList.add('has-corner-update-toast');
+}
+
+function dismissAppUpdateCornerToast(persistSession = false) {
+  const el = document.getElementById('appUpdateCornerToast');
+  if (el) el.style.display = 'none';
+  document.body.classList.remove('has-corner-update-toast');
+  if (persistSession && lastAppUpdateInfo) {
+    const disKey = `coticraft_corner_upd_dismissed_${lastAppUpdateInfo.latest_version || ''}_${lastAppUpdateInfo.latest_commit || ''}`;
+    sessionStorage.setItem(disKey, '1');
+  }
+}
+
+let _authorCompilerState = null;
+
+function openAuthorCompilerModal() {
+  const m = document.getElementById('authorCompilerModal');
+  if (m) m.classList.add('open');
+  loadAuthorCompilerStatus();
+}
+
+function closeAuthorCompilerModal() {
+  const m = document.getElementById('authorCompilerModal');
+  if (m) m.classList.remove('open');
+}
+
+async function loadAuthorCompilerStatus() {
+  const box = document.getElementById('authorCompilerStatusBox');
+  const notesPre = document.getElementById('authorCompilerNotesPre');
+  const sel = document.getElementById('authorCompilerModelSel');
+  const rbBtn = document.getElementById('btnAuthorRollback');
+  const certBtn = document.getElementById('btnAuthorCertifyOnly');
+  if (box) box.textContent = 'Consultando versiones, notas intermedias e IAs conectadas...';
+  try {
+    const r = await fetch('/api/author/compiler/status');
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'No disponible');
+    _authorCompilerState = d;
+    if (box) {
+      box.innerHTML =
+        `Certificada en CotiCraft: <strong>${escapeHtml(d.certified_version || '—')}</strong><br>` +
+        `SolidCraft instalado local: <strong>${escapeHtml(d.installed_version || 'No detectado')}</strong><br>` +
+        `Última versión GitHub: <strong>${escapeHtml(d.latest_version || '—')}</strong>`;
+    }
+    if (notesPre) {
+      notesPre.textContent = d.intermediate_notes || '(Sin notas intermedias entre la versión certificada y la instalada)';
+    }
+    if (sel) {
+      const models = d.available_models || [];
+      sel.innerHTML = models.length
+        ? models.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`).join('')
+        : '<option value="">(Sin modelos conectados)</option>';
+    }
+    if (rbBtn) rbBtn.style.display = d.sandbox_status?.has_backup ? '' : 'none';
+    if (certBtn) {
+      if (d.installed_version && d.installed_version !== d.certified_version) {
+        certBtn.textContent = `✓ Certificar v${d.installed_version} sin cambios`;
+      } else {
+        certBtn.style.display = 'none';
+      }
+    }
+  } catch (e) {
+    if (box) box.innerHTML = `<span style="color:var(--g-danger);">Error: ${escapeHtml(e.message || String(e))}</span>`;
+  }
+}
+
+async function runAuthorGoldenCheck() {
+  const resBox = document.getElementById('authorCompilerResultBox');
+  const certBtn = document.getElementById('btnAuthorCertifyOnly');
+  const btn = document.getElementById('btnAuthorGolden');
+  if (btn) btn.disabled = true;
+  if (resBox) resBox.innerHTML = '<div style="font-size:0.8rem;color:var(--g-text2);"><span class="loader"></span> Ejecutando pruebas Golden ($0 tokens)...</div>';
+  try {
+    const r = await fetch('/api/author/compiler/golden-check', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Error Golden');
+    const details = Array.isArray(d.details) ? d.details.join('\n') : '';
+    if (d.ok) {
+      if (resBox) {
+        resBox.innerHTML = `<div style="padding:10px;border-radius:7px;background:var(--g-success-soft);border:1px solid var(--g-success-border);color:var(--g-success);font-size:0.78rem;"><strong>✓ Golden + pytest en verde</strong><pre class="mono" style="margin:6px 0 0;white-space:pre-wrap;font-size:0.72rem;">${escapeHtml(details)}</pre></div>`;
+      }
+      if (certBtn && _authorCompilerState?.installed_version && _authorCompilerState.installed_version !== _authorCompilerState.certified_version) {
+        certBtn.style.display = '';
+      }
+    } else if (resBox) {
+      resBox.innerHTML = `<div style="padding:10px;border-radius:7px;background:var(--g-danger-soft);border:1px solid var(--g-danger-border);color:var(--g-danger);font-size:0.78rem;"><strong>✗ Fallo detectado en Golden — requiere adaptar compilador</strong><pre class="mono" style="margin:6px 0 0;white-space:pre-wrap;font-size:0.72rem;">${escapeHtml(details)}</pre></div>`;
+    }
+  } catch (e) {
+    if (resBox) resBox.innerHTML = `<div class="alert alert-danger">${escapeHtml(e.message || String(e))}</div>`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function certifyAuthorSolidcraftVersion() {
+  const ver = _authorCompilerState?.installed_version;
+  if (!ver) return;
+  try {
+    const r = await fetch('/api/author/compiler/certify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ version: ver }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'No se pudo certificar');
+    showWinToast('Versión certificada', `SOLIDCRAFT_TESTED_VERSION actualizado a ${d.certified_solidcraft_version}.`, '', 'success');
+    await loadAuthorCompilerStatus();
+    await checkHealth();
+  } catch (e) {
+    showWinToast('Error certificando', e.message || String(e), '', 'error');
+  }
+}
+
+async function runAuthorCompilerPatch() {
+  const resBox = document.getElementById('authorCompilerResultBox');
+  const btn = document.getElementById('btnAuthorPatch');
+  const modelId = document.getElementById('authorCompilerModelSel')?.value || '';
+  const thinking = document.getElementById('authorCompilerThinkingSel')?.value || 'medium';
+  const instruction = document.getElementById('authorCompilerInstruction')?.value || '';
+  if (btn) btn.disabled = true;
+  if (resBox) resBox.innerHTML = '<div style="font-size:0.8rem;color:var(--g-text2);"><span class="loader"></span> Generando y validando parche en Sandbox (py_compile + AST + Golden + pytest)...</div>';
+  try {
+    const r = await fetch('/api/author/compiler/patch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model_id: modelId, thinking_level: thinking, instruction }),
+    });
+    const sb = await r.json();
+    if (!r.ok) throw new Error(sb.detail || 'Error generando parche');
+    const diffHtml = sb.diff_text
+      ? `<pre style="margin-top:8px;padding:8px;border-radius:6px;background:var(--g-subtle);border:1px solid var(--g-border);font-size:0.71rem;white-space:pre-wrap;max-height:220px;overflow:auto;color:var(--g-text);">${escapeHtml(sb.diff_text)}</pre>`
+      : '';
+    if (sb.verified_ok && sb.has_changes) {
+      const certLabel = _authorCompilerState?.installed_version ? ` y certificar v${_authorCompilerState.installed_version}` : '';
+      resBox.innerHTML = `
+        <div style="padding:10px;border-radius:7px;background:var(--g-success-soft);border:1px solid var(--g-success-border);color:var(--g-success);font-size:0.78rem;">
+          <strong>✓ Parche verificado en Sandbox (${escapeHtml(sb.motor_ia_usado || modelId)})</strong>
+          <div style="margin-top:4px;color:var(--g-text);">${escapeHtml(sb.resumen_tecnico || '')}</div>
+          ${diffHtml}
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm allow-when-busy" onclick="applyAuthorCompilerPatch()">✓ Aplicar parche al compilador${escapeHtml(certLabel)}</button>
+          </div>
+        </div>`;
+    } else if (sb.verified_ok && !sb.has_changes) {
+      resBox.innerHTML = `<div style="padding:10px;border-radius:7px;background:var(--g-success-soft);border:1px solid var(--g-success-border);color:var(--g-success);font-size:0.78rem;"><strong>✓ ${escapeHtml(sb.motor_ia_usado || modelId)} confirmó compatibilidad sin cambios necesarios.</strong><div style="margin-top:4px;color:var(--g-text);">${escapeHtml(sb.resumen_tecnico || '')}</div></div>`;
+    } else {
+      const details = Array.isArray(sb.verification?.details) ? sb.verification.details.join(' | ') : '';
+      resBox.innerHTML = `<div style="padding:10px;border-radius:7px;background:var(--g-danger-soft);border:1px solid var(--g-danger-border);color:var(--g-danger);font-size:0.78rem;"><strong>✗ Parche bloqueado por validación (${escapeHtml(sb.motor_ia_usado || modelId)})</strong><div style="margin-top:4px;">${escapeHtml(details)}</div>${diffHtml}</div>`;
+    }
+  } catch (e) {
+    if (resBox) resBox.innerHTML = `<div class="alert alert-danger">${escapeHtml(e.message || String(e))}</div>`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function applyAuthorCompilerPatch() {
+  try {
+    const certVer = _authorCompilerState?.installed_version || '';
+    const r = await fetch('/api/author/compiler/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ certify_version: certVer }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Error aplicando parche');
+    showWinToast('Compilador actualizado', 'Parche aplicado con respaldo. Puedes probar dibujos o publicar en GitHub.', '', 'success');
+    await loadAuthorCompilerStatus();
+    await checkHealth();
+  } catch (e) {
+    showWinToast('Error aplicando parche', e.message || String(e), '', 'error');
+  }
+}
+
+async function rollbackAuthorCompilerPatch() {
+  try {
+    const r = await fetch('/api/author/compiler/rollback', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Error revirtiendo');
+    showWinToast('Rollback completado', 'Se restauró la copia previa de semantic_cad_compiler.py.', '', 'info');
+    await loadAuthorCompilerStatus();
+  } catch (e) {
+    showWinToast('Error en rollback', e.message || String(e), '', 'error');
+  }
+}
+
+function openAuthorPublishModal() {
+  const m = document.getElementById('authorPublishModal');
+  if (m) m.classList.add('open');
+  loadAuthorGitStatus();
+}
+
+function closeAuthorPublishModal() {
+  const m = document.getElementById('authorPublishModal');
+  if (m) m.classList.remove('open');
+}
+
+async function loadAuthorGitStatus() {
+  const box = document.getElementById('authorPublishStatusBox');
+  const verInp = document.getElementById('authorPublishVersionInput');
+  const resBox = document.getElementById('authorPublishResultBox');
+  if (resBox) resBox.innerHTML = '';
+  if (box) box.textContent = 'Consultando estado de Git...';
+  try {
+    const r = await fetch('/api/author/github/status');
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'No disponible');
+    const pendingList = (d.pending_files || []).length
+      ? `<details style="margin-top:6px;"><summary style="cursor:pointer;color:var(--g-primary);">${d.pending_files.length} archivo(s) con cambios locales</summary><pre style="margin-top:4px;white-space:pre-wrap;font-size:0.71rem;max-height:140px;overflow:auto;">${escapeHtml(d.pending_files.join('\n'))}</pre></details>`
+      : '<span style="color:var(--g-text3);">Sin archivos modificados pendientes (solo actualizará versión/tag si la cambias).</span>';
+    if (box) {
+      box.innerHTML =
+        `Versión actual: <strong>v${escapeHtml(d.current_version || '')}</strong> · Rama: <strong>${escapeHtml(d.branch || 'main')}</strong><br>` +
+        `SolidCraft certificado: <strong>${escapeHtml(d.solidcraft_tested_version || '—')}</strong><br>` +
+        pendingList;
+    }
+    if (verInp && d.suggested_next_version) {
+      verInp.value = d.suggested_next_version;
+    }
+  } catch (e) {
+    if (box) box.innerHTML = `<span style="color:var(--g-danger);">Error: ${escapeHtml(e.message || String(e))}</span>`;
+  }
+}
+
+async function publishAuthorReleaseNow() {
+  const ver = (document.getElementById('authorPublishVersionInput')?.value || '').trim();
+  const msg = (document.getElementById('authorPublishMsgInput')?.value || '').trim();
+  const btn = document.getElementById('btnAuthorPublishNow');
+  const resBox = document.getElementById('authorPublishResultBox');
+  if (!ver) {
+    showWinToast('Versión requerida', 'Ingresa el número de versión (ej. 1.0.3).', '', 'warn');
+    return;
+  }
+  if (btn) btn.disabled = true;
+  if (resBox) resBox.innerHTML = '<div style="font-size:0.8rem;color:var(--g-text2);"><span class="loader"></span> Auditando secretos, haciendo commit/tag y subiendo a GitHub...</div>';
+  try {
+    const r = await fetch('/api/author/github/publish', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ version: ver, commit_message: msg }),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) {
+      const logHtml = d.output ? `<pre class="mono" style="margin-top:6px;white-space:pre-wrap;font-size:0.71rem;max-height:180px;overflow:auto;">${escapeHtml(d.output)}</pre>` : '';
+      if (resBox) {
+        resBox.innerHTML = `<div class="alert alert-danger">${escapeHtml(d.detail || 'Fallo al publicar en GitHub')}${logHtml}</div>`;
+      }
+      return;
+    }
+    resBox.innerHTML = `
+      <div style="padding:10px;border-radius:7px;background:var(--g-success-soft);border:1px solid var(--g-success-border);color:var(--g-success);font-size:0.78rem;">
+        <strong>✓ Versión v${escapeHtml(d.version)} publicada en GitHub</strong>
+        <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="${escapeHtml(d.actions_url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="text-decoration:none;">Ver GitHub Actions ↗</a>
+          <a href="${escapeHtml(d.releases_url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="text-decoration:none;">Ver Releases ↗</a>
+        </div>
+        <pre class="mono" style="margin-top:6px;white-space:pre-wrap;font-size:0.7rem;max-height:160px;overflow:auto;color:var(--g-text);">${escapeHtml(d.output || '')}</pre>
+      </div>`;
+    showWinToast('Publicado en GitHub', `v${d.version} subida. GitHub Actions compilará el instalador.`, '', 'success');
+    await loadAuthorGitStatus();
+    await checkHealth();
+  } catch (e) {
+    if (resBox) resBox.innerHTML = `<div class="alert alert-danger">${escapeHtml(e.message || String(e))}</div>`;
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 </script>

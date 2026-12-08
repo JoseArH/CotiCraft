@@ -9,12 +9,16 @@ import inspect
 import json
 import logging
 import os
+import re
 import shutil
 import stat
 import subprocess
+import sys
 import threading
 import time
 import uuid
+from collections import Counter
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
@@ -26,7 +30,7 @@ from starlette.concurrency import run_in_threadpool
 from src.compiler.solidcraft_catalog import SOLIDCRAFT_CLI_PATH
 from src.compiler.solidcraft_client import SolidCraftClient
 from src.config import hidden_subprocess_kwargs, parse_dotenv_content, reload_settings_from_env
-from src.version import APP_NAME, get_app_version
+from src.version import APP_NAME, get_app_version, get_tested_solidcraft_version
 from src.web.projects import ProjectStore
 
 # Configurar logging
@@ -43,10 +47,123 @@ STATIC_DIR = Path(__file__).parent / "static"
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 WORK_DIR.mkdir(exist_ok=True)
 
+_TRAY_ICON = None
+
+
+def _stop_tray_if_running() -> None:
+    global _TRAY_ICON
+    tray = _TRAY_ICON
+    _TRAY_ICON = None
+    if tray is not None:
+        try:
+            tray.stop()
+        except Exception:
+            pass
+
+
+def _schedule_server_restart(delay_s: float = 0.35) -> tuple[int, int]:
+    """Programa el reinicio en segundo plano del proceso uvicorn."""
+    from src.config import settings
+
+    pid = os.getpid()
+    exe = sys.executable
+    workspace = str(BASE_DIR)
+    port = int(getattr(settings, "web_port", 8000) or 8000)
+
+    log_dir = Path(workspace) / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_out = str(log_dir / "web_stdout.log")
+    log_err = str(log_dir / "web_stderr.log")
+
+    def _spawn_and_exit() -> None:
+        if delay_s > 0:
+            time.sleep(delay_s)
+        _stop_tray_if_running()
+        helper_code = (
+            "import os, socket, subprocess, time\n"
+            f"pid = {pid}\n"
+            f"port = {port}\n"
+            f"exe = {exe!r}\n"
+            f"ws = {workspace!r}\n"
+            f"out_p = {log_out!r}\n"
+            f"err_p = {log_err!r}\n"
+            "for _ in range(30):\n"
+            "    s = socket.socket()\n"
+            "    s.settimeout(0.2)\n"
+            "    busy = (s.connect_ex(('127.0.0.1', port)) == 0)\n"
+            "    s.close()\n"
+            "    if not busy:\n"
+            "        break\n"
+            "    time.sleep(0.25)\n"
+            "flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0x08000000) | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0x00000200) | getattr(subprocess, 'DETACHED_PROCESS', 0x00000008)\n"
+            "with open(out_p, 'a', encoding='utf-8') as fo, open(err_p, 'a', encoding='utf-8') as fe:\n"
+            "    subprocess.Popen([exe, '-m', 'uvicorn', 'src.web.app:app', '--host', '127.0.0.1', '--port', str(port)], cwd=ws, stdout=fo, stderr=fe, creationflags=flags, close_fds=True)\n"
+        )
+        subprocess.Popen(
+            [exe, "-c", helper_code],
+            cwd=workspace,
+            close_fds=True,
+            **hidden_subprocess_kwargs(),
+        )
+        time.sleep(0.2)
+        os._exit(0)
+
+    threading.Thread(target=_spawn_and_exit, daemon=True).start()
+    return pid, port
+
+
+def _schedule_server_stop(delay_s: float = 0.25) -> int:
+    """Cierra ventanas --app de CotiCraft, retira icono de bandeja y detiene el servidor."""
+    pid = os.getpid()
+
+    def _stop_and_exit() -> None:
+        if delay_s > 0:
+            time.sleep(delay_s)
+        _stop_tray_if_running()
+        try:
+            from src.services.tray_icon import close_coticraft_app_windows
+
+            close_coticraft_app_windows(BASE_DIR)
+        except Exception:
+            pass
+        time.sleep(0.1)
+        os._exit(0)
+
+    threading.Thread(target=_stop_and_exit, daemon=True).start()
+    return pid
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    global _TRAY_ICON
+    try:
+        from src.config import settings
+        from src.services.tray_icon import WindowsTrayIcon, should_enable_tray
+
+        if should_enable_tray():
+            port = int(getattr(settings, "web_port", 8000) or 8000)
+            url = f"http://127.0.0.1:{port}"
+            _TRAY_ICON = WindowsTrayIcon(
+                url=url,
+                icon_path=BASE_DIR / "assets" / "coticraft.ico",
+                workspace=BASE_DIR,
+                on_restart=lambda: _schedule_server_restart(delay_s=0.1),
+                on_stop=lambda: _schedule_server_stop(delay_s=0.1),
+            )
+            _TRAY_ICON.start()
+    except Exception as exc:
+        logger.debug(f"No se pudo iniciar icono en bandeja: {exc}")
+    try:
+        yield
+    finally:
+        _stop_tray_if_running()
+
+
 app = FastAPI(
     title=APP_NAME,
     description="Convierte planos técnicos (DXF, PDF, imágenes) en modelos 3D paramétricos contextuales en SolidCraft.",
     version=get_app_version(),
+    lifespan=lifespan,
 )
 
 # Montar archivos estáticos
@@ -81,6 +198,8 @@ def _short_actor_name(raw_id: str) -> str:
     if not val or val.lower() in ("python", "deterministic:local", "deterministic"):
         return "Python"
     low = val.lower()
+    if low.startswith("gemini_paid:"):
+        low = "gemini:" + low.split(":", 1)[1]
     mapping = {
         "ollama:glm-ocr:latest": "GLM-OCR",
         "ollama:glm-ocr": "GLM-OCR",
@@ -270,6 +389,104 @@ def _get_action_status(action_id: str) -> dict:
         }
 
 
+def _extract_primary_ai_from_action(action_id: str, fallback_model: str = "") -> Optional[str]:
+    """Determina el modelo de IA principal usado en una acción a partir de sus pasos registrados."""
+    counts: Counter[str] = Counter()
+    last_seen: Optional[str] = None
+    if action_id:
+        with _ACTION_LOCK:
+            st = _ACTIONS.get(action_id)
+            if st:
+                for step in st.get("steps_completed") or []:
+                    actor = _short_actor_name(str(step.get("actor") or ""))
+                    if actor and actor != "Python":
+                        counts[actor] += 1
+                        last_seen = actor
+                cur_actor = _short_actor_name(str(st.get("current_actor") or ""))
+                if cur_actor and cur_actor != "Python":
+                    counts[cur_actor] += 1
+                    last_seen = cur_actor
+    if counts:
+        top_count = max(counts.values())
+        for candidate in reversed(list(counts.keys())):
+            if counts[candidate] == top_count:
+                return candidate
+        return last_seen
+    fb = _short_actor_name(fallback_model)
+    return fb if fb and fb != "Python" else None
+
+
+def _infer_primary_ai_from_spec(spec: dict) -> Optional[str]:
+    """Infiere el modelo IA principal desde las descripciones de parámetros cuando no hay job_meta.json."""
+    if not isinstance(spec, dict):
+        return None
+    counts: Counter[str] = Counter()
+    params = spec.get("parametros") or {}
+    if isinstance(params, dict):
+        for p in params.values():
+            if not isinstance(p, dict):
+                continue
+            desc = str(p.get("descripcion") or "")
+            for raw_id in re.findall(r"\[([a-zA-Z0-9_.-]+:[^\]]+)\]", desc):
+                actor = _short_actor_name(raw_id)
+                if actor and actor != "Python":
+                    counts[actor] += 1
+    if counts:
+        return counts.most_common(1)[0][0]
+    return None
+
+
+def _save_job_delivery_meta(
+    job_dir: Path,
+    action_id: str = "",
+    phase: str = "process",
+    fallback_model: str = "",
+) -> dict:
+    """Persiste en `job_meta.json` el tiempo total y la IA principal del job."""
+    meta_path = job_dir / "job_meta.json"
+    meta: dict = {}
+    if meta_path.exists():
+        try:
+            loaded = json.loads(meta_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                meta = loaded
+        except Exception:
+            meta = {}
+
+    phase_elapsed: Optional[float] = None
+    if action_id:
+        st_info = _get_action_status(action_id)
+        if st_info.get("status") != "unknown":
+            phase_elapsed = round(max(0.0, float(st_info.get("elapsed_s") or 0.0)), 1)
+
+    if phase_elapsed is not None:
+        if phase == "process":
+            meta["process_elapsed_s"] = phase_elapsed
+        elif phase == "approve":
+            meta["approve_elapsed_s"] = phase_elapsed
+
+    total_parts = [
+        float(meta[k])
+        for k in ("process_elapsed_s", "approve_elapsed_s")
+        if isinstance(meta.get(k), (int, float))
+    ]
+    if total_parts:
+        meta["elapsed_s"] = round(sum(total_parts), 1)
+    elif phase_elapsed is not None:
+        meta["elapsed_s"] = phase_elapsed
+
+    ai_actor = _extract_primary_ai_from_action(action_id, fallback_model=fallback_model)
+    if ai_actor:
+        if phase == "process" or not meta.get("primary_ai_model"):
+            meta["primary_ai_model"] = ai_actor
+
+    try:
+        meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    except Exception as exc:
+        logger.debug(f"No se pudo guardar job_meta.json en {job_dir}: {exc}")
+    return meta
+
+
 @app.get("/api/actions/{action_id}/status")
 async def get_action_status(action_id: str):
     """Devuelve en tiempo real la etapa activa, pasos completados y tiempo transcurrido."""
@@ -327,6 +544,7 @@ async def health():
     from src.ai.provider_registry import provider_registry
     from src.compiler import solidcraft_catalog as _sc_cat
     from src.compiler.solidcraft_client import SolidCraftClient
+    from src.services.author_tools import is_author_workspace
     from src.services.cad_update_advisor import get_cached_updates_summary
 
     sc = SolidCraftClient()
@@ -336,10 +554,12 @@ async def health():
         "app": APP_NAME,
         "version": get_app_version(),
         "status": "ok",
+        "is_author_mode": is_author_workspace(BASE_DIR),
         "solidcraft_disponible": sc.is_available() or sc_cli_p.exists(),
         "solidcraft_live_socket": sc.is_available(),
         "solidcraft_cli_instalado": sc_cli_p.exists(),
         "solidcraft_version": sc_ver,
+        "solidcraft_tested_version": get_tested_solidcraft_version(),
         "cad_updates_summary": get_cached_updates_summary(WORK_DIR),
         "env_status": provider_registry.get_env_status(BASE_DIR),
         "trabajo_dir": str(WORK_DIR),
@@ -438,14 +658,6 @@ async def install_cad_update(payload: dict = Body(...)):
         raise HTTPException(status_code=500, detail=str(exc))
 
 
-@app.get("/api/cad/updates/sandbox-status")
-async def cad_sandbox_status():
-    """Devuelve el estado del parche staged en Sandbox y si existe respaldo para rollback."""
-    from src.services.cad_update_advisor import get_sandbox_patch_status
-
-    return await run_in_threadpool(get_sandbox_patch_status, WORK_DIR)
-
-
 @app.post("/api/cad/updates/golden-check")
 async def cad_golden_check():
     """Ejecuta el test Golden determinista ($0 tokens IA) de SolidCraft sobre semantic_cad_compiler."""
@@ -457,32 +669,9 @@ async def cad_golden_check():
         raise HTTPException(status_code=500, detail=str(exc))
 
 
-@app.post("/api/cad/updates/sandbox-patch")
-async def cad_sandbox_patch(payload: dict = Body(default={})):
-    """Genera y valida en Sandbox (SenseNova -> DeepSeek) un parche acotado sobre semantic_cad_compiler."""
-    from src.services.cad_update_advisor import prepare_compiler_patch_sandbox
-
-    app_id = str((payload or {}).get("app_id") or "solidcraft").strip().lower()
-    try:
-        return await run_in_threadpool(prepare_compiler_patch_sandbox, app_id, WORK_DIR)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
-
-
-@app.post("/api/cad/updates/apply-patch")
-async def cad_apply_patch():
-    """Aplica el parche ya verificado del Sandbox guardando respaldo para rollback 1-clic."""
-    from src.services.cad_update_advisor import apply_verified_compiler_patch
-
-    try:
-        return await run_in_threadpool(apply_verified_compiler_patch, WORK_DIR)
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
-
 @app.post("/api/cad/updates/full-sync")
 async def cad_full_sync(payload: dict = Body(default={})):
-    """Ejecuta en cadena auditoría acumulada + Sandbox + auto-aplicación verificada + respaldo."""
+    """Ejecuta chequeo Golden determinista ($0) y resumen de novedades en solo lectura (sin parchear archivos)."""
     from src.services.cad_update_advisor import CAD_APPS_META, run_full_cad_update_sync
 
     body = payload if isinstance(payload, dict) else {}
@@ -494,6 +683,7 @@ async def cad_full_sync(payload: dict = Body(default={})):
     mark_updated = bool(body.get("mark_updated", False))
     target_version = str(body.get("target_version") or "").strip() or None
     auto_apply = bool(body.get("auto_apply", False))
+    skip_ai = bool(body.get("skip_ai", False))
     try:
         return await run_in_threadpool(
             run_full_cad_update_sync,
@@ -504,20 +694,10 @@ async def cad_full_sync(payload: dict = Body(default={})):
             mark_updated,
             target_version,
             auto_apply,
+            skip_ai,
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
-
-
-@app.post("/api/cad/updates/rollback-patch")
-async def cad_rollback_patch():
-    """Revierte `semantic_cad_compiler.py` al respaldo previo guardado antes del último parche."""
-    from src.services.cad_update_advisor import rollback_compiler_patch
-
-    try:
-        return await run_in_threadpool(rollback_compiler_patch, WORK_DIR)
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.post("/api/cad/updates/analyze")
@@ -545,6 +725,121 @@ async def analyze_cad_update(payload: dict = Body(...)):
         return report.model_dump()
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+def _require_author_mode() -> None:
+    from src.services.author_tools import is_author_workspace
+
+    if not is_author_workspace(BASE_DIR):
+        raise HTTPException(
+            status_code=403,
+            detail="Función exclusiva del entorno de desarrollo del autor.",
+        )
+
+
+@app.get("/api/author/compiler/status")
+async def author_compiler_status():
+    _require_author_mode()
+    from src.services.author_tools import get_author_compiler_overview
+
+    return await run_in_threadpool(get_author_compiler_overview, BASE_DIR, WORK_DIR)
+
+
+@app.post("/api/author/compiler/golden-check")
+async def author_compiler_golden_check():
+    _require_author_mode()
+    from src.services.cad_update_advisor import run_golden_compiler_check
+
+    try:
+        return await run_in_threadpool(run_golden_compiler_check, WORK_DIR)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/author/compiler/patch")
+async def author_compiler_patch(payload: dict = Body(default={})):
+    _require_author_mode()
+    from src.services.cad_update_advisor import prepare_compiler_patch_sandbox
+
+    body = payload if isinstance(payload, dict) else {}
+    model_id = str(body.get("model_id") or "").strip() or None
+    thinking_level = str(body.get("thinking_level") or "").strip() or None
+    instruction = str(body.get("instruction") or "").strip() or None
+    try:
+        return await run_in_threadpool(
+            prepare_compiler_patch_sandbox,
+            "solidcraft",
+            WORK_DIR,
+            override_instruction=instruction,
+            model_id=model_id,
+            thinking_level=thinking_level,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/author/compiler/apply")
+async def author_compiler_apply(payload: dict = Body(default={})):
+    _require_author_mode()
+    from src.services.author_tools import certify_solidcraft_version
+    from src.services.cad_update_advisor import apply_verified_compiler_patch
+
+    body = payload if isinstance(payload, dict) else {}
+    cert_ver = str(body.get("certify_version") or "").strip()
+    try:
+        res = await run_in_threadpool(apply_verified_compiler_patch, WORK_DIR)
+        if cert_ver:
+            cert = await run_in_threadpool(certify_solidcraft_version, BASE_DIR, cert_ver)
+            res["certified_solidcraft_version"] = cert["certified_solidcraft_version"]
+        return res
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/author/compiler/rollback")
+async def author_compiler_rollback():
+    _require_author_mode()
+    from src.services.cad_update_advisor import rollback_compiler_patch
+
+    try:
+        return await run_in_threadpool(rollback_compiler_patch, WORK_DIR)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/author/compiler/certify")
+async def author_compiler_certify(payload: dict = Body(default={})):
+    _require_author_mode()
+    from src.services.author_tools import certify_solidcraft_version
+
+    body = payload if isinstance(payload, dict) else {}
+    ver = str(body.get("version") or "").strip()
+    try:
+        return await run_in_threadpool(certify_solidcraft_version, BASE_DIR, ver)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/author/github/status")
+async def author_github_status():
+    _require_author_mode()
+    from src.services.author_tools import get_author_git_status
+
+    return await run_in_threadpool(get_author_git_status, BASE_DIR)
+
+
+@app.post("/api/author/github/publish")
+async def author_github_publish(payload: dict = Body(default={})):
+    _require_author_mode()
+    from src.services.author_tools import publish_release_to_github
+
+    body = payload if isinstance(payload, dict) else {}
+    ver = str(body.get("version") or "").strip()
+    msg = str(body.get("commit_message") or "").strip()
+    try:
+        return await run_in_threadpool(publish_release_to_github, BASE_DIR, ver, msg)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.get("/api/models")
@@ -781,61 +1076,16 @@ async def set_hybrid_roles_endpoint(payload: dict = Body(...)):
 @app.post("/api/server/restart")
 async def restart_web_server():
     """Reinicia el proceso uvicorn en segundo plano para recargar cambios en memoria."""
-    import subprocess
-    import sys
-    import threading
-    import time
-
-    from src.config import settings
-
-    pid = os.getpid()
-    exe = sys.executable
-    workspace = str(Path(__file__).resolve().parent.parent.parent)
-    port = int(getattr(settings, "web_port", 8000) or 8000)
-
-    log_dir = Path(workspace) / "logs"
-    log_dir.mkdir(parents=True, exist_ok=True)
-    log_out = str(log_dir / "web_stdout.log")
-    log_err = str(log_dir / "web_stderr.log")
-
-    def _spawn_and_exit():
-        time.sleep(0.35)
-        helper_code = (
-            "import os, socket, subprocess, time\n"
-            f"pid = {pid}\n"
-            f"port = {port}\n"
-            f"exe = {exe!r}\n"
-            f"ws = {workspace!r}\n"
-            f"out_p = {log_out!r}\n"
-            f"err_p = {log_err!r}\n"
-            "for _ in range(30):\n"
-            "    s = socket.socket()\n"
-            "    s.settimeout(0.2)\n"
-            "    busy = (s.connect_ex(('127.0.0.1', port)) == 0)\n"
-            "    s.close()\n"
-            "    if not busy:\n"
-            "        break\n"
-            "    time.sleep(0.25)\n"
-            "flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0x08000000) | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0x00000200) | getattr(subprocess, 'DETACHED_PROCESS', 0x00000008)\n"
-            "with open(out_p, 'a', encoding='utf-8') as fo, open(err_p, 'a', encoding='utf-8') as fe:\n"
-            "    subprocess.Popen([exe, '-m', 'uvicorn', 'src.web.app:app', '--host', '127.0.0.1', '--port', str(port)], cwd=ws, stdout=fo, stderr=fe, creationflags=flags, close_fds=True)\n"
-        )
-        creation_flags = (
-            getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
-            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
-            | getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
-        )
-        subprocess.Popen(
-            [exe, "-c", helper_code],
-            cwd=workspace,
-            creationflags=creation_flags,
-            close_fds=True,
-        )
-        time.sleep(0.2)
-        os._exit(0)
-
-    threading.Thread(target=_spawn_and_exit, daemon=True).start()
+    pid, port = _schedule_server_restart(delay_s=0.35)
     return {"status": "restarting", "pid": pid, "port": port}
+
+
+@app.post("/api/server/stop")
+async def stop_web_server():
+    """Detiene limpiamente el servidor CotiCraft y retira el icono de la bandeja."""
+    _stop_tray_if_running()
+    pid = _schedule_server_stop(delay_s=0.25)
+    return {"status": "stopping", "pid": pid}
 
 
 @app.post("/api/providers/internal-local")
@@ -1127,10 +1377,29 @@ async def process_file(
             )
         else:
             _action_finish(action_id, ok=True)
+            _save_job_delivery_meta(
+                job_dir,
+                action_id=action_id,
+                phase="process",
+                fallback_model=settings.active_model_choice,
+            )
         detail_extra = {}
         try:
             jd = _build_job_detail(job_id)
-            for k_ex in ("cad", "renders", "overlays", "step_url", "stl_url", "dxf_url", "sc_path", "critico", "plan_constructivo"):
+            for k_ex in (
+                "cad",
+                "renders",
+                "overlays",
+                "step_url",
+                "stl_url",
+                "dxf_url",
+                "sc_path",
+                "critico",
+                "plan_constructivo",
+                "delivery_meta",
+                "source_preview_url",
+                "source_file_url",
+            ):
                 if k_ex in jd:
                     detail_extra[k_ex] = jd[k_ex]
         except Exception:
@@ -1250,15 +1519,47 @@ def _build_job_detail(job_id: str) -> dict:
     if parent_job_id:
         result["parent_job_id"] = parent_job_id
 
+    in_files: list[str] = []
     inputs_dir = job_dir / "inputs"
     if inputs_dir.exists():
         in_files = [f.name for f in sorted(inputs_dir.iterdir()) if f.is_file()]
         if in_files:
             result["archivo"] = in_files[0]
+            result["source_file_url"] = f"/api/jobs/{job_id}/files/inputs/{in_files[0]}"
+
+    source_preview_url: Optional[str] = None
+    if (job_dir / "page_1_optimized.png").exists():
+        source_preview_url = f"/api/jobs/{job_id}/files/page_1_optimized.png"
+    else:
+        img_exts = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
+        for fname in in_files:
+            if Path(fname).suffix.lower() in img_exts:
+                source_preview_url = f"/api/jobs/{job_id}/files/inputs/{fname}"
+                break
+        if not source_preview_url:
+            vistas_dir = job_dir / "vistas"
+            if vistas_dir.exists():
+                for cand in ("vista_isometrica.png", "vista_alzado.png"):
+                    if (vistas_dir / cand).exists():
+                        source_preview_url = f"/api/jobs/{job_id}/files/vistas/{cand}"
+                        break
+                if not source_preview_url:
+                    first_vista = next(
+                        (
+                            p
+                            for p in sorted(vistas_dir.iterdir())
+                            if p.is_file() and p.suffix.lower() in img_exts and "_silueta" not in p.stem
+                        ),
+                        None,
+                    )
+                    if first_vista:
+                        source_preview_url = f"/api/jobs/{job_id}/files/vistas/{first_vista.name}"
+    result["source_preview_url"] = source_preview_url
 
     rp = job_dir / "resumen_interpretacion.md"
     result["resumen"] = rp.read_text(encoding="utf-8") if rp.exists() else ""
 
+    spec: dict = {}
     sp = job_dir / "model_spec.json"
     if sp.exists():
         spec = json.loads(sp.read_text(encoding="utf-8"))
@@ -1273,6 +1574,22 @@ def _build_job_detail(job_id: str) -> dict:
         result["tipo"] = estrategia.get("familia_pieza") or spec.get("material", {}).get("tipo", "generico")
         result["origen_interpretacion"] = spec.get("origen_interpretacion")
         result["error_interpretacion"] = spec.get("error_interpretacion")
+
+    meta_raw: dict = {}
+    meta_path = job_dir / "job_meta.json"
+    if meta_path.exists():
+        try:
+            loaded_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_meta, dict):
+                meta_raw = loaded_meta
+        except Exception:
+            meta_raw = {}
+    primary_ai = meta_raw.get("primary_ai_model") or _infer_primary_ai_from_spec(spec)
+    elapsed_meta = meta_raw.get("elapsed_s")
+    result["delivery_meta"] = {
+        "elapsed_s": elapsed_meta if isinstance(elapsed_meta, (int, float)) else None,
+        "primary_ai_model": primary_ai,
+    }
 
     comp_conj_path = job_dir / "componentes_conjunto.json"
     if comp_conj_path.exists():
@@ -1673,6 +1990,13 @@ async def approve_job(
                 except Exception:
                     pass
                 _action_finish(action_id, ok=True)
+                from src.config import settings as _v4_settings
+                _save_job_delivery_meta(
+                    job_dir,
+                    action_id=action_id,
+                    phase="approve",
+                    fallback_model=_v4_settings.active_model_choice,
+                )
                 return JSONResponse({
                     "estado": "aprobado",
                     "job_id": job_id,
@@ -1931,6 +2255,12 @@ async def approve_job(
             logger.warning(f"No se pudo regenerar Excel BOM para {job_id}: {e}")
 
         _action_finish(action_id, ok=True)
+        _save_job_delivery_meta(
+            job_dir,
+            action_id=action_id,
+            phase="approve",
+            fallback_model=_settings.active_model_choice,
+        )
         return JSONResponse({
             "estado": "aprobado",
             "job_id": job_id,
@@ -2236,6 +2566,12 @@ async def approve_job(
                 "medidas": last_comp_result.medidas,
                 "assembly_bom": last_comp_result.assembly_bom,
             })
+            _save_job_delivery_meta(
+                job_dir,
+                action_id=action_id,
+                phase="approve",
+                fallback_model=_settings.active_model_choice,
+            )
         return JSONResponse(fallback_payload)
     finally:
         end_project_usage_tracking(ap_usage_tok)

@@ -27,12 +27,14 @@ from ..ai.local_ollama import local_ollama
 from ..compiler.solidcraft_catalog import (
     CORE_VALID_COMMANDS_FALLBACK,
     DOMAIN_COMMAND_REFERENCE,
+    SEMANTIC_COMPILER_CORE_COMMANDS,
     SOLIDCRAFT_CLI_PATH,
     get_installed_solidcraft_version,
     get_raw_cli_commands_snapshot,
     refresh_solidcraft_catalog,
 )
 from ..config import hidden_subprocess_kwargs, settings
+from ..version import get_tested_solidcraft_version
 
 logger = logging.getLogger("coticraft.cad_updates")
 
@@ -51,10 +53,7 @@ CAD_APPS_META: Dict[str, Dict[str, Any]] = {
     },
 }
 
-_GRAVITY_ACTIVE_COMMANDS: frozenset[str] = frozenset(
-    CORE_VALID_COMMANDS_FALLBACK
-    | {cid for d in DOMAIN_COMMAND_REFERENCE.values() for cid in d.keys()}
-)
+_GRAVITY_ACTIVE_COMMANDS: frozenset[str] = SEMANTIC_COMPILER_CORE_COMMANDS
 
 
 class CadAppVersionStatus(BaseModel):
@@ -75,6 +74,7 @@ class CadAppVersionStatus(BaseModel):
     cli_path: str = ""
     check_error: Optional[str] = None
     is_portable: bool = False
+    certified_solidcraft_version: str = ""
 
 
 class CadCommandDiff(BaseModel):
@@ -475,6 +475,7 @@ def check_cad_updates(
             cli_path=cli_path_str,
             check_error=check_err,
             is_portable=_is_portable_app(app_id, app_st, cached_gh),
+            certified_solidcraft_version=get_tested_solidcraft_version() if app_id == "solidcraft" else "",
         )
         out_apps[app_id] = status_obj.model_dump()
         if app_st.get("last_report"):
@@ -1468,6 +1469,8 @@ def prepare_compiler_patch_sandbox(
     override_cli_path: Optional[Path] = None,
     override_instruction: Optional[str] = None,
     max_attempts: int = 2,
+    model_id: Optional[str] = None,
+    thinking_level: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Genera y valida en Sandbox un parche acotado sobre `semantic_cad_compiler.py` con esquemas CLI reales y auto-reparación."""
     if app_id != "solidcraft":
@@ -1483,7 +1486,7 @@ def prepare_compiler_patch_sandbox(
     cur_ver = override_to_ver or str(app_info.get("installed_version") or "?")
     st_data = _load_state(work_dir)
     app_st = dict((st_data.get("apps") or {}).get("solidcraft") or {})
-    from_ver = override_from_ver or str(app_st.get("last_pre_update_version") or app_st.get("last_audited_version") or cur_ver)
+    from_ver = override_from_ver or get_tested_solidcraft_version() or str(app_st.get("last_pre_update_version") or app_st.get("last_audited_version") or cur_ver)
     prev_snap = (
         override_prev_snap
         if override_prev_snap is not None
@@ -1563,11 +1566,35 @@ def prepare_compiler_patch_sandbox(
                     pass
             return prov.generate_structured(**kw)
 
-        proposal, used_ai = _invoke_with_preferred_maintainers(
-            _call_patcher,
-            task_type="text_repair",
-            estimated_tokens=7000,
-        )
+        if model_id and str(model_id).strip():
+            from ..ai import _build_provider
+            from ..ai.provider_registry import provider_registry
+
+            chosen_id = str(model_id).strip()
+            cfg = provider_registry.resolve_model_config(chosen_id)
+            if not cfg:
+                raise RuntimeError(f"Modelo '{chosen_id}' no encontrado en el registro de proveedores.")
+            is_local_prov = bool(cfg.get("is_local")) or chosen_id.startswith("ollama:")
+            api_k = str(cfg.get("api_key") or "").strip()
+            if not is_local_prov and not api_k:
+                raise RuntimeError(f"Modelo '{chosen_id}' no tiene API key configurada.")
+            prov = _build_provider(
+                str(cfg.get("driver") or cfg.get("preset") or chosen_id.split(":", 1)[0]),
+                str(cfg.get("model") or chosen_id.split(":", 1)[-1]),
+                str(cfg.get("base_url") or ""),
+                api_k,
+                tracking_id=chosen_id,
+            )
+            eff_think = str(thinking_level).strip().lower() if thinking_level else None
+            proposal = _call_patcher(prov, eff_think)
+            used_ai = chosen_id
+        else:
+            proposal, used_ai = _invoke_with_preferred_maintainers(
+                _call_patcher,
+                task_type="text_repair",
+                estimated_tokens=7000,
+                thinking_override=str(thinking_level).strip().lower() if thinking_level else None,
+            )
 
         patched_text = src_text
         applied = 0
@@ -1703,83 +1730,108 @@ def run_full_cad_update_sync(
     mark_updated: bool = False,
     target_version: Optional[str] = None,
     auto_apply: bool = False,
+    skip_ai: bool = False,
 ) -> Dict[str, Any]:
-    """Flujo seguro: pre-chequeo determinista + auditoría IA; solo propone parche en Sandbox si hay ruptura real (nunca sobrescribe sin aprobación salvo auto_apply=True)."""
+    """Flujo seguro (solo lectura): chequeo determinista Golden ($0) + resumen de release notes y diff CLI (sin parchear archivos)."""
     t0 = time.time()
     work_dir = Path(work_dir)
-    _ensure_compiler_backup(work_dir, force_overwrite=False)
 
-    pre_state = _load_state(work_dir)
-    pre_app_st = dict((pre_state.get("apps") or {}).get(app_id) or {})
-    pre_ver = str(pre_app_st.get("last_audited_version") or pre_app_st.get("last_installed_version") or "")
-    pre_snap = pre_app_st.get("command_catalog_snapshot")
-
-    # Paso A: Pre-chequeo determinista ($0 tokens IA) sobre el compilador actual intacto
+    # Paso A: Pre-chequeo determinista ($0 tokens IA) sobre el compilador oficial intacto
     current_check = run_golden_compiler_check(work_dir)
 
-    # Paso B: Auditoría de release notes y diff CLI
-    report = analyze_cad_update_with_ai(
-        app_id,
-        work_dir,
-        prefer_local=prefer_local,
-        preview_latest=preview_latest,
-        mark_updated=mark_updated,
-        target_version=target_version,
-    )
+    if skip_ai:
+        if app_id not in CAD_APPS_META:
+            raise ValueError(f"Aplicación CAD desconocida: {app_id}")
+        if app_id == "solidcraft" and not preview_latest:
+            refresh_solidcraft_catalog()
+        status_bundle = check_cad_updates(work_dir, force=preview_latest)
+        app_info = status_bundle["apps"][app_id]
+        st_cur = _load_state(work_dir)
+        app_st = dict((st_cur.get("apps") or {}).get(app_id) or {})
 
-    # Paso C: Solo invocar al parcher IA si hay falla real o ruptura confirmada
-    has_removed_cmds = bool(report.command_diff and report.command_diff.removed_commands)
-    has_breaking_rec = report.recomendacion == "CAMBIO_URGENTE_BREAKING"
+        installed_ver = str(app_info.get("installed_version") or "?")
+        latest_ver = str(app_info.get("latest_version") or installed_ver)
+        last_audited = str(app_st.get("last_audited_version") or installed_ver)
+        effective_target = str(target_version or latest_ver)
 
-    auto_applied = False
-    if preview_latest:
-        sandbox_meta: Dict[str, Any] = {
-            "skipped_reason": "preview_only",
-            "compatible_without_changes": bool(current_check.get("ok")),
-            "verified_ok": bool(current_check.get("ok")),
-            "has_changes": False,
-            "current_compiler_ok": bool(current_check.get("ok")),
-            "verification": current_check,
-        }
-    elif current_check.get("ok") and not has_breaking_rec and not has_removed_cmds:
-        sandbox_meta = {
-            "skipped_reason": "current_compiler_already_compatible",
-            "compatible_without_changes": True,
-            "verified_ok": True,
-            "has_changes": False,
-            "current_compiler_ok": True,
-            "verification": current_check,
-        }
-    else:
-        combined_notes = _fetch_combined_release_notes(
-            CAD_APPS_META[app_id]["repo"],
-            report.from_version or pre_ver,
-            report.to_version,
+        from_ver = installed_ver if preview_latest else last_audited
+        to_ver = effective_target if (preview_latest or mark_updated) else installed_ver
+
+        cmd_diff: Optional[CadCommandDiff] = None
+        cur_snapshot: Optional[Dict[str, Dict[str, Any]]] = None
+        if app_id == "solidcraft" and not preview_latest and (not mark_updated or installed_ver == to_ver):
+            cur_snapshot = get_raw_cli_commands_snapshot()
+            prev_snapshot = app_st.get("command_catalog_snapshot") or {}
+            cmd_diff = compute_solidcraft_command_diff(prev_snapshot, cur_snapshot, from_ver, to_ver)
+
+        report = _deterministic_update_report(
+            app_id,
+            from_ver,
+            to_ver,
+            notes="",
+            cmd_diff=cmd_diff,
+            release_url=app_info.get("release_url"),
         )
-        sandbox_meta = prepare_compiler_patch_sandbox(
+        report.motor_ia_usado = "determinista:golden_check"
+
+        is_port = _is_portable_app(app_id, app_st, app_st.get("github_cache"))
+        if not preview_latest or (mark_updated and is_port):
+            if mark_updated and is_port and to_ver and to_ver != "?":
+                app_st["portable_updated_version"] = to_ver
+            if from_ver and to_ver and from_ver != to_ver:
+                app_st["last_pre_update_version"] = from_ver
+            app_st["last_audited_version"] = to_ver
+            if cur_snapshot:
+                old_snap = app_st.get("command_catalog_snapshot")
+                if isinstance(old_snap, dict) and old_snap and old_snap != cur_snapshot:
+                    app_st["prev_command_catalog_snapshot"] = old_snap
+                app_st["command_catalog_snapshot"] = cur_snapshot
+            st_cur.setdefault("apps", {})[app_id] = app_st
+            _save_state(work_dir, st_cur)
+    else:
+        # Paso B: Resumen de release notes y diff CLI (solo lectura)
+        report = analyze_cad_update_with_ai(
             app_id,
             work_dir,
-            override_from_ver=report.from_version or pre_ver,
-            override_prev_snap=pre_snap if isinstance(pre_snap, dict) else None,
-            override_notes=combined_notes,
+            prefer_local=prefer_local,
+            preview_latest=preview_latest,
+            mark_updated=mark_updated,
+            target_version=target_version,
         )
-        sandbox_meta["current_compiler_ok"] = bool(current_check.get("ok"))
-        if auto_apply and sandbox_meta.get("verified_ok") and sandbox_meta.get("has_changes"):
-            apply_verified_compiler_patch(work_dir)
-            auto_applied = True
 
-    pending_user_approval = bool(
-        not auto_applied and sandbox_meta.get("verified_ok") and sandbox_meta.get("has_changes")
+    current_compiler_ok = bool(current_check.get("ok"))
+    has_breaking = (
+        report.recomendacion == "CAMBIO_URGENTE_BREAKING"
+        or bool(report.command_diff and report.command_diff.gravity_used_impacted)
     )
-    has_backup = (_sandbox_root(work_dir) / "last_backup" / "semantic_cad_compiler.py").exists()
+    needs_coticraft_update = bool((not preview_latest) and (not current_compiler_ok or has_breaking))
+
+    if preview_latest:
+        skipped_reason = "preview_only"
+    elif current_compiler_ok and not has_breaking:
+        skipped_reason = "current_compiler_already_compatible"
+    else:
+        skipped_reason = "github_update_required"
+
+    sandbox_meta: Dict[str, Any] = {
+        "disabled": True,
+        "skipped_reason": skipped_reason,
+        "compatible_without_changes": bool(current_compiler_ok and not has_breaking),
+        "verified_ok": current_compiler_ok,
+        "has_changes": False,
+        "current_compiler_ok": current_compiler_ok,
+        "verification": current_check,
+    }
     elapsed_s = round(time.time() - t0, 2)
 
     out = report.model_dump()
     out["sandbox"] = sandbox_meta
-    out["auto_applied"] = auto_applied
-    out["current_compiler_ok"] = bool(current_check.get("ok"))
-    out["pending_user_approval"] = pending_user_approval
-    out["has_backup"] = has_backup
+    out["auto_applied"] = False
+    out["current_compiler_ok"] = current_compiler_ok
+    out["pending_user_approval"] = False
+    out["has_backup"] = False
+    out["needs_coticraft_update"] = needs_coticraft_update
+    out["certified_solidcraft_version"] = get_tested_solidcraft_version()
     out["elapsed_s"] = elapsed_s
 
     st_after = _load_state(work_dir)

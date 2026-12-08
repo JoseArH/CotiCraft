@@ -127,6 +127,38 @@ DOMAIN_COMMAND_REFERENCE: Dict[str, Dict[str, str]] = {
     },
 }
 
+# Núcleo exacto de comandos invocados directamente por `semantic_cad_compiler.py` y `SolidCraftMcpClient`
+SEMANTIC_COMPILER_CORE_COMMANDS: frozenset[str] = frozenset(
+    {
+        "file.new",
+        "file.save",
+        "file.export_step",
+        "file.export_stl",
+        "file.verify_export",
+        "inspect.measure",
+        "inspect.thickness",
+        "sheet.manage_rules",
+        "sheet.flange",
+        "sheet.hem",
+        "sheet.jog",
+        "sheet.fold",
+        "sheet.unfold",
+        "sheet.refold",
+        "sheet.flat_pattern",
+        "sheet.export_dxf",
+        "sketch.create",
+        "sketch.line",
+        "sketch.circle.center",
+        "sketch.rectangle.two_point",
+        "sketch.slot.center_to_center",
+        "sketch.polygon.circumscribed",
+        "sketch.finish",
+        "solid.extrude",
+        "solid.fillet",
+        "solid.chamfer",
+    }
+)
+
 # Comandos básicos garantizados en modo offline (cuando solidcraft-cli.exe no está presente en el host)
 CORE_VALID_COMMANDS_FALLBACK: frozenset[str] = frozenset(
     {
@@ -410,7 +442,49 @@ def is_planned_or_unavailable(cmd_id: Optional[str]) -> bool:
     return clean.endswith(".planned") or clean.startswith(("drawing.", "assembly.bom."))
 
 
-def get_compact_prompt_reference(familia_pieza: Optional[str] = None) -> str:
+def _compact_live_signature(raw_params: str, max_len: int = 100) -> str:
+    """Compacta una firma `params` devuelta por `solidcraft-cli commands` eliminando prosa entre paréntesis."""
+    s = str(raw_params or "").strip()
+    if not s:
+        return ""
+    for _ in range(4):
+        stripped = re.sub(r"\([^()]*\)", "", s)
+        if stripped == s:
+            break
+        s = stripped
+    s = re.sub(r"\s+", " ", s).strip()
+    s = re.sub(r"\s+([,;:])", r"\1", s)
+    s = s.strip(" ,;")
+    if not s:
+        return ""
+    if len(s) > max_len:
+        cut = s[: max(1, max_len - 1)]
+        sep_idx = max(cut.rfind(","), cut.rfind(";"))
+        if sep_idx >= int(max_len * 0.45):
+            cut = cut[:sep_idx]
+        s = cut.rstrip(" ,;:") + "…"
+    if not s.startswith("{") and "->" not in s:
+        s = f"{{{s}}}"
+    return s
+
+
+def _format_catalog_entry(
+    cid: str,
+    fallback_sig: str,
+    live: Dict[str, Dict[str, Any]],
+    prefer_live: bool = True,
+    max_sig_len: int = 85,
+) -> str:
+    """Formatea una línea de comando usando la firma viva compactada si está disponible."""
+    sig = fallback_sig
+    if prefer_live and cid in live:
+        compact = _compact_live_signature(str(live[cid].get("params") or ""), max_len=max_sig_len)
+        if compact:
+            sig = compact
+    return f"- {cid}: {sig}"
+
+
+def get_compact_prompt_reference(familia_pieza: Optional[str] = None, prefer_live: bool = True) -> str:
     """
     Genera una guía compacta de comandos reales de SolidCraft adaptada al dominio
     de la pieza (para evitar alucinaciones de comandos y ahorrar >90% de tokens frente al registro completo).
@@ -433,7 +507,8 @@ def get_compact_prompt_reference(familia_pieza: Optional[str] = None) -> str:
     if "verificacion_y_exportacion" not in sections:
         sections.append("verificacion_y_exportacion")
 
-    valid_ids = get_valid_command_ids()
+    live = get_live_cli_catalog()
+    valid_ids = frozenset(live.keys()) if live else get_valid_command_ids()
     sc_ver = get_installed_solidcraft_version() or "0.49.1"
     lines = [f"REFERENCIA OFICIAL VERIFICADA DE COMANDOS SOLIDCRAFT ({sc_ver} — usa solo IDs verificados; prohíbese inventar IDs o usar comandos '*.planned'):"]
     for sec in sections:
@@ -442,14 +517,62 @@ def get_compact_prompt_reference(familia_pieza: Optional[str] = None) -> str:
             continue
         lines.append(f"[{sec}]")
         for cid, sig in cmds.items():
-            if cid in valid_ids or not get_live_cli_catalog():
-                lines.append(f"- {cid}: {sig}")
+            if not live or cid in valid_ids:
+                lines.append(_format_catalog_entry(cid, sig, live, prefer_live=prefer_live, max_sig_len=64))
         if sec == "chapa_metalica":
             lines.append(
                 "  * PATRÓN HÍBRIDO CHAPA COMPLEJA (ventanas sobre pliegues o lengüetas UP 90°): "
                 "paredes de espesor T con `solid.extrude` (new/join) + pliegues con `solid.fillet` "
                 "(R_BEND int. y R_BEND+T ext.) + arcos concéntricos para lengüeta + `solid.fillet` en esquinas + `sheet.recognize` + `sheet.flat_pattern`."
             )
+    return "\n".join(lines)
+
+
+def get_freeform_prompt_reference(max_chars: int = 3200) -> str:
+    """
+    Genera una referencia compacta y viva de comandos SolidCraft para piezas `solid_freeform`
+    (sólidos mecanizados, perfiles estructurales, tuberías y plásticos), sin inflar el prompt con `sheet.*`.
+    """
+    freeform_sections = (
+        "croquizado_y_planos",
+        "solido_mecanizado",
+        "perfil_estructural",
+        "tuberia_conducto",
+        "plastico_moldeado",
+    )
+    live = get_live_cli_catalog()
+    valid_ids = frozenset(live.keys()) if live else get_valid_command_ids()
+    sc_ver = get_installed_solidcraft_version() or "instalada"
+    header = (
+        f"CATÁLOGO VIVO SOLIDCRAFT ({sc_ver}) PARA `mode: \"solid_freeform\"` "
+        "(usa únicamente estos IDs verificados y sus parámetros):"
+    )
+    lines: list[str] = [header]
+    total_len = len(header)
+    seen_ids: set[str] = set()
+
+    for sec in freeform_sections:
+        cmds = DOMAIN_COMMAND_REFERENCE.get(sec, {})
+        sec_lines: list[str] = []
+        for cid, fallback_sig in cmds.items():
+            if cid in seen_ids:
+                continue
+            if live and cid not in valid_ids:
+                continue
+            seen_ids.add(cid)
+            sec_lines.append(_format_catalog_entry(cid, fallback_sig, live, prefer_live=True, max_sig_len=55))
+        if not sec_lines:
+            continue
+        sec_header = f"[{sec}]"
+        if total_len + 1 + len(sec_header) + 1 + len(sec_lines[0]) > max_chars:
+            break
+        lines.append(sec_header)
+        total_len += 1 + len(sec_header)
+        for entry in sec_lines:
+            if total_len + 1 + len(entry) > max_chars:
+                return "\n".join(lines)
+            lines.append(entry)
+            total_len += 1 + len(entry)
     return "\n".join(lines)
 
 

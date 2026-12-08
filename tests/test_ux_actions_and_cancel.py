@@ -178,3 +178,69 @@ def test_process_endpoint_records_steps_and_cancel_response(tmp_path: Path, monk
     st = client.get(f"/api/actions/{aid}/status").json()
     assert st["status"] == "cancelled"
     assert [s["name"] for s in st["steps_completed"]] == ["Extracción de datos y segmentación visual"]
+
+
+def test_delivery_ui_and_job_metadata(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(web_app, "WORK_DIR", tmp_path)
+    assert web_app._short_actor_name("gemini_paid:gemini-3.7-flash") == "Gemini 3.7 Flash"
+
+    client = TestClient(web_app.app)
+    html = client.get("/").text
+    for expected in (
+        ".delivery-hero",
+        ".source-ref-card",
+        ".delivery-footer-meta",
+        "Re-modelar",
+        "openImageLightbox",
+    ):
+        assert expected in html, f"Falta '{expected}' en index.html"
+    assert "Aprobar y remodelar" not in html
+
+    # Caso 1: job antiguo sin job_meta.json (infiere IA principal desde model_spec.json) y con imagen origen
+    job_legacy = tmp_path / "job_legacy"
+    (job_legacy / "inputs").mkdir(parents=True)
+    Image.new("RGB", (60, 40), "white").save(job_legacy / "inputs" / "plano_entrada.jpg")
+    (job_legacy / "model_spec.json").write_text(
+        json.dumps(
+            {
+                "nombre_pieza": "Bandeja Test",
+                "estrategia": {"familia_pieza": "chapa_metalica"},
+                "parametros": {
+                    "ESPESOR": {
+                        "nombre": "ESPESOR",
+                        "valor": 5.0,
+                        "descripcion": "Espesor [gemini_paid:gemini-3.7-flash]",
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    detail_legacy = web_app._build_job_detail("job_legacy")
+    assert detail_legacy["source_preview_url"] == "/api/jobs/job_legacy/files/inputs/plano_entrada.jpg"
+    assert detail_legacy["source_file_url"] == "/api/jobs/job_legacy/files/inputs/plano_entrada.jpg"
+    assert detail_legacy["delivery_meta"]["primary_ai_model"] == "Gemini 3.7 Flash"
+    assert detail_legacy["delivery_meta"]["elapsed_s"] is None
+
+    # Caso 2: job con acción registrada y persistencia en job_meta.json + page_1_optimized.png
+    job_meta_dir = tmp_path / "job_with_meta"
+    (job_meta_dir / "inputs").mkdir(parents=True)
+    (job_meta_dir / "inputs" / "plano.pdf").write_bytes(b"%PDF-1.4")
+    Image.new("RGB", (60, 40), "white").save(job_meta_dir / "page_1_optimized.png")
+    (job_meta_dir / "model_spec.json").write_text(json.dumps({"nombre_pieza": "Soporte"}), encoding="utf-8")
+
+    aid = "act_meta_delivery_01"
+    web_app._action_start(aid, "Procesar")
+    web_app._action_step(aid, "Interpretación IA", "plano.pdf", actor="gemini_paid:gemini-3.7-flash")
+    web_app._action_finish(aid, ok=True)
+    saved_meta = web_app._save_job_delivery_meta(job_meta_dir, action_id=aid, phase="process")
+
+    assert saved_meta["primary_ai_model"] == "Gemini 3.7 Flash"
+    assert isinstance(saved_meta["elapsed_s"], float)
+
+    detail_meta = web_app._build_job_detail("job_with_meta")
+    assert detail_meta["source_preview_url"] == "/api/jobs/job_with_meta/files/page_1_optimized.png"
+    assert detail_meta["source_file_url"] == "/api/jobs/job_with_meta/files/inputs/plano.pdf"
+    assert detail_meta["delivery_meta"]["primary_ai_model"] == "Gemini 3.7 Flash"
+    assert detail_meta["delivery_meta"]["elapsed_s"] == saved_meta["elapsed_s"]

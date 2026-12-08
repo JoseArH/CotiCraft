@@ -97,3 +97,41 @@ def test_validate_operations_and_generic_compiler_filter(tmp_path):
     assert any("drawing.export.planned" in w for w in res.advertencias)
     executed_cmds = [c["command"] for c in res.llamadas_mcp]
     assert "drawing.export.planned" not in executed_cmds
+
+
+def test_compact_live_signature_and_freeform_reference(monkeypatch):
+    from src.compiler import solidcraft_catalog as cat
+
+    raw = (
+        "plane: XY|XZ|YZ (sketch x, y along world +X, +Y); "
+        "offset?: expr (distance along normal), flip?: bool (reverse direction)"
+    )
+    compacted = cat._compact_live_signature(raw, max_len=60)
+    assert "(" not in compacted
+    assert compacted.startswith("{")
+    assert len(compacted) <= 63
+
+    # Simular catálogo vivo para verificar que get_compact_prompt_reference y get_freeform_prompt_reference toman firmas vivas
+    fake_live = {
+        "sketch.create": {"id": "sketch.create", "params": "plane: XY|XZ|YZ (world plane); custom_live_param?: bool"},
+        "solid.extrude": {"id": "solid.extrude", "params": "distance: expr; taper?: expr (draft angle)"},
+        "frame.member": {"id": "frame.member", "params": "sketch, profile: {kind}"},
+        "solid.pipe": {"id": "solid.pipe", "params": "path_sketch, path, diameter"},
+        "solid.shell": {"id": "solid.shell", "params": "faces, thickness"},
+        "sheet.flange": {"id": "sheet.flange", "params": "type, height, live_flange_param?: bool"},
+    }
+    monkeypatch.setattr(cat, "get_live_cli_catalog", lambda: fake_live)
+    monkeypatch.setattr(cat, "get_valid_command_ids", lambda: frozenset(fake_live.keys()))
+
+    ref_chapa = cat.get_compact_prompt_reference("chapa_metalica")
+    assert "live_flange_param" in ref_chapa
+    assert len(ref_chapa) < 4000
+
+    ref_free = cat.get_freeform_prompt_reference()
+    assert "custom_live_param" in ref_free
+    assert "solid.extrude" in ref_free
+    assert "frame.member" in ref_free
+    assert "solid.pipe" in ref_free
+    assert "solid.shell" in ref_free
+    assert "sheet.flange" not in ref_free
+    assert len(ref_free) <= 3200

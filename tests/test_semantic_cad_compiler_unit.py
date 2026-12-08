@@ -136,3 +136,127 @@ def test_pipeline_v4_translates_solidcraft_cancel_to_action_cancelled(tmp_path: 
             raise AssertionError("Se esperaba ActionCancelledError")
         except ActionCancelledError:
             pass
+
+
+def test_pipeline_v4_dynamic_prompt_and_freeform_one_shot_repair(tmp_path: Path):
+    """`_build_semantic_system_prompt` incluye catálogo vivo y `solid_freeform` dispara 1 reparación si falla."""
+    from PIL import Image
+    from src.agents.cad_pipeline_v4 import FreeformRepairResponse, _build_semantic_system_prompt
+    from src.compiler.semantic_cad_compiler import SemanticCompileResult
+
+    sys_prompt = _build_semantic_system_prompt()
+    assert "solid.extrude" in sys_prompt
+    assert "sketch.create" in sys_prompt
+
+    img_path = tmp_path / "bloque.png"
+    Image.new("RGB", (200, 200), (255, 255, 255)).save(img_path)
+    evidencia = EvidenciaResult(
+        job_id="test_freeform_repair",
+        archivo_origen="bloque.png",
+        tipo_archivo="raster_ocr",
+    )
+    agent = CadPipelineV4Agent(job_dir=tmp_path / "job")
+
+    bad_spec = SemanticCadSpec(
+        part_name="Bloque mecanizado",
+        familia_pieza="solido_mecanizado",
+        mode="solid_freeform",
+        freeform_commands=[{"command": "solid.extrude", "params": {"dist": 20}}],
+    )
+    fail_res = SemanticCompileResult(
+        success=False,
+        commands=bad_spec.freeform_commands,
+        medidas={},
+        flat_pattern_info=None,
+        size_mm=None,
+        faces=0,
+        sheet_metal=False,
+        sc_path=None,
+        step_path=None,
+        stl_path=None,
+        flat_dxf_path=None,
+        screenshots={},
+        collage_path=None,
+        failed={"error": "missing required parameter 'distance'"},
+        warnings=[],
+    )
+    ok_cmds = [
+        {"command": "sketch.create", "params": {"plane": "XY"}},
+        {"command": "sketch.rectangle.two_point", "params": {"p0": [0, 0], "p1": [50, 50]}},
+        {"command": "solid.extrude", "params": {"distance": 20}},
+    ]
+    ok_res = SemanticCompileResult(
+        success=True,
+        commands=ok_cmds,
+        medidas={"bodies": [{"faces": 6}]},
+        flat_pattern_info=None,
+        size_mm=[50.0, 50.0, 20.0],
+        faces=6,
+        sheet_metal=False,
+        sc_path=str(tmp_path / "ok.sc"),
+        step_path=None,
+        stl_path=None,
+        flat_dxf_path=None,
+        screenshots={},
+        collage_path=None,
+    )
+
+    compile_calls = []
+
+    def _fake_compile(spec, cad_dir, jid, cancel_check=None):
+        compile_calls.append(spec.freeform_commands)
+        return fail_res if len(compile_calls) == 1 else ok_res
+
+    fallback_roles = []
+
+    def _fake_fallback(role, fn, task_type="", estimated_tokens=0):
+        fallback_roles.append(task_type)
+        if len(fallback_roles) == 1:
+            return bad_spec
+        return FreeformRepairResponse(freeform_commands=ok_cmds, notes=["fixed param name"])
+
+    with patch("src.agents.cad_pipeline_v4.run_with_model_fallback", side_effect=_fake_fallback), patch(
+        "src.agents.cad_pipeline_v4.compile_semantic_to_solidcraft",
+        side_effect=_fake_compile,
+    ):
+        _, model_spec, final_spec = agent.run(input_file=img_path, evidencia=evidencia, job_id="test_freeform_repair")
+
+    assert len(compile_calls) == 2
+    assert fallback_roles == ["fast_read", "audit_visual"]
+    assert final_spec is not None
+    assert final_spec.freeform_commands == ok_cmds
+    assert model_spec.aprobado_por_usuario is True
+
+
+def test_pipeline_v4_does_not_trigger_freeform_repair_for_sheet_metal(tmp_path: Path):
+    """El flujo `sheet_metal_composable` no dispara reparación freeform aunque falle la compilación."""
+    from PIL import Image
+    from src.compiler.semantic_cad_compiler import SemanticCompileResult
+
+    img_path = tmp_path / "chapa.png"
+    Image.new("RGB", (200, 200), (255, 255, 255)).save(img_path)
+    evidencia = EvidenciaResult(job_id="test_sheet_no_repair", archivo_origen="chapa.png", tipo_archivo="raster_ocr")
+    agent = CadPipelineV4Agent(job_dir=tmp_path / "job")
+
+    sheet_spec = SemanticCadSpec(
+        part_name="Chapa",
+        mode="sheet_metal_composable",
+        base_polygon_xy=[[0, 0], [50, 0], [50, 30], [0, 30]],
+    )
+    fail_res = SemanticCompileResult(
+        success=False, commands=[], medidas={}, flat_pattern_info=None, size_mm=None,
+        faces=0, sheet_metal=False, sc_path=None, step_path=None, stl_path=None,
+        flat_dxf_path=None, screenshots={}, collage_path=None, failed="err",
+    )
+    fallback_calls = []
+
+    def _fake_fallback(role, fn, task_type="", estimated_tokens=0):
+        fallback_calls.append(task_type)
+        return sheet_spec
+
+    with patch("src.agents.cad_pipeline_v4.run_with_model_fallback", side_effect=_fake_fallback), patch(
+        "src.agents.cad_pipeline_v4.compile_semantic_to_solidcraft", return_value=fail_res
+    ):
+        agent.run(input_file=img_path, evidencia=evidencia, job_id="test_sheet_no_repair")
+
+    assert fallback_calls == ["fast_read"]
