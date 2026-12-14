@@ -263,10 +263,12 @@ class SolidCraftClient:
             active=True,
         )
 
-    def export_step(self, path: str, body: str = "") -> dict:
+    def export_step(self, path: str, body: str = "", stamp: bool = False) -> dict:
         params: dict[str, Any] = {"path": str(Path(path).resolve())}
         if body:
             params["bodies"] = [body]
+        if stamp:
+            params["stamp"] = True
         return self.execute("file.export_step", **params)
 
     def export_stl(self, path: str, body: str = "") -> dict:

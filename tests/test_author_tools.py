@@ -40,7 +40,10 @@ def test_author_endpoints_return_403_for_end_users(monkeypatch):
         assert resp.status_code == 403, f"Esperado 403 en {method} {url}, recibido {resp.status_code}"
 
 
-def test_certify_solidcraft_version_updates_version_file(tmp_path: Path):
+def test_certify_solidcraft_version_updates_version_file(tmp_path: Path, monkeypatch):
+    from src import version as ver_mod
+
+    monkeypatch.setattr(ver_mod, "SOLIDCRAFT_TESTED_VERSION", ver_mod.SOLIDCRAFT_TESTED_VERSION)
     ver_dir = tmp_path / "src"
     ver_dir.mkdir(parents=True)
     ver_file = ver_dir / "version.py"

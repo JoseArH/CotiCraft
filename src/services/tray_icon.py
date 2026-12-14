@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+import json
 import logging
 import os
 import subprocess
@@ -10,11 +11,12 @@ import threading
 import time
 from ctypes import wintypes
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Any, Callable, Optional
 
 from ..config import hidden_subprocess_kwargs
 
 logger = logging.getLogger("coticraft.tray")
+WINDOW_STATE_FILENAME = "window_state.json"
 
 _WM_NULL = 0x0000
 _WM_DESTROY = 0x0002
@@ -64,6 +66,126 @@ def should_enable_tray() -> bool:
     return True
 
 
+def _clamp_int(value: Any, low: int, high: int) -> Optional[int]:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        num = int(round(float(value)))
+    except (TypeError, ValueError):
+        return None
+    return max(low, min(high, num))
+
+
+def load_window_state(work_dir: Path) -> dict[str, Any]:
+    """Lee el último tamaño/estado de ventana guardado en `work_dir/window_state.json`."""
+    state_file = Path(work_dir) / WINDOW_STATE_FILENAME
+    if not state_file.is_file():
+        return {}
+    try:
+        raw = json.loads(state_file.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    out: dict[str, Any] = {}
+    if isinstance(raw.get("maximized"), bool):
+        out["maximized"] = raw["maximized"]
+    w = _clamp_int(raw.get("width"), 480, 7680)
+    h = _clamp_int(raw.get("height"), 360, 4320)
+    if w is not None and h is not None:
+        out["width"] = w
+        out["height"] = h
+    x = _clamp_int(raw.get("x"), -4000, 10000)
+    y = _clamp_int(raw.get("y"), -4000, 10000)
+    if x is not None and y is not None:
+        out["x"] = x
+        out["y"] = y
+    return out
+
+
+def save_window_state(work_dir: Path, payload: dict[str, Any]) -> dict[str, Any]:
+    """Valida, normaliza y persiste atómicamente el estado de la ventana principal."""
+    work_path = Path(work_dir)
+    work_path.mkdir(parents=True, exist_ok=True)
+    prev = load_window_state(work_path)
+    data = payload if isinstance(payload, dict) else {}
+
+    maximized = bool(data.get("maximized")) if "maximized" in data else bool(prev.get("maximized", False))
+    state: dict[str, Any] = {"maximized": maximized}
+
+    raw_w = data.get("width")
+    raw_h = data.get("height")
+    valid_dims = False
+    cand_w: Optional[int] = None
+    cand_h: Optional[int] = None
+    if not isinstance(raw_w, bool) and not isinstance(raw_h, bool) and raw_w is not None and raw_h is not None:
+        try:
+            fw = int(round(float(raw_w)))
+            fh = int(round(float(raw_h)))
+            if fw >= 300 and fh >= 200:
+                cand_w = max(480, min(7680, fw))
+                cand_h = max(360, min(4320, fh))
+                valid_dims = True
+        except (TypeError, ValueError):
+            pass
+
+    if maximized and isinstance(prev.get("width"), int) and isinstance(prev.get("height"), int):
+        state["width"] = prev["width"]
+        state["height"] = prev["height"]
+        if isinstance(prev.get("x"), int) and isinstance(prev.get("y"), int):
+            state["x"] = prev["x"]
+            state["y"] = prev["y"]
+    elif valid_dims and cand_w is not None and cand_h is not None:
+        state["width"] = cand_w
+        state["height"] = cand_h
+        x = _clamp_int(data.get("x"), -4000, 10000)
+        y = _clamp_int(data.get("y"), -4000, 10000)
+        if x is not None and y is not None:
+            state["x"] = x
+            state["y"] = y
+    elif isinstance(prev.get("width"), int) and isinstance(prev.get("height"), int):
+        state["width"] = prev["width"]
+        state["height"] = prev["height"]
+        if isinstance(prev.get("x"), int) and isinstance(prev.get("y"), int):
+            state["x"] = prev["x"]
+            state["y"] = prev["y"]
+
+    target = work_path / WINDOW_STATE_FILENAME
+    tmp = work_path / f".{WINDOW_STATE_FILENAME}.{os.getpid()}.tmp"
+    tmp.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, target)
+    return state
+
+
+def build_browser_window_args(
+    url: str,
+    profile_dir: Path,
+    work_dir: Path,
+    quote_paths: bool = False,
+) -> list[str]:
+    """Construye los argumentos de lanzamiento para Edge/Chrome respetando el tamaño/maximizado guardado."""
+    state = load_window_state(work_dir)
+    args = [
+        f'--app="{url}"' if quote_paths else f"--app={url}",
+        f'--user-data-dir="{profile_dir}"' if quote_paths else f"--user-data-dir={profile_dir}",
+    ]
+    if state.get("maximized") is True:
+        args.append("--start-maximized")
+    elif (
+        isinstance(state.get("width"), int)
+        and isinstance(state.get("height"), int)
+        and state["width"] >= 480
+        and state["height"] >= 360
+    ):
+        args.append(f"--window-size={state['width']},{state['height']}")
+        if isinstance(state.get("x"), int) and isinstance(state.get("y"), int):
+            args.append(f"--window-position={state['x']},{state['y']}")
+    else:
+        args.append("--window-size=1400,900")
+    args.extend(["--no-first-run", "--no-default-browser-check"])
+    return args
+
+
 def open_coticraft_ui(url: str, workspace: Path) -> None:
     """Abre la interfaz de CotiCraft en ventana propia (--app) o en el navegador predeterminado."""
     candidates = [
@@ -75,15 +197,10 @@ def open_coticraft_ui(url: str, workspace: Path) -> None:
     ]
     browser = next((p for p in candidates if p.is_file()), None)
     if sys.platform == "win32" and browser:
-        profile_dir = Path(workspace) / "work" / "app_profile"
+        work_dir = Path(workspace) / "work"
+        profile_dir = work_dir / "app_profile"
         profile_dir.mkdir(parents=True, exist_ok=True)
-        args_str = " ".join([
-            f'--app="{url}"',
-            f'--user-data-dir="{profile_dir}"',
-            "--window-size=1400,900",
-            "--no-first-run",
-            "--no-default-browser-check",
-        ])
+        args_str = " ".join(build_browser_window_args(url, profile_dir, work_dir, quote_paths=True))
         try:
             rc = _shell32.ShellExecuteW(None, "open", str(browser), args_str, str(workspace), 1)
             if int(rc or 0) > 32:
@@ -105,9 +222,15 @@ def close_coticraft_app_windows(workspace: Path) -> None:
         escaped = profile_dir.replace("'", "''")
         ps_cmd = (
             f"$target = '{escaped}'; "
-            "Get-CimInstance Win32_Process -Filter \"Name='msedge.exe' OR Name='chrome.exe'\" -ErrorAction SilentlyContinue | "
-            "Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($target, [System.StringComparison]::OrdinalIgnoreCase) -ge 0 } | "
-            "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+            "$procs = Get-CimInstance Win32_Process -Filter \"Name='msedge.exe' OR Name='chrome.exe'\" -ErrorAction SilentlyContinue | "
+            "Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($target, [System.StringComparison]::OrdinalIgnoreCase) -ge 0 }; "
+            "foreach ($p in $procs) { "
+            "$gp = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue; "
+            "if ($gp) { "
+            "try { [void]$gp.CloseMainWindow(); [void]$gp.WaitForExit(300) } catch {}; "
+            "if (-not $gp.HasExited) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } "
+            "} "
+            "}"
         )
         subprocess.run(
             ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_cmd],

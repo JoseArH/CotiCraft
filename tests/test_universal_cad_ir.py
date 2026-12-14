@@ -789,3 +789,82 @@ def test_solidcraft_0491_ir_parameters_and_frame_profile_normalization(tmp_path:
         assert comp.success, f"Falló frame_member 0.49.1: {comp.errores}"
         assert len(comp.medidas.get("bodies") or []) == 2
 
+
+def test_solidcraft_0601_ir_compiler_new_parameters(tmp_path: Path):
+    """13. Verifica forwarding de parámetros SolidCraft 0.60.1 en CompositionalIRCompiler."""
+    from src.compiler.ir_compiler import CompositionalIRCompiler
+
+    spec_dict = {
+        "parametros": {"L": {"valor": 80.0}},
+        "cad_program": {
+            "steps": [
+                {
+                    "id": "sc_contour",
+                    "op": "sheet_contour",
+                    "params": {
+                        "plane": "YZ",
+                        "points": [[0, 0], [0, 20], [30, 20]],
+                        "distance": "L",
+                        "orientation": "center",
+                        "symmetric": True,
+                        "radius": 2.0,
+                    },
+                },
+                {
+                    "id": "sc_edge",
+                    "op": "sheet_edge_flange",
+                    "params": {
+                        "edges": [[0, 0, 10]],
+                        "height": 15.0,
+                        "offset": 1.5,
+                        "start_extension": 2.0,
+                        "end_extension": 2.0,
+                    },
+                },
+                {
+                    "id": "sc_ext",
+                    "op": "extrude",
+                    "params": {
+                        "plane": "XY",
+                        "rect": {"p0": [0, 0], "p1": [20, 20]},
+                        "to_next": True,
+                        "operation": "cut",
+                        "keep_removed": True,
+                        "whole_curves": True,
+                    },
+                },
+                {
+                    "id": "sc_fm",
+                    "op": "frame_member",
+                    "params": {
+                        "plane": "XY",
+                        "points": [[0, 0], [50, 0]],
+                        "profile": {"kind": "bar", "width": 10, "height": 20},
+                        "up": "Y",
+                        "turns": {"l1": 45.0},
+                    },
+                },
+            ]
+        },
+    }
+    ir = CompositionalIRCompiler(work_dir=tmp_path)
+    cmds, _ = ir.compile_program(spec_dict)
+
+    flanges = [c for c in cmds if c["command"] == "sheet.flange"]
+    assert flanges[0]["params"]["orientation"] == "center"
+    assert flanges[0]["params"]["symmetric"] is True
+    assert flanges[0]["params"]["radius"] == pytest.approx(2.0)
+    assert flanges[1]["params"]["offset"] == pytest.approx(1.5)
+    assert flanges[1]["params"]["start_extension"] == pytest.approx(2.0)
+    assert flanges[1]["params"]["end_extension"] == pytest.approx(2.0)
+
+    ext = next(c for c in cmds if c["command"] == "solid.extrude")
+    assert ext["params"]["to_next"] is True
+    assert "distance" not in ext["params"]
+    assert ext["params"]["keep_removed"] is True
+    assert ext["params"]["whole_curves"] is True
+
+    fm = next(c for c in cmds if c["command"] == "frame.member")
+    assert fm["params"]["up"] == "Y"
+    assert fm["params"]["turns"] == {"l1": 45.0}
+

@@ -247,3 +247,27 @@ def test_semantic_cad_compiler_golden_parts(
     assert res.stl_path and Path(res.stl_path).exists()
     assert res.flat_dxf_path and Path(res.flat_dxf_path).exists()
     assert res.collage_path and Path(res.collage_path).exists()
+
+
+def test_golden_feismo_param_check_strict(tmp_path: Path, monkeypatch):
+    if not SOLIDCRAFT_CLI_PATH.exists():
+        pytest.skip("solidcraft-cli no instalado en este entorno")
+
+    from src.compiler.solidcraft_mcp_client import SolidCraftMcpClient
+
+    orig_init = SolidCraftMcpClient.__init__
+
+    def _strict_init(self, *args, **kwargs):
+        kwargs.setdefault("param_check", "strict")
+        return orig_init(self, *args, **kwargs)
+
+    monkeypatch.setattr(SolidCraftMcpClient, "__init__", _strict_init)
+
+    res = compile_semantic_to_solidcraft(_feismo_golden_spec(), tmp_path, "golden_feismo_strict")
+    assert res.success is True, f"strict feismo falló: failed={res.failed} warnings={res.warnings}"
+    assert res.sheet_metal is True
+    assert res.failed is None
+    assert res.warnings == []
+    assert res.size_mm is not None and len(res.size_mm) == 3
+    for idx, exp in enumerate((60.0, 80.0, 26.0)):
+        assert abs(res.size_mm[idx] - exp) <= 0.5, f"strict bbox[{idx}]={res.size_mm[idx]} != {exp}"

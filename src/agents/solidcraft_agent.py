@@ -2,7 +2,7 @@
 Agente Directo SolidCraft (Gravity v3.7):
 Replica la ruta de ingeniería usada manualmente en SolidCraft:
 1. Lectura rápida y estructurada sobre los 4 recortes ampliados del plano (Frontal, Planta, Lateral, Isométrica).
-2. Generación directa de comandos nativos SolidCraft 0.49.1 con parámetros editables.
+2. Generación directa de comandos nativos SolidCraft 0.64.0 con parámetros editables.
 3. Bucle agéntico `Compilar → Eval/FlatPattern → Reparar por texto` (con detector anti-bucles).
 4. Renderizado de las 4 vistas + Auditoría visual cruzada 4-a-4 con rollback anti-regresión.
 """
@@ -23,7 +23,12 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from ..ai import run_with_model_fallback
-from ..compiler.model_compiler import CompilationResult, ModelCompiler, resolve_solidcraft_script
+from ..compiler.model_compiler import (
+    CompilationResult,
+    ModelCompiler,
+    expand_solidcraft_command,
+    resolve_solidcraft_script,
+)
 from ..compiler.solidcraft_catalog import SOLIDCRAFT_CLI_PATH
 from ..compiler.solidcraft_client import SolidCraftClient
 from ..compiler.solidcraft_mcp_client import SolidCraftMcpClient
@@ -126,7 +131,7 @@ class BlueprintSpec(BaseModel):
 
 
 class SolidCraftScriptResponse(BaseModel):
-    """Lista directa de comandos nativos SolidCraft 0.49.1."""
+    """Lista directa de comandos nativos SolidCraft 0.64.0."""
 
     notas_coordenadas: str = ""
     parametros_actualizados: List[BlueprintParam] = Field(default_factory=list)
@@ -187,7 +192,7 @@ class FourViewAuditResponse(BaseModel):
 
 
 _SOLIDCRAFT_NATIVE_MANUAL = """
-MANUAL NATIVO DE COMANDOS SOLIDCRAFT 0.49.1 (lista `commands`: [{"command": str, "params": dict}]):
+MANUAL NATIVO DE COMANDOS SOLIDCRAFT 0.64.0 (lista `commands`: [{"command": str, "params": dict}]):
 Puedes usar expresiones con los nombres de `parametros` en MAYÚSCULAS (ej. "-ANCHO_EXT/2", "LARGO_TOTAL") o números exactos.
 
 CONVENCION EXACTA DE PLANOS:
@@ -202,21 +207,23 @@ COMANDOS CLAVE VERIFICADOS:
    - `sketch.line`: `{"points": [[u,v], ...], "closed": bool, "ids"?: ["c1", ...]}`
    - `sketch.rectangle.two_point`: `{"p0": [u,v], "p1": [u,v]}`
    - `sketch.circle.center`: `{"center": [u,v], "diameter": expr}`
-   - `sketch.arc.center`: `{"center": [u,v], "start": [u,v], "end": [u,v]}` (o `sketch.arc.three_point`)
+   - `sketch.arc.center_point`: `{"center": [u,v], "start": [u,v], "end": [u,v]}` (o `sketch.arc.three_point`)
    - `sketch.finish`: `{}`  <-- OBLIGATORIO al terminar cada sketch.
 2. Chapa metálica nativa (`sheet.*`):
-   - `sheet.manage_rules`: `{"action": "create", "name": "Regla", "thickness": expr, "bend_radius": expr, "k_factor": 0.4, "bend_relief_shape"?: "rectangular"|"obround"|"tear", "relief_width"?: expr, "relief_depth"?: expr, "activate": true}` (ATENCIÓN: usa `"rectangular"` u `"obround"`, NUNCA `"round"`!)
+   - `sheet.manage_rules`: `{"name": "Regla", "thickness": expr, "bend_radius": expr, "k_factor": 0.4, "bend_relief_shape"?: "rectangular"|"obround"|"tear", "relief_width"?: expr, "relief_depth"?: expr, "active": true}` (ATENCIÓN: usa `"rectangular"` u `"obround"`, NUNCA `"round"`, y usa `"active"` sin `"action"`!)
    - `sheet.flange` (base): `{"type": "base", "sketch": "S1", "rule": "Regla"}` (crea placa plana `XY` de `Z=0` a `Z=T` con contorno arbitrario y agujeros internos incluidos en `S1`)
    - `sheet.flange` (contour): `{"type": "contour", "sketch": "S1", "curves": ["c1", ...], "distance": expr, "orientation": "side1"|"side2"|"center", "flip": false, "rule": "Regla"}`
    - `sheet.flange` (edge): `{"type": "edge", "edges": [[x,y,z], ...], "angle": 90, "height": expr, "height_from": "outer"|"inner"|"tangent", "position": "outside"|"inside"|"middle", "bend_relief_shape"?: "rectangular"|"obround"|"tear", "flip": false|true}`
    - `sheet.hem`: `{"edges": [[x,y,z], ...], "length": expr, "gap": expr, "flip": false|true}` (dobladillo 180° / gotero al borde de una pestaña)
+   - `sheet.fold`: `{"points": [[x,y,z],[x,y,z]], "angle": 90, "radius"?: expr, "fixed"?: [x,y,z], "flip"?: false}`
+   - `sheet.jog`: `{"points": [[x,y,z],[x,y,z]], "offset": expr, "measure"?: "outside"|"inside"|"faces", "angle"?: 90, "position"?: "start"|"middle"|"end", "fixed"?: [x,y,z], "flip"?: false}`
    - `sheet.unfold`: `{"fixed": [x,y,z]}` (SIEMPRE sobre una cara plana horizontal fija, ej. piso en `Z=0`, NUNCA sobre una pared vertical!)
    - `sheet.refold`: `{}`
-   - `sheet.flat_pattern`: `{"body": "Body1", "fixed": [x,y,z]}`
+   - `sheet.flat_pattern`: `{"body": "Body1"}`
 3. Sólidos / cortes / perfiles / tuberías:
-   - `solid.extrude`: `{"sketch": "S2", "profiles": "all", "extent": "distance"|"through_all", "distance": expr, "direction": "positive"|"negative"|"symmetric"|"one_side", "operation": "new"|"join"|"cut"|"intersect"}`
-   - `solid.revolve`: `{"sketch": "S1", "axis_line": [[u1,v1],[u2,v2]], "angle": 360, "operation": "new"|"join"|"cut"}`
-   - `solid.hole`: `{"positions": [[x,y,z], ...], "diameter": expr, "through_all": true}` (o `sketch.circle.center` + `solid.extrude(cut)`)
+   - `solid.extrude`: `{"sketch": "S2", "profiles": "all", "distance": expr, "direction": "positive"|"negative"|"symmetric", "operation": "new"|"join"|"cut"|"intersect"}` (para pasante usa `"through_all": true` o `"to_next": true` en lugar de `distance`; NO existe `extent: "distance"` ni `direction: "one_side"`)
+   - `solid.revolve`: `{"sketch": "S1", "axis": "X"|"Y"|"Z"|{"sketch": "S1", "curve": "l1"}|{"origin": [x,y,z], "dir": [dx,dy,dz]}, "angle": 360, "operation": "new"|"join"|"cut"}`
+   - `solid.hole`: `{"position": [x,y,z], "diameter": expr, "depth"?: expr}` (1 agujero por llamada en `position` singular; omite `depth` para pasante; o usa `sketch.circle.center` + `solid.extrude(cut)`)
    - `solid.fillet` / `solid.chamfer`: `{"edges": [[x,y,z], ...], "radius"|"distance": expr}`
    - `solid.shell`: `{"faces": [[x,y,z], ...], "thickness": expr, "direction": "inside"}`
    - `frame.member`: `{"sketch": "S1", "lines": ["c1",...], "profile": {"kind": "channel"|"rect_tube"|"round_tube"|"angle"|"i_beam"|"bar", "width": expr, "height": expr, "wall"?: expr, "thickness"?: expr}}`
@@ -238,19 +245,19 @@ REGLAS DE ORO DE SOLIDCRAFT PARA CHAPA METÁLICA (elige la estrategia correcta s
 - **Dobladillos 180° (`sheet.hem`):**
   * Si la Vista Frontal o Lateral muestra un borde doblado 180° sobre sí mismo (gotero / hem con `length` y `gap`), usa `sheet.hem` pasando las **aristas exteriores reales leídas en `edges_sample` en `Z ≈ H`** (respetando `length` y `gap` del plano), en vez de encadenar dos `flange`.
 - **Perforar agujeros en pestañas planas horizontales (ej. arriba en `Z ≈ H`):**
-  * **NO hace falta `sheet.unfold`** si solo necesitas taladrar caras horizontales planas ya dobladas! Crea un plano custom `{"origin": [0, 0, H], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}` + `sketch.circle.center` + `sketch.finish` + `solid.extrude(operation="cut", extent="distance", distance=4*T, direction="symmetric")`. Conserva `sheet_metal=true` y `flat_pattern` intacto!
+  * **NO hace falta `sheet.unfold`** si solo necesitas taladrar caras horizontales planas ya dobladas! Crea un plano custom `{"origin": [0, 0, H], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}` + `sketch.circle.center` + `sketch.finish` + `solid.extrude(operation="cut", distance=4*T, direction="symmetric")`. Conserva `sheet_metal=true` y `flat_pattern` intacto!
 - **Paredes de cierre en extremos del canal (ej. pared trasera vs frente abierto) — ¡ORDEN OBLIGATORIO!:**
   * Para cerrar UN extremo con pared vertical a 90°, usa `sheet.flange(type="edge")` sobre la arista del piso (ej. `[0, 0, 0]`) con `position: "outside"`, `flip: true`; verifica que `bbox.min.z >= 0`.
-  * **ORDEN OBLIGATORIO EN SOLIDCRAFT 0.49.1:** si el canal U lleva **pared trasera cerrada (`[0, 0, 0]`) Y ADEMÁS pestañas superiores (`[±W/2, L/2, H]`)**, dobla **SIEMPRE PRIMERO la pared trasera (`[0, 0, 0]`)** y **DESPUÉS las pestañas superiores** (`flip: false` suele ir hacia afuera en `[±W/2, L/2, H]` — verifica BBox!). Si intentas agregar la pared trasera DESPUÉS de haber doblado las pestañas superiores, SolidCraft la rechaza con `"joint 2: an edge beside the bend's end doesn't run on to the bend line"`.
+  * **ORDEN OBLIGATORIO EN SOLIDCRAFT 0.64.0:** si el canal U lleva **pared trasera cerrada (`[0, 0, 0]`) Y ADEMÁS pestañas superiores (`[±W/2, L/2, H]`)**, dobla **SIEMPRE PRIMERO la pared trasera (`[0, 0, 0]`)** y **DESPUÉS las pestañas superiores** (`flip: false` suele ir hacia afuera en `[±W/2, L/2, H]` — verifica BBox!). Si intentas agregar la pared trasera DESPUÉS de haber doblado las pestañas superiores, SolidCraft la rechaza con `"joint 2: an edge beside the bend's end doesn't run on to the bend line"`.
 - **Muescas y pestañas segmentadas (múltiples pestañas separadas por escotes anchos):**
   * Construye las pestañas completas, ejecuta `sheet.unfold(fixed=[0, L/2, 0])` SIEMPRE fijando la **cara horizontal del piso (`Z=0`)**, NUNCA fijando una pared vertical lateral (`Z > T`)! Lee `unfolded_xy_bounds`, recorta muescas/agujeros y cierra con `sheet.refold({})`.
   * Si hay chaflán/corte oblicuo en extremo abierto (ej. 135°/45°), recorta en `unfold` el sobrante sobre esa zona si hubiera pestaña allí, haz `sheet.refold`, y corta en `YZ` con polígono convexo + `solid.extrude(cut, symmetric)`. **NUNCA** uses `sheet.flange(angle=135)` para simular un chaflán.
-- Cierra siempre las piezas de chapa añadiendo `{"command": "sheet.flat_pattern", "params": {"body": "Body1", "fixed": [...]}}` al final (si no tiene operaciones `join` inválidas).
+- Cierra siempre las piezas de chapa añadiendo `{"command": "sheet.flat_pattern", "params": {"body": "Body1"}}` al final (si no tiene operaciones `join` inválidas).
 """.strip()
 
 
 class SolidCraftDirectAgent(BaseAgent):
-    """Agente agéntico directo sobre SolidCraft 0.49.1 con verificación `eval`, `flat_pattern` y auditoría de 4 vistas."""
+    """Agente agéntico directo sobre SolidCraft 0.64.0 con verificación `eval`, `flat_pattern` y auditoría de 4 vistas."""
 
     def __init__(self, job_dir: Path, prompt_file: Optional[Path] = None):
         prompt_path = prompt_file or (
@@ -674,34 +681,35 @@ class SolidCraftDirectAgent(BaseAgent):
 
     @staticmethod
     def _sanitize_solidcraft_script(commands: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Inserta `sketch.finish` faltantes tras bloques `sketch.create` y limpia duplicados."""
+        """Inserta `sketch.finish` faltantes tras bloques `sketch.create` y normaliza comandos a SolidCraft 0.64.0."""
         sanitized: List[Dict[str, Any]] = []
         in_sketch = False
         for item in commands or []:
             if not isinstance(item, dict):
                 continue
-            cname = str(item.get("command") or "").strip()
-            if not cname:
+            raw_name = str(item.get("command") or "").strip()
+            if not raw_name:
                 continue
-            cparams = dict(item.get("params") or {}) if isinstance(item.get("params"), dict) else {}
-            if cname == "sheet.flange" and str(cparams.get("bend_relief_shape") or "").lower() == "round":
-                cparams["bend_relief_shape"] = "obround"
-            if cname == "sketch.create":
-                if in_sketch:
-                    sanitized.append({"command": "sketch.finish", "params": {}})
-                sanitized.append({"command": cname, "params": cparams})
-                in_sketch = True
-            elif cname == "sketch.finish":
-                if in_sketch:
-                    sanitized.append({"command": "sketch.finish", "params": {}})
-                    in_sketch = False
-            elif cname.startswith("sketch."):
-                sanitized.append({"command": cname, "params": cparams})
-            else:
-                if in_sketch:
-                    sanitized.append({"command": "sketch.finish", "params": {}})
-                    in_sketch = False
-                sanitized.append({"command": cname, "params": cparams})
+            raw_params = dict(item.get("params") or {}) if isinstance(item.get("params"), dict) else {}
+            for norm_item in expand_solidcraft_command(raw_name, raw_params):
+                cname = norm_item["command"]
+                cparams = norm_item["params"]
+                if cname == "sketch.create":
+                    if in_sketch:
+                        sanitized.append({"command": "sketch.finish", "params": {}})
+                    sanitized.append({"command": cname, "params": cparams})
+                    in_sketch = True
+                elif cname == "sketch.finish":
+                    if in_sketch:
+                        sanitized.append({"command": "sketch.finish", "params": {}})
+                        in_sketch = False
+                elif cname.startswith("sketch."):
+                    sanitized.append({"command": cname, "params": cparams})
+                else:
+                    if in_sketch:
+                        sanitized.append({"command": "sketch.finish", "params": {}})
+                        in_sketch = False
+                    sanitized.append({"command": cname, "params": cparams})
         if in_sketch:
             sanitized.append({"command": "sketch.finish", "params": {}})
         return sanitized
@@ -1423,7 +1431,7 @@ class SolidCraftDirectAgent(BaseAgent):
             return list(resp_fb.commands or []), list(resp_fb.parametros_actualizados or []), mod_fb
 
         sys_p = (
-            "Eres ingeniero CAD experto trabajando INTERACTIVAMENTE paso a paso en SolidCraft 0.49.1 MCP. "
+            "Eres ingeniero CAD experto trabajando INTERACTIVAMENTE paso a paso en SolidCraft 0.64.0 MCP. "
             "Ejecuta bloques pequeños (1 a 6 comandos por turno), verifica el estado real devuelto por SolidCraft "
             "(BBox, aristas B-Rep, chapa desplegada y capturas 2x2) antes de continuar, y usa `undo` si algo dobla mal. "
             "Responde únicamente JSON válido siguiendo el esquema `McpStepAction`."
@@ -1486,7 +1494,7 @@ class SolidCraftDirectAgent(BaseAgent):
                 manual_block = (
                     f"{_SOLIDCRAFT_NATIVE_MANUAL}\n\n"
                     if (turn_idx == 1 or consecutive_failures > 0 or include_collage)
-                    else "(Sigue la sintaxis SolidCraft 0.49.1 y reglas de oro mostradas en el Turno 1.)\n\n"
+                    else "(Sigue la sintaxis SolidCraft 0.64.0 y reglas de oro mostradas en el Turno 1.)\n\n"
                 )
                 bp_compact = (
                     bp.model_dump_json()
@@ -1640,8 +1648,7 @@ class SolidCraftDirectAgent(BaseAgent):
                         continue
                     # Añadir flat_pattern al final si es chapa y no se incluyó aún
                     if is_sheet and not any(c.get("command") == "sheet.flat_pattern" for c in flat_now):
-                        mid_y = round((obs["bbox"]["min"][1] + obs["bbox"]["max"][1]) * 0.5, 2) if obs.get("bbox") else 39.0
-                        fp_cmd = {"command": "sheet.flat_pattern", "params": {"body": "Body1", "fixed": [0, mid_y, 0]}}
+                        fp_cmd = {"command": "sheet.flat_pattern", "params": {"body": "Body1"}}
                         history_batches.append([fp_cmd])
                     turn_log.append(f"T{turn_idx} finish -> COMPLETADO ({len(_flat_cmds())} cmds)")
                     break
@@ -1836,7 +1843,7 @@ class SolidCraftDirectAgent(BaseAgent):
             ):
                 final_cmds.append({"command": "sheet.refold", "params": {}})
             if is_sheet and final_cmds and not any(c.get("command") == "sheet.flat_pattern" for c in final_cmds):
-                final_cmds.append({"command": "sheet.flat_pattern", "params": {"body": "Body1", "fixed": [0, 39, 0]}})
+                final_cmds.append({"command": "sheet.flat_pattern", "params": {"body": "Body1"}})
             return final_cmds, extra_params, last_model
         finally:
             try:
@@ -1854,7 +1861,7 @@ class SolidCraftDirectAgent(BaseAgent):
         target_page: Optional[int],
     ) -> Tuple[SolidCraftScriptResponse, str]:
         prompt = (
-            f"FASE 2 — CONSTRUCCIÓN NATIVA EN SOLIDCRAFT 0.49.1 para '{bp.nombre_pieza}'.\n"
+            f"FASE 2 — CONSTRUCCIÓN NATIVA EN SOLIDCRAFT 0.64.0 para '{bp.nombre_pieza}'.\n"
             f"ESPECIFICACIONES USUARIO: {user_specs or '(ninguna)'}\n"
             f"FICHA FASE 1 (respeta datums, cotas y perforaciones):\n"
             f"{bp.model_dump_json(indent=2)}\n\n"
@@ -1864,7 +1871,7 @@ class SolidCraftDirectAgent(BaseAgent):
             "- Revisa por ti mismo la Vista Frontal (perfil U), Planta y Lateral: si observas una línea horizontal continua cerrando las paredes de la U o doble espesor/base más corta en un extremo, ESE EXTREMO TIENE PARED DE CIERRE VERTICAL a 90° (`sheet.flange(type='edge')`) aunque Fase 1 haya dudado.\n"
             f"Genera `commands` completo (incluido `sheet.flat_pattern` al final si es chapa) que produzca la pieza exacta."
         )
-        sys_p = "Eres diseñador CAD experto en SolidCraft 0.49.1. Responde únicamente JSON válido."
+        sys_p = "Eres diseñador CAD experto en SolidCraft 0.64.0. Responde únicamente JSON válido."
         used_model = settings.active_model_choice
 
         def _call(provider: Any) -> SolidCraftScriptResponse:
@@ -1933,7 +1940,7 @@ class SolidCraftDirectAgent(BaseAgent):
             f"{_SOLIDCRAFT_NATIVE_MANUAL}\n\n"
             "Devuelve el `commands` corregido manteniendo todas las características del plano (sin mutilar paredes, pestañas ni agujeros)."
         )
-        sys_p = "Eres experto en depuración de comandos SolidCraft 0.49.1. Responde únicamente JSON válido."
+        sys_p = "Eres experto en depuración de comandos SolidCraft 0.64.0. Responde únicamente JSON válido."
         used_model = settings.active_model_choice
 
         def _call(provider: Any) -> SolidCraftScriptResponse:
@@ -2184,7 +2191,7 @@ class SolidCraftDirectAgent(BaseAgent):
             f"{_SOLIDCRAFT_NATIVE_MANUAL}\n\n"
             "Corrige el script manteniendo los rasgos correctos y resolviendo TODAS las discrepancias marcadas en la auditoría."
         )
-        sys_p = "Eres diseñador CAD experto en SolidCraft 0.49.1. Responde únicamente JSON válido."
+        sys_p = "Eres diseñador CAD experto en SolidCraft 0.64.0. Responde únicamente JSON válido."
         used_model = settings.active_model_choice
 
         def _call(provider: Any) -> SolidCraftScriptResponse:

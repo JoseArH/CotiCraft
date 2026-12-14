@@ -6,7 +6,7 @@ from pathlib import Path
 
 APP_NAME = "CotiCraft"
 DEFAULT_GITHUB_REPO = "JoseArH/CotiCraft"
-SOLIDCRAFT_TESTED_VERSION = "0.58.0"
+SOLIDCRAFT_TESTED_VERSION = "0.64.0"
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 

@@ -19,7 +19,7 @@ logger = logging.getLogger("gravity.ir_compiler")
 
 class CompositionalIRCompiler:
     """
-    Compilador determinista de CAD IR composicional -> comandos ejecutables SolidCraft 0.49.1.
+    Compilador determinista de CAD IR composicional -> comandos ejecutables SolidCraft 0.64.0.
     - Evalúa expresiones paramétricas dinámicamente (permitiendo editar parámetros en UI y recalcular el 3D).
     - Resuelve selectores semánticos de aristas y caras (`EdgeSelector`, `FaceSelector`) mediante introspección
       progresiva sobre el B-Rep real (`model.edges`, `model.faces`).
@@ -628,30 +628,14 @@ class CompositionalIRCompiler:
         self._active_body = "Body1"
 
         # Registrar parámetros editables en el documento de SolidCraft
-        valid_units = {"mm", "cm", "m", "in", "ft", "deg", "rad", "none"}
-        unit_aliases = {
-            "°": "deg",
-            "grados": "deg",
-            "deg": "deg",
-            "rad": "rad",
-            "radianes": "rad",
-            "-": "none",
-            "adimensional": "none",
-            "sin_unidad": "none",
-            "ul": "none",
-            "unitless": "none",
-            "ratio": "none",
-            "": "none",
-        }
+        from .model_compiler import normalize_parameter_unit
+
         for pname, pdata in (model_spec.get("parametros") or {}).items():
             if not isinstance(pdata, dict):
                 continue
             val = env.get(pname, pdata.get("valor"))
             if isinstance(val, (int, float)) and not isinstance(val, bool):
-                raw_unit = str(pdata.get("unidad") if pdata.get("unidad") is not None else "mm").strip().lower()
-                sc_unit = unit_aliases.get(raw_unit, raw_unit)
-                if sc_unit not in valid_units:
-                    sc_unit = "none"
+                sc_unit = normalize_parameter_unit(pdata.get("unidad"))
                 cmds.append({
                     "command": "parameters.add",
                     "params": {
@@ -679,9 +663,25 @@ class CompositionalIRCompiler:
                     "corner_relief_shape": str(p.get("corner_relief_shape") or "tear"),
                     "active": True,
                 }
-                for opt_rk in ("gap", "relief_width", "relief_depth", "corner_relief", "hem_gap", "material", "gauge", "bend_method", "angle_display"):
+                for opt_rk in (
+                    "gap",
+                    "relief_width",
+                    "relief_depth",
+                    "bend_relief_shape",
+                    "corner_relief",
+                    "hem_gap",
+                    "material",
+                    "gauge",
+                    "bend_method",
+                    "angle_display",
+                    "unfold_method",
+                    "unfold_value",
+                ):
                     if p.get(opt_rk) is not None:
-                        rule_kw[opt_rk] = str(p[opt_rk])
+                        val_rk = str(p[opt_rk])
+                        if opt_rk == "bend_relief_shape" and val_rk.lower() == "round":
+                            val_rk = "obround"
+                        rule_kw[opt_rk] = val_rk
                 cmds.append({"command": "sheet.manage_rules", "params": rule_kw})
 
             elif op == "sheet_base":
@@ -737,16 +737,22 @@ class CompositionalIRCompiler:
                     curves = [f"l{i}" for i in range(1, len(pts))]
                     dist = float(p.get("distance") or 100.0)
                     flip_val = bool(p.get("flip", False))
+                    contour_params: Dict[str, Any] = {
+                        "type": "contour",
+                        "sketch": sk_id,
+                        "curves": curves,
+                        "distance": dist,
+                        "flip": flip_val,
+                        "reverse": bool(p.get("reverse", False)),
+                    }
+                    for opt_ck in ("radius", "rule", "orientation"):
+                        if p.get(opt_ck) is not None:
+                            contour_params[opt_ck] = p[opt_ck]
+                    if p.get("symmetric") is not None:
+                        contour_params["symmetric"] = bool(p["symmetric"])
                     contour_cmd = {
                         "command": "sheet.flange",
-                        "params": {
-                            "type": "contour",
-                            "sketch": sk_id,
-                            "curves": curves,
-                            "distance": dist,
-                            "flip": flip_val,
-                            "reverse": bool(p.get("reverse", False)),
-                        },
+                        "params": contour_params,
                     }
                     # Auto-compensación cuando el plano da cotas exteriores (`dimension_reference == "outer"`)
                     dim_ref = str(p.get("dimension_reference") or "outer").lower()
@@ -815,7 +821,20 @@ class CompositionalIRCompiler:
                     "position": str(p.get("position") or "inside"),
                     "flip": bool(p.get("flip", False)),
                 }
-                for opt_k in ("radius", "height_from", "corner_relief_shape", "corner_relief", "bend_relief_shape", "body"):
+                for opt_k in (
+                    "radius",
+                    "height_from",
+                    "corner_relief_shape",
+                    "corner_relief",
+                    "bend_relief_shape",
+                    "body",
+                    "offset",
+                    "start_setback",
+                    "end_setback",
+                    "start_extension",
+                    "end_extension",
+                    "profile",
+                ):
                     if p.get(opt_k) is not None:
                         fl_kw[opt_k] = p[opt_k]
                 if clean_then is not None:
@@ -1042,21 +1061,24 @@ class CompositionalIRCompiler:
                 if sk_id is not None:
                     op_mode = str(p.get("operation") or "new").lower()
                     through = bool(p.get("through_all", False))
+                    to_next = bool(p.get("to_next", False))
                     ext_kw: Dict[str, Any] = {
                         "operation": op_mode,
                         "direction": str(p.get("direction") or ("symmetric" if through else "positive")),
                     }
                     if through and op_mode in ("cut", "intersect"):
                         ext_kw["through_all"] = True
+                    elif to_next:
+                        ext_kw["to_next"] = True
                     else:
                         ext_kw["distance"] = 500.0 if through else float(p.get("distance") or 10.0)
-                    for fl_k in ("taper", "start_offset", "distance2", "thickness", "thickness2"):
+                    for fl_k in ("taper", "taper2", "start_offset", "distance2", "thickness", "thickness2"):
                         if p.get(fl_k) is not None:
                             ext_kw[fl_k] = float(p[fl_k])
-                    for st_k in ("corner", "convention", "touching", "body_name", "side"):
+                    for st_k in ("corner", "convention", "touching", "body_name", "side", "component_name"):
                         if p.get(st_k) is not None:
                             ext_kw[st_k] = str(p[st_k])
-                    for b_k in ("symmetric_offset", "thin"):
+                    for b_k in ("symmetric_offset", "thin", "keep_removed", "whole_curves", "new_component", "all_bodies_touched"):
                         if p.get(b_k) is not None:
                             ext_kw[b_k] = bool(p[b_k])
                     if isinstance(p.get("targets"), list) and p["targets"]:
@@ -1331,13 +1353,15 @@ class CompositionalIRCompiler:
                 for b_k in ("mirror", "coped", "fit_ends", "continuous"):
                     if p.get(b_k) is not None:
                         fm_kw[b_k] = bool(p[b_k])
-                for st_k in ("corner", "body_name"):
+                for st_k in ("corner", "body_name", "up"):
                     if p.get(st_k) is not None:
                         fm_kw[st_k] = str(p[st_k])
                 if isinstance(p.get("locate"), list) and len(p["locate"]) == 2:
                     fm_kw["locate"] = [float(p["locate"][0]), float(p["locate"][1])]
                 if isinstance(p.get("corners"), list):
                     fm_kw["corners"] = p["corners"]
+                if isinstance(p.get("turns"), dict):
+                    fm_kw["turns"] = p["turns"]
                 cmds.append({"command": "frame.member", "params": fm_kw})
 
             elif op == "pattern_rectangular":

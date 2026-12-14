@@ -1,8 +1,8 @@
-"""Compilador Composable Universal hacia SolidCraft 0.57.0 (Gravity v4).
+"""Compilador Composable Universal hacia SolidCraft 0.64.0 (Gravity v4).
 
 CERO plantillas rígidas por pieza (`u_channel_xz` / `base_plate_xy` eliminados).
 Convierte cualquier especificación composable libre (`SemanticCadSpec`) o secuencia
-nativa (`solid_freeform`) en comandos verificados de SolidCraft 0.57.0:
+nativa (`solid_freeform`) en comandos verificados de SolidCraft 0.64.0:
 - Polígono base 2D arbitrario (`base_polygon_xy`) + redondeos de esquina + recortes (círculo, coliso, polígono/hexágono, rectángulo)
 - Pliegues composables ordenados por arista B-rep real (`body_topology`), resolviendo `flip` deterministamente (`up | down | outward | inward`) y evitando recortes diagonales en aristas contiguas no ortogonales (`start_setback`/`end_setback`)
 - Chaflanes simétricos/asimétricos (`solid.chamfer` con `distance2`/`angle`/`flip`), redondeos (`solid.fillet` con `tangent_chain: false`, `two_distance` y fallback `fit: reduce`), dobladillos (`sheet.hem`), escalones (`sheet.jog`) y pestañas segmentadas (`sheet.unfold` + `shift_x`)
@@ -82,13 +82,16 @@ class ComposableFlangeSpec(BaseModel):
     direction_goal: Literal["up", "down", "outward", "inward"] = "up"
     height_mm: float = 20.0
     angle_deg: float = 90.0
-    height_from: Literal["outer", "inner"] = "outer"
-    position: Literal["inside", "outside"] = "inside"
+    height_from: Literal["outer", "inner", "tangent"] = "outer"
+    position: Literal["inside", "outside", "middle", "material_outside", "tangent"] = "inside"
+    offset_mm: Optional[float] = None
     is_hem: bool = False
     hem_length_mm: float = 3.0
     hem_gap_mm: float = 1.0
     start_setback_mm: Optional[float] = None
     end_setback_mm: Optional[float] = None
+    start_extension_mm: Optional[float] = None
+    end_extension_mm: Optional[float] = None
     corner_chamfers: List[EdgeFeaturePoint] = Field(default_factory=list)
     corner_fillets: List[EdgeFeaturePoint] = Field(default_factory=list)
     wall_cutouts: List[WallCutout3D] = Field(default_factory=list)
@@ -570,7 +573,7 @@ def _apply_wall_cutouts(
         _add_cutout_sketch_item(cut_ops, wc, is_2d_base=False)
         cut_ops.extend([
             {"command": "sketch.finish", "params": {}},
-            {"command": "solid.extrude", "params": {"sketch": sk_name, "profiles": "all", "extent": "distance", "distance": max(12.0, T * 8.0), "direction": "symmetric", "operation": "cut"}},
+            {"command": "solid.extrude", "params": {"sketch": sk_name, "profiles": "all", "distance": max(12.0, T * 8.0), "direction": "symmetric", "operation": "cut"}},
         ])
         ok, rk = _try_incremental_batch(mcp, cmds, cut_ops)
         if ok:
@@ -668,7 +671,7 @@ def _apply_flange_tabs(
                         ops_u.append({"command": "sketch.circle.center", "params": {"center": [hp, ty], "diameter": float(t_it.hole_diameter_mm)}})
             ops_u.extend([
                 {"command": "sketch.finish", "params": {}},
-                {"command": "solid.extrude", "params": {"sketch": f"TabsCut_{fidx}", "profiles": "all", "extent": "through_all", "direction": "one_side", "operation": "cut"}},
+                {"command": "solid.extrude", "params": {"sketch": f"TabsCut_{fidx}", "profiles": "all", "through_all": True, "direction": "symmetric", "operation": "cut"}},
                 {"command": "sheet.refold", "params": {}},
             ])
             return ops_u
@@ -727,7 +730,7 @@ def _apply_flange_tabs(
                     ops_u.append({"command": "sketch.circle.center", "params": {"center": [rx, hp], "diameter": float(t_it.hole_diameter_mm)}})
         ops_u.extend([
             {"command": "sketch.finish", "params": {}},
-            {"command": "solid.extrude", "params": {"sketch": f"TabsCut_{fidx}", "profiles": "all", "extent": "through_all", "direction": "one_side", "operation": "cut"}},
+            {"command": "solid.extrude", "params": {"sketch": f"TabsCut_{fidx}", "profiles": "all", "through_all": True, "direction": "symmetric", "operation": "cut"}},
             {"command": "sheet.refold", "params": {}},
         ])
         return ops_u
@@ -924,10 +927,16 @@ def _build_composable_sheet_commands(
             "height_from": flg.height_from,
             "position": flg.position,
         }
+        if flg.offset_mm is not None and float(flg.offset_mm) != 0.0:
+            flange_base_params["offset"] = float(flg.offset_mm)
         if flg.start_setback_mm is not None and float(flg.start_setback_mm) > 0:
             flange_base_params["start_setback"] = float(flg.start_setback_mm)
         if flg.end_setback_mm is not None and float(flg.end_setback_mm) > 0:
             flange_base_params["end_setback"] = float(flg.end_setback_mm)
+        if flg.start_extension_mm is not None and float(flg.start_extension_mm) > 0:
+            flange_base_params["start_extension"] = float(flg.start_extension_mm)
+        if flg.end_extension_mm is not None and float(flg.end_extension_mm) > 0:
+            flange_base_params["end_extension"] = float(flg.end_extension_mm)
 
         flange_cands = [
             {
@@ -1007,7 +1016,7 @@ def compile_semantic_to_solidcraft(
     job_id: str,
     cancel_check: Optional[Callable[[], bool]] = None,
 ) -> SemanticCompileResult:
-    """Compila `SemanticCadSpec` composable a SolidCraft 0.57.0 y persiste `.sc`, `.step`, `.stl`, `_flat.dxf` y renders."""
+    """Compila `SemanticCadSpec` composable a SolidCraft 0.64.0 y persiste `.sc`, `.step`, `.stl`, `_flat.dxf` y renders."""
     _check_cancel(cancel_check)
     cad_dir.mkdir(parents=True, exist_ok=True)
     T = max(0.2, float(spec.thickness_mm or 1.0))
@@ -1090,7 +1099,7 @@ def compile_semantic_to_solidcraft(
             mcp.save(sc_f, overwrite=True)
             sc_path = str(sc_f)
             try:
-                mcp.export(step_f, fmt="step")
+                mcp.execute("file.export_step", {"path": str(step_f), "stamp": True})
                 step_path = str(step_f)
                 try:
                     v_res = mcp.execute("file.verify_export", {"path": str(step_f), "design": str(sc_f)})

@@ -39,6 +39,7 @@ class SolidCraftMcpClient:
         rpc_timeout: Optional[float] = None,
         compact: bool = True,
         cancel_check: Optional[Callable[[], bool]] = None,
+        param_check: Optional[str] = None,
     ):
         self.cli_path = Path(cli_path) if cli_path else SOLIDCRAFT_CLI_PATH
         self.allowed_paths = [Path(p).resolve() for p in (allowed_paths or []) if p]
@@ -49,6 +50,7 @@ class SolidCraftMcpClient:
         )
         self.compact = compact
         self.cancel_check = cancel_check
+        self.param_check = param_check
         self._proc: Optional[subprocess.Popen[str]] = None
         self._line_queue: queue.Queue[Optional[str]] = queue.Queue()
         self._reader_thread: Optional[threading.Thread] = None
@@ -86,6 +88,8 @@ class SolidCraftMcpClient:
         cmd = [str(self.cli_path), "mcp", "--headless", "--allow-any-path"]
         if self.compact:
             cmd.append("--compact")
+        if self.param_check in ("off", "warn", "strict"):
+            cmd.extend(["--param-check", self.param_check])
         for ap in self.allowed_paths:
             cmd.extend(["--allow-path", str(ap)])
 

@@ -1,7 +1,7 @@
 """
 Compilador model_spec.json → comandos SolidCraft (Gravity v3).
 Traduce el contexto de la pieza y el árbol de operaciones paramétrico a llamadas verificadas
-del catálogo real de SolidCraft 0.49.1 (socket en vivo 127.0.0.1:27878 o ejecución real en
+del catálogo real de SolidCraft 0.64.0 (socket en vivo 127.0.0.1:27878 o ejecución real en
 kernel vía solidcraft-cli.exe cuando la ventana gráfica no está abierta).
 """
 from __future__ import annotations
@@ -18,6 +18,7 @@ from typing import Any, Optional
 
 from ..config import hidden_subprocess_kwargs
 from ..models.cad_ir import eval_expr
+from ..version import get_tested_solidcraft_version
 from .ir_compiler import CompositionalIRCompiler
 from . import solidcraft_catalog as _sc_catalog
 from .solidcraft_catalog import (
@@ -85,6 +86,120 @@ def _resolve_param_node(node: Any, env: dict[str, float]) -> Any:
     return node
 
 
+_VALID_SC_UNITS = frozenset(
+    {
+        "mm", "cm", "m", "um", "µm", "in", "inch", "ft", "yd", "km", "mil", "nm",
+        "deg", "rad", "g", "kg", "lb", "ml",
+        "mm³", "cm³", "m³", "in³", "ft³", "mm²", "cm²", "m²", "in²", "ft²", "none",
+    }
+)
+_UNIT_ALIASES = {
+    "°": "deg",
+    "grados": "deg",
+    "deg": "deg",
+    "rad": "rad",
+    "radianes": "rad",
+    "-": "none",
+    "adim": "none",
+    "adimensional": "none",
+    "u": "none",
+    "un": "none",
+    "unidad": "none",
+    "unidades": "none",
+    "sin_unidad": "none",
+    "ul": "none",
+    "unitless": "none",
+    "ratio": "none",
+    "": "none",
+}
+
+
+def normalize_parameter_unit(raw_unit: Any) -> str:
+    """Normaliza unidades de `ParametroNombrado` a valores aceptados por SolidCraft (`parameters.add`)."""
+    clean = str(raw_unit if raw_unit is not None else "mm").strip().lower()
+    mapped = _UNIT_ALIASES.get(clean, clean)
+    return mapped if mapped in _VALID_SC_UNITS else "none"
+
+
+def normalize_solidcraft_command(cmd: str, params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Normaliza alias de comando y claves heredadas/obsoletas hacia la sintaxis SolidCraft 0.64.0."""
+    clean_cmd = str(cmd or "").strip()
+    p = dict(params or {})
+    if clean_cmd == "sketch.arc.center":
+        clean_cmd = "sketch.arc.center_point"
+    elif clean_cmd == "sheet.manage_rules":
+        p.pop("action", None)
+        if "activate" in p:
+            act_val = p.pop("activate")
+            p.setdefault("active", act_val)
+        if str(p.get("bend_relief_shape") or "").lower() == "round":
+            p["bend_relief_shape"] = "obround"
+    elif clean_cmd == "sheet.flange":
+        # SolidCraft 0.63.0+ rechaza reglas de chapa pasadas directamente en sheet.flange
+        for forbidden_rule_key in ("thickness", "k_factor", "bend_radius"):
+            p.pop(forbidden_rule_key, None)
+        if str(p.get("type") or "").lower() in ("base", "contour"):
+            for relief_key in (
+                "corner_relief",
+                "corner_relief_shape",
+                "bend_relief_shape",
+                "relief_width",
+                "relief_depth",
+            ):
+                p.pop(relief_key, None)
+        if str(p.get("bend_relief_shape") or "").lower() == "round":
+            p["bend_relief_shape"] = "obround"
+    elif clean_cmd == "sheet.flat_pattern":
+        p.pop("fixed", None)
+    elif clean_cmd == "solid.extrude":
+        if "extent" in p:
+            ext_val = str(p.pop("extent") or "").strip().lower()
+            if ext_val == "through_all":
+                p.setdefault("through_all", True)
+            elif ext_val == "to_next":
+                p.setdefault("to_next", True)
+        if str(p.get("direction") or "").strip().lower() == "one_side":
+            p["direction"] = "positive"
+    elif clean_cmd == "solid.hole":
+        p.pop("through_all", None)
+        if "positions" in p and "position" not in p:
+            pos_list = p.get("positions")
+            if isinstance(pos_list, list) and len(pos_list) == 1:
+                p.pop("positions")
+                p["position"] = pos_list[0]
+    elif clean_cmd == "solid.revolve":
+        if "axis_line" in p and "axis" not in p:
+            ax_line = p.pop("axis_line")
+            if (
+                isinstance(ax_line, (list, tuple))
+                and len(ax_line) == 2
+                and all(isinstance(pt, (list, tuple)) and len(pt) >= 2 for pt in ax_line)
+            ):
+                p0, p1 = ax_line[0], ax_line[1]
+                if len(p0) == 2 and len(p1) == 2:
+                    if p0[0] == 0 and p1[0] == 0 and p0[1] != p1[1]:
+                        p["axis"] = "y"
+                    elif p0[1] == 0 and p1[1] == 0 and p0[0] != p1[0]:
+                        p["axis"] = "x"
+                elif len(p0) >= 3 and len(p1) >= 3:
+                    p["axis"] = {
+                        "origin": [p0[0], p0[1], p0[2]],
+                        "dir": [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]],
+                    }
+    return clean_cmd, p
+
+
+def expand_solidcraft_command(cmd: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+    """Normaliza un comando y expande `solid.hole(positions=[...])` múltiple a llamadas individuales."""
+    clean_cmd, clean_params = normalize_solidcraft_command(cmd, params)
+    if clean_cmd == "solid.hole" and "positions" in clean_params and "position" not in clean_params:
+        pos_list = clean_params.get("positions")
+        if isinstance(pos_list, list) and pos_list:
+            base_params = {k: v for k, v in clean_params.items() if k != "positions"}
+            return [{"command": clean_cmd, "params": {**base_params, "position": pt}} for pt in pos_list]
+    return [{"command": clean_cmd, "params": clean_params}]
+
+
 def resolve_solidcraft_script(
     script: list[dict],
     parametros: Optional[dict] = None,
@@ -96,16 +211,26 @@ def resolve_solidcraft_script(
     for idx, item in enumerate(script or []):
         if not isinstance(item, dict):
             continue
-        cmd = str(item.get("command") or "").strip()
-        if not cmd:
+        raw_cmd = str(item.get("command") or "").strip()
+        if not raw_cmd:
             continue
-        if is_planned_or_unavailable(cmd):
-            warnings.append(f"Paso nativo[{idx}] '{cmd}' no está disponible en SolidCraft 0.49.1.")
-        elif not is_valid_command(cmd) and not cmd.startswith(("render.", "view.", "file.", "inspect.", "ui.")):
-            warnings.append(f"Paso nativo[{idx}] '{cmd}' no figura en catálogo local; se intentará ejecutar.")
         raw_params = item.get("params") if isinstance(item.get("params"), dict) else {}
         resolved_params = _resolve_param_node(raw_params, env)
-        resolved.append({"command": cmd, "params": resolved_params})
+        if isinstance(resolved_params, dict):
+            for expanded in expand_solidcraft_command(raw_cmd, resolved_params):
+                cmd = expanded["command"]
+                if is_planned_or_unavailable(cmd):
+                    warnings.append(f"Paso nativo[{idx}] '{cmd}' no está disponible en SolidCraft {get_tested_solidcraft_version()}.")
+                elif not is_valid_command(cmd) and not cmd.startswith(("render.", "view.", "file.", "inspect.", "ui.")):
+                    warnings.append(f"Paso nativo[{idx}] '{cmd}' no figura en catálogo local; se intentará ejecutar.")
+                resolved.append(expanded)
+        else:
+            cmd = "sketch.arc.center_point" if raw_cmd == "sketch.arc.center" else raw_cmd
+            if is_planned_or_unavailable(cmd):
+                warnings.append(f"Paso nativo[{idx}] '{cmd}' no está disponible en SolidCraft {get_tested_solidcraft_version()}.")
+            elif not is_valid_command(cmd) and not cmd.startswith(("render.", "view.", "file.", "inspect.", "ui.")):
+                warnings.append(f"Paso nativo[{idx}] '{cmd}' no figura en catálogo local; se intentará ejecutar.")
+            resolved.append({"command": cmd, "params": resolved_params})
     return resolved, warnings
 
 
@@ -131,7 +256,7 @@ class CompilationResult:
 
 class ModelCompiler:
     """
-    Traduce un model_spec.json a llamadas verificadas del catálogo de SolidCraft 0.49.1.
+    Traduce un model_spec.json a llamadas verificadas del catálogo de SolidCraft 0.64.0.
     Soporta Chapa Metálica nativa (sheet.*), Perfiles Estructurales (frame.*),
     Tuberías (solid.pipe), Plásticos con fillets y vaciado (solid.fillet + solid.shell),
     Carpintería/Madera, Planos constructivos (construct.*) y Sólidos Mecanizados.
@@ -1475,12 +1600,13 @@ class ModelCompiler:
         self._exec("solid.extrude", distance=T, operation="new", direction="positive")
 
     def _compile_generic(self, spec: dict, result: CompilationResult):
-        # Gravity v3: Compilar operaciones explícitas validadas contra el catálogo real SolidCraft 0.49.1
+        # Gravity v3: Compilar operaciones explícitas validadas contra el catálogo real SolidCraft 0.64.0
         ops = spec.get("operaciones", []) or []
         valid_prefixes = ("sketch.", "sheet.", "solid.", "frame.", "construct.", "parameters.", "body.")
         executable_ops = []
         for op in ops:
-            cmd = str(op.get("comando_mcp") or "").strip()
+            raw_cmd = str(op.get("comando_mcp") or "").strip()
+            cmd = "sketch.arc.center_point" if raw_cmd == "sketch.arc.center" else raw_cmd
             if not cmd:
                 continue
             if is_planned_or_unavailable(cmd):
@@ -1491,13 +1617,18 @@ class ModelCompiler:
             if not is_valid_command(cmd):
                 result.advertencias.append(f"Operación '{cmd}' omitida: no figura en el registro de SolidCraft.")
                 continue
-            executable_ops.append(op)
+            executable_ops.append({**op, "comando_mcp": cmd})
 
         if executable_ops and any(op.get("parametros") for op in executable_ops):
             # Registrar parámetros nombrados en SolidCraft
             for pname, pdata in (spec.get("parametros", {}) or {}).items():
-                if isinstance(pdata, dict) and isinstance(pdata.get("valor"), (int, float)):
-                    self._exec("parameters.add", name=pname, expression=str(pdata["valor"]), unit=pdata.get("unidad", "mm"))
+                if isinstance(pdata, dict) and isinstance(pdata.get("valor"), (int, float)) and not isinstance(pdata.get("valor"), bool):
+                    self._exec(
+                        "parameters.add",
+                        name=pname,
+                        expression=str(pdata["valor"]),
+                        unit=normalize_parameter_unit(pdata.get("unidad")),
+                    )
             ran_any = False
             in_sketch = False
             sketch_draw_cmds = (
@@ -1508,7 +1639,7 @@ class ModelCompiler:
             param_env = {
                 k: float(v["valor"])
                 for k, v in (spec.get("parametros") or {}).items()
-                if isinstance(v, dict) and isinstance(v.get("valor"), (int, float))
+                if isinstance(v, dict) and isinstance(v.get("valor"), (int, float)) and not isinstance(v.get("valor"), bool)
             }
             for op in executable_ops:
                 cmd = op["comando_mcp"]
@@ -1522,7 +1653,8 @@ class ModelCompiler:
                             plane_spec = "XY"
                         self._exec("sketch.create", plane=plane_spec)
                         in_sketch = True
-                    self._exec(cmd, **params)
+                    for item_exp in expand_solidcraft_command(cmd, params):
+                        self._exec(item_exp["command"], **item_exp["params"])
                     ran_any = True
                 else:
                     if in_sketch and not cmd.startswith("sketch."):
@@ -1534,9 +1666,10 @@ class ModelCompiler:
                         params["k_factor"] = str(params.get("k_factor", 0.44))
                         params["bend_radius"] = str(params.get("bend_radius", params["thickness"]))
                         params.setdefault("active", True)
-                    res_op = self._exec(cmd, **params)
-                    if not (isinstance(res_op, dict) and "error" in res_op):
-                        ran_any = True
+                    for item_exp in expand_solidcraft_command(cmd, params):
+                        res_op = self._exec(item_exp["command"], **item_exp["params"])
+                        if not (isinstance(res_op, dict) and "error" in res_op):
+                            ran_any = True
             if in_sketch:
                 self._exec("sketch.finish")
             if ran_any:

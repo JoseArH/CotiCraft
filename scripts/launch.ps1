@@ -114,7 +114,27 @@ $BROWSER = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($BROWSER) {
     # Perfil propio: la ventana es independiente del navegador normal y tiene su propio icono en la barra de tareas
     $PROFILE_DIR = "$WORKSPACE\work\app_profile"
-    Start-Process -FilePath $BROWSER -ArgumentList @("--app=$URL", "--user-data-dir=`"$PROFILE_DIR`"", "--window-size=1400,900", "--no-first-run", "--no-default-browser-check")
+    $WIN_STATE_FILE = "$WORKSPACE\work\window_state.json"
+    $browserArgs = @("--app=$URL", "--user-data-dir=`"$PROFILE_DIR`"")
+    $winSizeArg = "--window-size=1400,900"
+    $winPosArg = $null
+    if (Test-Path $WIN_STATE_FILE) {
+        try {
+            $winState = Get-Content -Path $WIN_STATE_FILE -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($winState -and $winState.maximized -eq $true) {
+                $winSizeArg = "--start-maximized"
+            } elseif ($winState -and [int]$winState.width -ge 480 -and [int]$winState.height -ge 360) {
+                $winSizeArg = "--window-size=$([int]$winState.width),$([int]$winState.height)"
+                if ($null -ne $winState.x -and $null -ne $winState.y) {
+                    $winPosArg = "--window-position=$([int]$winState.x),$([int]$winState.y)"
+                }
+            }
+        } catch {}
+    }
+    $browserArgs += $winSizeArg
+    if ($winPosArg) { $browserArgs += $winPosArg }
+    $browserArgs += @("--no-first-run", "--no-default-browser-check")
+    Start-Process -FilePath $BROWSER -ArgumentList $browserArgs
 } else {
     Start-Process $URL
 }

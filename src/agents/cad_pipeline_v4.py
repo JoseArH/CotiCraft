@@ -2,7 +2,7 @@
 
 CERO plantillas por tipo de pieza:
 1. Lectura geométrica composable (1 llamada VLM sobre vista completa + 4 cuadrantes zoom genéricos).
-2. Compilación composable determinista en SolidCraft 0.53.0 ($0 tokens: polígono libre, aristas reales,
+2. Compilación composable determinista en SolidCraft 0.64.0 ($0 tokens: polígono libre, aristas reales,
    auto-flip, chaflanes/fillets con tangent_chain=false, cortes 3D ortogonales por cara y `sheet.fold`).
 3. Auditoría visual 2x2 (1 llamada VLM comparando renders vs plano original, con respaldo/rollback seguro).
 """
@@ -81,7 +81,7 @@ REGLAS CRÍTICAS DE LECTURA:
      * Revisa con lupa las vistas **ISOMÉTRICA, PLANTA y LATERALES** para no inventar ni omitir paredes de cierre (extremos abiertos vs cerrados).
      * `edge_hints_xyz`: punto `[x, y, z]` medio aproximado de cada arista donde nace el pliegue (`Z ≈ thickness_mm` en bordes de base, o `Z ≈ altura` en topes de pared).
      * `direction_goal`: `"up"` (+Z), `"down"` (-Z), `"outward"` (hacia afuera), `"inward"` (hacia adentro).
-     * `position`: `"inside"` si la cota exterior de la pieza incluye el espesor de esa pared; `"outside"` si nace por fuera.
+     * `position`: `"inside"` si la cota exterior de la pieza incluye el espesor de esa pared; `"outside"` si nace por fuera (también admite `"middle"`, `"material_outside"`, `"tangent"`).
      * `corner_chamfers`: chaflanes oblicuos en esquinas de pared (ej. `5×45°` -> `value_mm: 5.0` y `near_xyz` en la arista vertical/superior a biselar; para chaflanes asimétricos como `135°`, coloca el corte antes de doblar alas o mediante `wall_cutouts`).
      * `corner_fillets`: redondeos en esquinas de pared (`R8`, `R5`, etc. con `near_xyz` en la esquina).
      * `wall_cutouts`: agujeros (`circle`), colisos (`slot` con `slot_length_cc_mm` y `slot_width_mm`) o escotes abiertos (`rect` extendiendo su altura/centro más allá del borde libre para que corte limpio en U) usando sus coordenadas globales `center_xyz: [cx, cy, cz]` y `slot_dir_xyz`. Incluye TODAS las repeticiones/rejillas visibles (p. ej. todas las ranuras, ventilaciones o taladros en filas/columnas, sin omitir ni fusionar instancias).
@@ -98,7 +98,7 @@ def _build_semantic_system_prompt() -> str:
 
 
 class CadPipelineV4Agent(BaseAgent):
-    """Agente principal v4: Lectura Composable Universal -> SolidCraft 0.53.0 -> Auditoría Visual 2x2."""
+    """Agente principal v4: Lectura Composable Universal -> SolidCraft 0.64.0 -> Auditoría Visual 2x2."""
 
     def __init__(self, job_dir: Path, prompt_file: Optional[Path] = None):
         prompt_path = prompt_file or (

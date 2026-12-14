@@ -208,12 +208,12 @@ def test_solidcraft_direct_agent_end_to_end_and_real_compiler(tmp_path, monkeypa
     )
 
     good_commands = [
-        {"command": "sheet.manage_rules", "params": {"action": "create", "name": "R2", "thickness": "T", "bend_radius": 1.0, "k_factor": 0.4, "activate": True}},
+        {"command": "sheet.manage_rules", "params": {"name": "R2", "thickness": "T", "bend_radius": 1.0, "k_factor": 0.4, "active": True}},
         {"command": "sketch.create", "params": {"plane": "XZ", "name": "ProfileU"}},
         {"command": "sketch.line", "params": {"points": [["-W/2", "-H"], ["-W/2", 0], ["W/2", 0], ["W/2", "-H"]], "closed": False, "ids": ["c1", "c2", "c3"]}},
         {"command": "sketch.finish", "params": {}},
         {"command": "sheet.flange", "params": {"type": "contour", "sketch": "ProfileU", "curves": ["c1", "c2", "c3"], "distance": "L", "orientation": "side1", "flip": False, "rule": "R2"}},
-        {"command": "sheet.flat_pattern", "params": {"body": "Body1", "fixed": [0, 30, 0]}},
+        {"command": "sheet.flat_pattern", "params": {"body": "Body1"}},
     ]
 
     job_dir = tmp_path / "job1"
@@ -286,6 +286,25 @@ def test_sanitize_script_inserts_missing_sketch_finish():
         "sheet.flange",
     ]
     assert cleaned[-1]["params"]["bend_relief_shape"] == "obround"
+
+
+def test_sanitize_script_upgrades_legacy_0491_commands_for_0640():
+    raw = [
+        {"command": "sketch.create", "params": {"plane": "XY"}},
+        {"command": "sketch.arc.center", "params": {"center": [0, 0], "start": [5, 0], "end": [0, 5]}},
+        {"command": "solid.extrude", "params": {"extent": "distance", "distance": 10, "direction": "one_side"}},
+        {"command": "solid.hole", "params": {"positions": [[0, 0, 10]], "diameter": 6, "through_all": True}},
+    ]
+    cleaned = SolidCraftDirectAgent._sanitize_solidcraft_script(raw)
+    assert [c["command"] for c in cleaned] == [
+        "sketch.create",
+        "sketch.arc.center_point",
+        "sketch.finish",
+        "solid.extrude",
+        "solid.hole",
+    ]
+    assert cleaned[3]["params"] == {"distance": 10, "direction": "positive"}
+    assert cleaned[4]["params"] == {"diameter": 6, "position": [0, 0, 10]}
 
 
 def test_strict_four_view_audit_forces_reject_on_any_failed_check():

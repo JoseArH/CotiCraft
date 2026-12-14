@@ -6111,6 +6111,60 @@ async function publishAuthorReleaseNow() {
     if (btn) btn.disabled = false;
   }
 }
+
+(function initWindowStatePersistence() {
+  let lastSavedJson = null;
+  let resizeTimer = null;
+
+  function captureWindowState() {
+    const ow = Number(window.outerWidth || 0);
+    const oh = Number(window.outerHeight || 0);
+    if (ow < 300 || oh < 200) return null;
+    const aw = Number(window.screen?.availWidth || 0);
+    const ah = Number(window.screen?.availHeight || 0);
+    const maximized = Boolean(aw > 0 && ah > 0 && ow >= aw - 16 && oh >= ah - 16);
+    const payload = {
+      maximized,
+      width: Math.round(ow),
+      height: Math.round(oh),
+    };
+    if (typeof window.screenX === 'number' && Number.isFinite(window.screenX)) {
+      payload.x = Math.round(window.screenX);
+    }
+    if (typeof window.screenY === 'number' && Number.isFinite(window.screenY)) {
+      payload.y = Math.round(window.screenY);
+    }
+    return payload;
+  }
+
+  function sendWindowState(useBeacon) {
+    const payload = captureWindowState();
+    if (!payload) return;
+    const body = JSON.stringify(payload);
+    if (body === lastSavedJson) return;
+    lastSavedJson = body;
+    if (useBeacon && navigator.sendBeacon) {
+      try {
+        if (navigator.sendBeacon('/api/ui/window-state', body)) return;
+      } catch (_) {}
+    }
+    try {
+      fetch('/api/ui/window-state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        keepalive: true,
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  window.addEventListener('resize', () => {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => sendWindowState(false), 400);
+  });
+  window.addEventListener('pagehide', () => sendWindowState(true));
+  window.addEventListener('beforeunload', () => sendWindowState(true));
+})();
 </script>
 </body>
 </html>

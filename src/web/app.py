@@ -22,7 +22,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
-from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Query, UploadFile
+from fastapi import Body, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
@@ -30,6 +30,7 @@ from starlette.concurrency import run_in_threadpool
 from src.compiler.solidcraft_catalog import SOLIDCRAFT_CLI_PATH
 from src.compiler.solidcraft_client import SolidCraftClient
 from src.config import hidden_subprocess_kwargs, parse_dotenv_content, reload_settings_from_env
+from src.services.tray_icon import load_window_state, save_window_state
 from src.version import APP_NAME, get_app_version, get_tested_solidcraft_version
 from src.web.projects import ProjectStore
 
@@ -1086,6 +1087,26 @@ async def stop_web_server():
     _stop_tray_if_running()
     pid = _schedule_server_stop(delay_s=0.25)
     return {"status": "stopping", "pid": pid}
+
+
+@app.get("/api/ui/window-state")
+async def get_ui_window_state():
+    """Devuelve el último tamaño/estado guardado de la ventana principal."""
+    return load_window_state(WORK_DIR)
+
+
+@app.post("/api/ui/window-state")
+async def save_ui_window_state(request: Request):
+    """Guarda el tamaño y estado maximizado de la ventana (compatible con fetch y sendBeacon)."""
+    raw_body = await request.body()
+    try:
+        data = json.loads(raw_body.decode("utf-8")) if raw_body else {}
+    except Exception:
+        raise HTTPException(400, "JSON inválido para el estado de ventana")
+    if not isinstance(data, dict):
+        raise HTTPException(400, "El estado de ventana debe ser un objeto JSON")
+    saved = save_window_state(WORK_DIR, data)
+    return {"ok": True, "state": saved}
 
 
 @app.post("/api/providers/internal-local")

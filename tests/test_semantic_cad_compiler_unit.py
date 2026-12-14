@@ -260,3 +260,48 @@ def test_pipeline_v4_does_not_trigger_freeform_repair_for_sheet_metal(tmp_path: 
         agent.run(input_file=img_path, evidencia=evidencia, job_id="test_sheet_no_repair")
 
     assert fallback_calls == ["fast_read"]
+
+
+def test_semantic_flange_0601_fields_and_stamped_step_verification(tmp_path: Path):
+    """Valida campos `sheet.flange` 0.60.1 y verificación STEP con sello (`status == 'match'`)."""
+    from src.compiler.semantic_cad_compiler import ComposableFlangeSpec
+    from src.compiler.solidcraft_catalog import SOLIDCRAFT_CLI_PATH
+
+    flg = ComposableFlangeSpec(
+        name="flange_0601",
+        edge_hints_xyz=[[0.0, 20.0, 2.0]],
+        height_mm=15.0,
+        height_from="tangent",
+        position="middle",
+        offset_mm=1.0,
+        start_extension_mm=2.0,
+        end_extension_mm=2.0,
+    )
+    assert flg.height_from == "tangent"
+    assert flg.position == "middle"
+    assert flg.offset_mm == 1.0
+
+    if not SOLIDCRAFT_CLI_PATH.exists():
+        return
+
+    spec = SemanticCadSpec(
+        part_name="Placa_0601_Verify",
+        thickness_mm=2.0,
+        bend_radius_mm=1.0,
+        base_polygon_xy=[[-20.0, -15.0], [20.0, -15.0], [20.0, 15.0], [-20.0, 15.0]],
+        flanges=[
+            ComposableFlangeSpec(
+                name="edge_mid",
+                edge_hints_xyz=[[0.0, -15.0, 2.0]],
+                direction_goal="up",
+                height_mm=12.0,
+                height_from="tangent",
+                position="middle",
+                start_extension_mm=1.5,
+                end_extension_mm=1.5,
+            )
+        ],
+    )
+    res = compile_semantic_to_solidcraft(spec, tmp_path / "cad_0601", "verify_0601")
+    assert res.success is True, f"falló compilación 0.60.1: {res.failed} {res.warnings}"
+    assert res.medidas.get("export_verification", {}).get("status") == "match"

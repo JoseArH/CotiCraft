@@ -135,3 +135,163 @@ def test_compact_live_signature_and_freeform_reference(monkeypatch):
     assert "solid.shell" in ref_free
     assert "sheet.flange" not in ref_free
     assert len(ref_free) <= 3200
+
+
+def test_solidcraft_0640_catalog_commands_and_fallback():
+    from src.compiler import solidcraft_catalog as cat
+    from src.version import get_tested_solidcraft_version
+
+    assert get_tested_solidcraft_version() == "0.64.0"
+    for new_cmd in (
+        "sheet.jog",
+        "sheet.bend_notes.add",
+        "bend_note.list",
+        "bend_note.place",
+        "bend_note.delete",
+        "annotation.check",
+        "assemble.begin",
+        "assemble.finish",
+        "assemble.cancel",
+        "component.mirror",
+        "file.verify_export",
+        "file.export_face_dxf",
+        "drawing.center_circle.add",
+        "drawing.center_marks.from_holes",
+    ):
+        assert new_cmd in cat.CORE_VALID_COMMANDS_FALLBACK
+        assert cat.is_valid_command(new_cmd) is True
+
+    chapa_sig = cat.DOMAIN_COMMAND_REFERENCE["chapa_metalica"]["sheet.flange"]
+    assert "material_outside" in chapa_sig
+    assert "start_extension" in chapa_sig
+    assert "profile?" in chapa_sig
+    assert "to_next" in cat.DOMAIN_COMMAND_REFERENCE["solido_mecanizado"]["solid.extrude"]
+    assert "file.export_face_dxf" in cat.DOMAIN_COMMAND_REFERENCE["verificacion_y_exportacion"]
+
+    ref_chapa = cat.get_compact_prompt_reference("chapa_metalica")
+    assert "sheet.jog" in ref_chapa
+    assert len(ref_chapa) < 4000
+    assert len(cat.get_freeform_prompt_reference()) <= 3200
+
+
+def test_resolve_solidcraft_script_normalizes_legacy_keys_for_0601():
+    from src.compiler.model_compiler import resolve_solidcraft_script
+
+    cmds, warns = resolve_solidcraft_script(
+        [
+            {
+                "command": "sheet.manage_rules",
+                "params": {
+                    "action": "create",
+                    "name": "R1",
+                    "thickness": "T",
+                    "bend_relief_shape": "round",
+                    "activate": True,
+                },
+            },
+            {
+                "command": "sheet.flat_pattern",
+                "params": {"body": "Body1", "fixed": [0, 10, 0]},
+            },
+        ],
+        parametros={"T": {"valor": 2.0, "unidad": "mm"}},
+    )
+    assert not warns
+    assert cmds[0]["params"] == {
+        "name": "R1",
+        "thickness": 2.0,
+        "bend_relief_shape": "obround",
+        "active": True,
+    }
+    assert cmds[1]["params"] == {"body": "Body1"}
+
+
+def test_resolve_solidcraft_script_strips_forbidden_sheet_flange_keys():
+    from src.compiler.model_compiler import resolve_solidcraft_script
+
+    cmds, warns = resolve_solidcraft_script(
+        [
+            {
+                "command": "sheet.flange",
+                "params": {
+                    "type": "base",
+                    "sketch": "BasePoly",
+                    "rule": "Rule1",
+                    "thickness": 2.0,
+                    "k_factor": 0.4,
+                    "bend_radius": 1.0,
+                    "corner_relief": 2.0,
+                    "corner_relief_shape": "tear",
+                    "bend_relief_shape": "rectangular",
+                    "relief_width": 2.0,
+                    "relief_depth": 2.0,
+                },
+            },
+            {
+                "command": "sheet.flange",
+                "params": {
+                    "type": "contour",
+                    "sketch": "ContourSk",
+                    "curves": ["l1"],
+                    "distance": 50.0,
+                    "thickness": 2.0,
+                    "bend_relief_shape": "round",
+                },
+            },
+            {
+                "command": "sheet.flange",
+                "params": {
+                    "type": "edge",
+                    "edges": [[0.0, 0.0, 2.0]],
+                    "height": 20.0,
+                    "thickness": 2.0,
+                    "k_factor": 0.4,
+                    "bend_radius": 1.0,
+                    "bend_relief_shape": "round",
+                    "corner_relief_shape": "tear",
+                },
+            },
+        ]
+    )
+    assert not warns
+    assert cmds[0]["params"] == {"type": "base", "sketch": "BasePoly", "rule": "Rule1"}
+    assert cmds[1]["params"] == {
+        "type": "contour",
+        "sketch": "ContourSk",
+        "curves": ["l1"],
+        "distance": 50.0,
+    }
+    assert cmds[2]["params"] == {
+        "type": "edge",
+        "edges": [[0.0, 0.0, 2.0]],
+        "height": 20.0,
+        "bend_relief_shape": "obround",
+        "corner_relief_shape": "tear",
+    }
+
+
+def test_resolve_solidcraft_script_normalizes_legacy_0491_syntax_for_0640():
+    from src.compiler.model_compiler import normalize_parameter_unit, resolve_solidcraft_script
+
+    assert normalize_parameter_unit("adim") == "none"
+    assert normalize_parameter_unit("u") == "none"
+    assert normalize_parameter_unit("°") == "deg"
+    assert normalize_parameter_unit("mm") == "mm"
+
+    cmds, warns = resolve_solidcraft_script(
+        [
+            {"command": "sketch.arc.center", "params": {"center": [0, 0], "start": [5, 0], "end": [0, 5]}},
+            {"command": "solid.extrude", "params": {"extent": "distance", "distance": 12, "direction": "one_side"}},
+            {"command": "solid.extrude", "params": {"extent": "through_all", "direction": "symmetric"}},
+            {"command": "solid.revolve", "params": {"axis_line": [[0, 0], [0, 10]], "angle": 360}},
+            {"command": "solid.hole", "params": {"positions": [[1, 2, 3], [4, 5, 3]], "diameter": 6, "through_all": True}},
+        ]
+    )
+    assert not warns
+    assert cmds[0]["command"] == "sketch.arc.center_point"
+    assert cmds[1]["params"] == {"distance": 12, "direction": "positive"}
+    assert cmds[2]["params"] == {"direction": "symmetric", "through_all": True}
+    assert cmds[3]["params"] == {"axis": "y", "angle": 360}
+    assert len(cmds) == 6
+    assert cmds[4] == {"command": "solid.hole", "params": {"diameter": 6, "position": [1, 2, 3]}}
+    assert cmds[5] == {"command": "solid.hole", "params": {"diameter": 6, "position": [4, 5, 3]}}

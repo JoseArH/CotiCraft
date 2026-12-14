@@ -1,7 +1,7 @@
 """
 Catálogo vivo y verificado de comandos de SolidCraft (Gravity v4).
 
-Combina el registro real instalado localmente (`solidcraft-cli.exe commands`, actualmente 0.55.0)
+Combina el registro real instalado localmente (`solidcraft-cli.exe commands`, certificado en 0.64.0)
 con una referencia curada compacta por dominio tecnológico. Evita alucinaciones de comandos
 `Planned` o de versiones en desarrollo listados en docs.solidcraft.io/dev/features.html que aún
 no existen en el binario instalado (p. ej. `*.planned`).
@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, Optional
 
 from ..config import hidden_subprocess_kwargs
+from ..version import get_tested_solidcraft_version
 
 logger = logging.getLogger(__name__)
 
@@ -27,20 +28,22 @@ SOLIDCRAFT_CLI_PATH = Path(
 _VERSION_CACHE: Optional[str] = None
 _VERSION_MTIME_NS: Optional[int] = None
 
-# Subconjunto curado con firmas verificadas en SolidCraft 0.55.0 por dominio (ahorra tokens al LLM)
+# Subconjunto curado con firmas verificadas en SolidCraft 0.64.0 por dominio (ahorra tokens al LLM)
 DOMAIN_COMMAND_REFERENCE: Dict[str, Dict[str, str]] = {
     "chapa_metalica": {
-        "sheet.manage_rules": "{name, thickness?, k_factor?, bend_radius?, bend_relief_shape?: rectangular|obround|tear, corner_relief_shape?: notch|round|rectangular|tear, relief_width?, relief_depth?, hem_gap?, gap?, material?, gauge?, unfold_method?: k_factor|deduction|allowance, active?: true}",
+        "sheet.manage_rules": "{name, thickness?, k_factor?, bend_radius?, bend_relief_shape?: rectangular|obround|tear, corner_relief_shape?: notch|round|rectangular|tear, relief_width?, relief_depth?, hem_gap?, gap?, material?, gauge?, bend_method?: air|bottoming|coining, angle_display?: bend|included, unfold_method?: k_factor|deduction|allowance, unfold_value?, active?: true}",
         "sheet.rule_library": "{material?} -> calibres y radio mínimo",
         "sheet.rules": "{} -> reglas activas",
         "sheet.flange": (
-            "{type?: base|edge|contour, sketch?, curves?, distance?, edges?, height?, angle?, radius?, "
-            "height_from?: outer|inner|tangent, segments?, then?, position?: inside|outside|middle|tangent, "
-            "flip?, corner_relief_shape?, corner_relief?}"
+            "{type?: base|edge|contour, sketch?, curves?, distance?, orientation?: center|side1|side2, symmetric?: bool, "
+            "edges?, height?, angle?, radius?, height_from?: outer|inner|tangent, segments?, then?, "
+            "position?: inside|outside|middle|material_outside|tangent, offset?, start_setback?, end_setback?, "
+            "start_extension?, end_extension?, flip?, corner_relief_shape?, corner_relief?, bend_relief_shape?, profile?}"
         ),
         "sheet.path_flange": "{edge: [x,y,z], sketch, curves: [ids], radius?}",
         "sheet.tab": "{sketch?, profiles?, exact_regions?, body?}",
         "sheet.fold": "{points: [[x,y,z],[x,y,z]] | line: {sketch, curve}, angle?, radius?, position?: centerline|start|end|mould, stays?: left|right, fixed?: [x,y,z], flip?}",
+        "sheet.jog": "{points: [[x,y,z],[x,y,z]] | line: {sketch, curve}, offset, measure?: outside|inside|faces, angle?, radius?, position?: start|middle|end, stays?: left|right, fixed?, flip?}",
         "sheet.hem": "{edges: [[x,y,z]], length, gap?, flip?}",
         "sheet.bead": "{sketch?, curves: [line_ids], depth, width}",
         "sheet.unfold": "{body?, fixed?: [x,y,z]}",
@@ -48,8 +51,9 @@ DOMAIN_COMMAND_REFERENCE: Dict[str, Dict[str, str]] = {
         "sheet.convert": "{body, face: [x,y,z], bends?: [[x,y,z]], rule?, keep_body?: bool}",
         "sheet.recognize": "{body, face?, skip?, bends?, rule?|new_rule?}",
         "sheet.measure_body": "{body, face?} -> thickness_mm, bend_radii_mm",
-        "sheet.perforate": "{diameter, pitch, margin?, pattern?: staggered|square, sketch?, body?}",
+        "sheet.perforate": "{diameter, pitch, margin?, pattern?: staggered|square, cut?: annotate|model, sketch?, body?}",
         "sheet.flat_pattern": "{body?, summary?: bool} -> flat_size_mm, blank_size_mm, blank_angle_deg, cutout_shapes, bends",
+        "sheet.bend_notes.add": "{body?} -> body, notes",
         "sheet.export_dxf": "{body?, path, bend_lines?: bool, bend_notes?: bool}",
         "sheet.export_bend_table": "{body?, format?: csv|json, path?}",
     },
@@ -57,8 +61,8 @@ DOMAIN_COMMAND_REFERENCE: Dict[str, Dict[str, str]] = {
         "frame.profile.list": "{family?: RSC|PFC|RSA|SHS|RHS|CHS} -> lista perfiles estándar disponibles",
         "frame.profile.properties": "{profile: {kind, ...} | {size}}",
         "frame.member": (
-            "{sketch, lines?, profile: {kind: bar|round_bar|rect_tube(width,height,wall)|round_tube(diameter,wall)|angle(width,height,thickness)|channel|i_beam} | {size}, "
-            "anchor?: center|origin|..., locate?: [x,y], angle?: deg, corner?: auto|none|mitre|butt, coped?: bool, fit_ends?: bool, gap?: expr}"
+            "{sketch?, lines?, pairs?, profile: {kind: bar|round_bar|rect_tube(width,height,wall)|round_tube(diameter,wall)|angle(width,height,thickness)|channel|i_beam} | {size}, "
+            "anchor?: center|origin|..., locate?: [x,y], angle?: deg, up?: X|-X|Y|-Y|Z|-Z, turns?, corner?: auto|none|mitre|butt, coped?: bool, fit_ends?: bool, gap?: expr}"
         ),
         "frame.rotate_member": "{face: {face:[x,y,z], body, index}, angle: expr}",
         "frame.end_cap": "{faces: [{face: [x,y,z], body, index}], thickness, chamfer?, direction?: outward|inward}",
@@ -70,8 +74,8 @@ DOMAIN_COMMAND_REFERENCE: Dict[str, Dict[str, str]] = {
         "solid.sweep": "{sketch, path_sketch, path: [curve_ids], orientation?: perpendicular|parallel, twist?, scale?, operation?}",
     },
     "plastico_moldeado": {
-        "solid.extrude": "{distance | through_all: true, sketch?, profiles?, taper?, corner?: preserve_curvature|tangent|round, start_offset?, distance2?, operation?: new|join|cut|intersect, direction?: positive|negative|symmetric, targets?}",
-        "solid.loft": "{sections: [{sketch, profiles?}, ...], rails?, operation?}",
+        "solid.extrude": "{distance | through_all: true | to_next: true, sketch?, profiles?, taper?, corner?: preserve_curvature|tangent|round, start_offset?, distance2?, operation?: new|join|cut|intersect, direction?: positive|negative|symmetric, keep_removed?: bool, targets?}",
+        "solid.loft": "{sections: [{sketch, profiles?}, ...], rails?, centerline?, continuity?, operation?}",
         "solid.fillet": "{edges: [[x,y,z], ...], radius?, type?: constant|curvature|chord|two_distance|variable|spline, distance?, distance2?, flip?, corner?: rolling|g2, turn?: mitre|swept, tangent_chain?: true, fit?: exact|reduce|taper|keep_edge}",
         "solid.shell": "{faces: [[x,y,z], ...], thickness, direction?: inside|outside|both, tangent_chain?: bool}",
         "solid.draft": "{faces: [[x,y,z], ...], angle, neutral: XY|XZ|YZ}",
@@ -79,15 +83,15 @@ DOMAIN_COMMAND_REFERENCE: Dict[str, Dict[str, str]] = {
         "solid.web": "{sketch, curves: [open_curve_ids], thickness, depth?, flip?, direction?: in_plane|normal, extend?: bool}",
     },
     "madera_carpinteria": {
-        "solid.extrude": "{distance, sketch?, start_offset?, operation?: new|join|cut, direction?: positive|negative|symmetric}",
+        "solid.extrude": "{distance | to_next: true, sketch?, start_offset?, operation?: new|join|cut, direction?: positive|negative|symmetric}",
         "solid.hole": "{position: [x,y,z] | sketch, diameter, depth?, type?: simple|drilled|counterbore|countersink}",
         "solid.chamfer": "{edges: [[x,y,z], ...], distance, distance2?, angle?, flip?, tangent_chain?: true}",
         "solid.pattern.rectangular": "{features|bodies, dir1: [x,y,z], count1, spacing1, dir2?, count2?, spacing2?}",
     },
     "solido_mecanizado": {
-        "solid.extrude": "{distance | through_all: true, sketch?, profiles?, start_offset?, distance2?, corner?, operation?: new|join|cut|intersect, direction?: positive|negative|symmetric, targets?}",
+        "solid.extrude": "{distance | through_all: true | to_next: true, sketch?, profiles?, start_offset?, distance2?, corner?, operation?: new|join|cut|intersect, direction?: positive|negative|symmetric, keep_removed?: bool, thin?: true, targets?}",
         "solid.revolve": "{sketch?, axis: X|Y|Z|{sketch,curve}, angle?: 360, angle2?, direction?, operation?}",
-        "solid.hole": "{position: [x,y,z] | sketch, diameter | thread | clearance, fit?, head?: ISO 4762|ISO 7380-1|ISO 10642, modeled?: bool, depth?, type?: simple|counterbore|countersink, cb_diameter?, cb_depth?}",
+        "solid.hole": "{position: [x,y,z] | sketch, diameter | thread | clearance, fit?, head?: ISO 4762|ISO 7380-1|ISO 10642, modeled?: bool, depth?, to?, type?: simple|counterbore|countersink, cb_diameter?, cb_depth?}",
         "solid.thread": "{face: [x,y,z] | faces, designation?, modeled?: bool, extent?: full|length, ease_out?, tip?: none|start|both}",
         "solid.fillet": "{edges: [[x,y,z], ...], radius?, type?: constant|curvature|chord|two_distance|variable|spline, distance?, distance2?, flip?, corner?: rolling|g2, turn?: mitre|swept, tangent_chain?: true, fit?: exact|reduce|taper|keep_edge}",
         "solid.chamfer": "{edges: [[x,y,z], ...], distance, distance2?, angle?, flip?, tangent_chain?: true}",
@@ -121,9 +125,12 @@ DOMAIN_COMMAND_REFERENCE: Dict[str, Dict[str, str]] = {
         "inspect.compare_picture": "{reference, view, part_fills_crop?: bool, fit?: width|height|both, overlay?}",
         "inspect.section": "{plane: XY|XZ|YZ, offset?}",
         "inspect.interference": "{}",
-        "file.export_step": "{path}",
+        "file.export_step": "{path, bodies?, stamp?, persistent_face_names?}",
+        "file.verify_export": "{path, design?}",
+        "inspect.thickness": "{min?, max?, clear?}",
         "file.export_stl": "{path}",
         "file.export_view_dxf": "{camera, hidden?: omit|dashed, curves?: lines|arcs, path?}",
+        "file.export_face_dxf": "{body, point: [x,y,z], path?} -> {path|dxf, entities}",
     },
 }
 
@@ -173,6 +180,7 @@ CORE_VALID_COMMANDS_FALLBACK: frozenset[str] = frozenset(
         "file.export",
         "file.export_3mf",
         "file.export_obj",
+        "file.export_face_dxf",
         "file.import",
         "file.insert_step",
         "file.insert_mesh",
@@ -254,17 +262,44 @@ CORE_VALID_COMMANDS_FALLBACK: frozenset[str] = frozenset(
         "canvas.to_sketch",
         "sheet.tab",
         "sheet.bead",
+        "sheet.jog",
+        "sheet.hem",
+        "sheet.fold",
+        "sheet.convert",
         "sheet.path_flange",
         "sheet.unfold",
         "sheet.refold",
         "sheet.recognize",
         "sheet.measure_body",
         "sheet.rule_library",
+        "sheet.bend_notes.add",
         "sheet.export_dxf",
         "sheet.export_bend_table",
+        "bend_note.list",
+        "bend_note.place",
+        "bend_note.delete",
+        "annotation.check",
+        "annotation.list",
+        "assemble.begin",
+        "assemble.finish",
+        "assemble.cancel",
+        "component.mirror",
+        "file.verify_export",
+        "inspect.thickness",
+        "weld.execution_class",
+        "weld.export",
+        "weld.import_points",
+        "route.accept",
+        "route.body",
         "drawing.gdt.frame.add",
         "drawing.gdt.datum.add",
         "drawing.hardware_callout.add",
+        "drawing.center_circle.add",
+        "drawing.center_circle.edit",
+        "drawing.center_circle.inspect",
+        "drawing.center_circle.remove",
+        "drawing.center_marks.from_holes",
+        "drawing.centre_line",
         "route.check",
         "view.front",
         "view.top",
@@ -509,7 +544,7 @@ def get_compact_prompt_reference(familia_pieza: Optional[str] = None, prefer_liv
 
     live = get_live_cli_catalog()
     valid_ids = frozenset(live.keys()) if live else get_valid_command_ids()
-    sc_ver = get_installed_solidcraft_version() or "0.49.1"
+    sc_ver = get_installed_solidcraft_version() or get_tested_solidcraft_version()
     lines = [f"REFERENCIA OFICIAL VERIFICADA DE COMANDOS SOLIDCRAFT ({sc_ver} — usa solo IDs verificados; prohíbese inventar IDs o usar comandos '*.planned'):"]
     for sec in sections:
         cmds = DOMAIN_COMMAND_REFERENCE.get(sec, {})
@@ -518,7 +553,7 @@ def get_compact_prompt_reference(familia_pieza: Optional[str] = None, prefer_liv
         lines.append(f"[{sec}]")
         for cid, sig in cmds.items():
             if not live or cid in valid_ids:
-                lines.append(_format_catalog_entry(cid, sig, live, prefer_live=prefer_live, max_sig_len=64))
+                lines.append(_format_catalog_entry(cid, sig, live, prefer_live=prefer_live, max_sig_len=56))
         if sec == "chapa_metalica":
             lines.append(
                 "  * PATRÓN HÍBRIDO CHAPA COMPLEJA (ventanas sobre pliegues o lengüetas UP 90°): "
@@ -583,7 +618,7 @@ def validate_operations_commands(operaciones: Iterable[Any]) -> tuple[list[str],
     """
     validos: list[str] = []
     warnings: list[str] = []
-    sc_ver = get_installed_solidcraft_version() or "0.49.1"
+    sc_ver = get_installed_solidcraft_version() or get_tested_solidcraft_version()
     for op in operaciones:
         cmd = op.get("comando_mcp") if isinstance(op, dict) else getattr(op, "comando_mcp", None)
         if not cmd:
