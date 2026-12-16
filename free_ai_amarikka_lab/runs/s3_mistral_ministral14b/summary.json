@@ -1,0 +1,13 @@
+{
+  "run_id": "s3_mistral_ministral14b",
+  "mode": "v4_direct",
+  "stage1_model": "mistral:ministral-14b-latest",
+  "stage1_thinking": "low",
+  "stage3_model": "mistral:ministral-14b-latest",
+  "stage3_thinking": "low",
+  "stage1_ok": false,
+  "compile_ok": false,
+  "audit_passes": [],
+  "failure_mode": "stage1:pydantic_error",
+  "stage1_error": "ValidationError: 14 validation errors for SemanticCadSpec\nbase_cutouts.1.center_xy\n  Field required [type=missing, input_value={'kind': 'rect', 'p0_xy':...': 150, 'height_mm': 30}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nbase_cutouts.2.center_xy\n  Field required [type=missing, input_value={'kind': 'rect', 'p0_xy':...': 150, 'height_mm': 30}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nbase_cutouts.3.center_xy\n  Field required [type=missing, input_value={'kind': 'rect', 'p0_xy':...m': 30, 'height_mm': 30}, in"
+}

@@ -1,0 +1,221 @@
+{
+  "part_name": "Guarda de seguridad para micros",
+  "material_name": "Cool Rolled",
+  "familia_pieza": "chapa_metalica",
+  "que_estoy_viendo": "Canal en U de chapa doblada (ancho interior 36 mm, exterior 40 mm, espesor 2 mm, largo 77 mm) con dos paredes laterales verticales de 20 mm de altura total dobladas a 90 grados hacia arriba. En el extremo frontal presenta un corte oblicuo a 135 grados dejando una altura remanente de 14 mm. En la parte superior de cada pared lateral nacen pestañas hacia afuera (outward) de 78 mm de largo total con tres orejetas por lado que contienen taladros de diámetro 4 mm.",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 2.0,
+  "bend_radius_mm": 2.0,
+  "k_factor": 0.33,
+  "relief_shape": "rectangular",
+  "relief_width_mm": 2.0,
+  "relief_depth_mm": 2.0,
+  "base_polygon_xy": [
+    [
+      -18.0,
+      0.0
+    ],
+    [
+      18.0,
+      0.0
+    ],
+    [
+      18.0,
+      77.0
+    ],
+    [
+      -18.0,
+      77.0
+    ]
+  ],
+  "base_corner_fillets": [],
+  "base_cutouts": [],
+  "flanges": [
+    {
+      "name": "pared_lateral_derecha",
+      "edge_hints_xyz": [
+        [
+          18.0,
+          38.5,
+          2.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [
+        {
+          "near_xyz": [
+            20.0,
+            77.0,
+            20.0
+          ],
+          "value_mm": 6.0,
+          "distance2_mm": 6.0,
+          "angle_deg": 45.0,
+          "flip": false
+        }
+      ],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "pared_lateral_izquierda",
+      "edge_hints_xyz": [
+        [
+          -18.0,
+          38.5,
+          2.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [
+        {
+          "near_xyz": [
+            -20.0,
+            77.0,
+            20.0
+          ],
+          "value_mm": 6.0,
+          "distance2_mm": 6.0,
+          "angle_deg": 45.0,
+          "flip": false
+        }
+      ],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "pestanas_superiores_derechas",
+      "edge_hints_xyz": [
+        [
+          20.0,
+          35.0,
+          20.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 8.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": [
+        {
+          "start_mm": 0.0,
+          "end_mm": 10.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 5.0
+        },
+        {
+          "start_mm": 30.0,
+          "end_mm": 43.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 36.5
+        },
+        {
+          "start_mm": 63.0,
+          "end_mm": 73.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 68.0
+        }
+      ]
+    },
+    {
+      "name": "pestanas_superiores_izquierdas",
+      "edge_hints_xyz": [
+        [
+          -20.0,
+          35.0,
+          20.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 8.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": [
+        {
+          "start_mm": 0.0,
+          "end_mm": 10.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 5.0
+        },
+        {
+          "start_mm": 30.0,
+          "end_mm": 43.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 36.5
+        },
+        {
+          "start_mm": 63.0,
+          "end_mm": 73.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 68.0
+        }
+      ]
+    }
+  ],
+  "interior_folds": [],
+  "jogs": [],
+  "freeform_commands": [],
+  "notes": [
+    "Material: Cool Rolled steel",
+    "Espesor t = (40 - 36) / 2 = 2.0 mm",
+    "Longitud base = 77 mm, longitud total con pestañas = 78 mm",
+    "Corte biselado en el extremo a 135° (45° respecto a horizontal) reduciendo la altura de 20 mm a 14 mm",
+    "Pestañas de montaje con taladros pasantes de diámetro 4 mm espaciados a 10 mm, 20 mm, 13 mm, 20 mm, 10 mm"
+  ]
+}

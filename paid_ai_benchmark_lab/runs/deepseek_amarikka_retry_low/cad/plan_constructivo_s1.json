@@ -1,0 +1,21 @@
+{
+  "part_name": "Pieza CAD",
+  "material_name": "Acero",
+  "familia_pieza": "chapa_metalica",
+  "que_estoy_viendo": "",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 2.0,
+  "bend_radius_mm": 1.0,
+  "k_factor": 0.4,
+  "relief_shape": "rectangular",
+  "relief_width_mm": null,
+  "relief_depth_mm": null,
+  "base_polygon_xy": [],
+  "base_corner_fillets": [],
+  "base_cutouts": [],
+  "flanges": [],
+  "interior_folds": [],
+  "jogs": [],
+  "freeform_commands": [],
+  "notes": []
+}

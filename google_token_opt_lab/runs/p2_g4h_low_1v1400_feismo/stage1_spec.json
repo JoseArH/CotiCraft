@@ -1,0 +1,218 @@
+{
+  "part_name": "Guarda de seguridad para micros",
+  "material_name": "Cool Rolled",
+  "familia_pieza": "chapa_metalica",
+  "que_estoy_viendo": "Canal en U de chapa metálica de 40 mm de ancho exterior, 77 mm de largo y 20 mm de altura, con chaflán de 135° (6x6 mm) en un extremo dejando 14 mm de altura, y tres pestañas exteriores por cada pared superior con taladros de Ø4 mm.",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 2.0,
+  "bend_radius_mm": 1.0,
+  "k_factor": 0.4,
+  "relief_shape": "rectangular",
+  "relief_width_mm": null,
+  "relief_depth_mm": null,
+  "base_polygon_xy": [
+    [
+      -20.0,
+      0.0
+    ],
+    [
+      20.0,
+      0.0
+    ],
+    [
+      20.0,
+      77.0
+    ],
+    [
+      -20.0,
+      77.0
+    ]
+  ],
+  "base_corner_fillets": [],
+  "base_cutouts": [],
+  "flanges": [
+    {
+      "name": "left_wall",
+      "edge_hints_xyz": [
+        [
+          -20.0,
+          38.5,
+          2.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [
+        {
+          "near_xyz": [
+            -20.0,
+            77.0,
+            20.0
+          ],
+          "value_mm": 6.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "right_wall",
+      "edge_hints_xyz": [
+        [
+          20.0,
+          38.5,
+          2.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [
+        {
+          "near_xyz": [
+            20.0,
+            77.0,
+            20.0
+          ],
+          "value_mm": 6.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "left_tabs",
+      "edge_hints_xyz": [
+        [
+          -19.0,
+          38.5,
+          20.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 10.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": [
+        {
+          "start_mm": 0.0,
+          "end_mm": 10.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 5.0
+        },
+        {
+          "start_mm": 30.0,
+          "end_mm": 43.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 36.5
+        },
+        {
+          "start_mm": 63.0,
+          "end_mm": 73.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 68.0
+        }
+      ]
+    },
+    {
+      "name": "right_tabs",
+      "edge_hints_xyz": [
+        [
+          19.0,
+          38.5,
+          20.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 10.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": [
+        {
+          "start_mm": 0.0,
+          "end_mm": 10.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 5.0
+        },
+        {
+          "start_mm": 30.0,
+          "end_mm": 43.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 36.5
+        },
+        {
+          "start_mm": 63.0,
+          "end_mm": 73.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 4.0,
+          "hole_pos_mm": 68.0
+        }
+      ]
+    }
+  ],
+  "interior_folds": [],
+  "jogs": [],
+  "freeform_commands": [],
+  "notes": [
+    "Espesor deducido de (40 - 36) / 2 = 2.0 mm.",
+    "Chaflán de 135 grados en el extremo Y=77 mm reduce la altura de 20 mm a 14 mm (6x6 mm)."
+  ]
+}

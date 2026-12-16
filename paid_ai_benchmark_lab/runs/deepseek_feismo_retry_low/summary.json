@@ -1,0 +1,69 @@
+{
+  "run_id": "deepseek_feismo_retry_low",
+  "piece": "feismo",
+  "input_file": "feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+  "stage1_model": "deepseek_api_2:deepseek-flash",
+  "stage1_thinking": "low",
+  "stage3_model": "deepseek_api_2:deepseek-flash",
+  "stage3_thinking": "low",
+  "stage1_ok": true,
+  "compile_ok": true,
+  "audit_ok": false,
+  "failure_mode": null,
+  "totals": {
+    "prompt_tokens": 8869,
+    "completion_tokens": 16384,
+    "reasoning_tokens": 16384,
+    "total_tokens": 25253,
+    "cost_usd": 0.008308,
+    "elapsed_s": 76.47
+  },
+  "stage1_elapsed_s": 73.28,
+  "stage1_usage": {
+    "prompt_tokens": 8869,
+    "completion_tokens": 16384,
+    "reasoning_tokens": 16384,
+    "total_tokens": 25253,
+    "cost_usd": 0.008308
+  },
+  "compile_elapsed_s": 3.19,
+  "faces_s1": 30,
+  "size_mm_s1": [
+    51.0,
+    78.0,
+    23.5
+  ],
+  "warnings_s1": [
+    "flange flange_left_bottom_ear near [[-20.0, -34.0, 20.0]] falló en ambas orientaciones",
+    "flange flange_left_top_ear near [[-20.0, 34.0, 20.0]] falló en ambas orientaciones",
+    "flange flange_right_bottom_ear near [[20.0, -34.0, 20.0]] falló en ambas orientaciones",
+    "flange flange_right_top_ear near [[20.0, 34.0, 20.0]] falló en ambas orientaciones"
+  ],
+  "audit_error": "pydantic_error: 1 validation error for VisualAuditV4Response\n  Invalid JSON: key must be a string at line 17 column 7 [type=json_invalid, input_value='{\\n  \"part_name\": \"Guard...0 ] },\\n    ...\\n  ]\\n}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+  "compile_ok_final": true,
+  "faces_final": 30,
+  "size_mm_final": [
+    51.0,
+    78.0,
+    23.5
+  ],
+  "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\paid_ai_benchmark_lab\\runs\\deepseek_feismo_retry_low\\cad\\render_collage_2x2.png",
+  "warnings_final": [
+    "flange flange_left_bottom_ear near [[-20.0, -34.0, 20.0]] falló en ambas orientaciones",
+    "flange flange_left_top_ear near [[-20.0, 34.0, 20.0]] falló en ambas orientaciones",
+    "flange flange_right_bottom_ear near [[20.0, -34.0, 20.0]] falló en ambas orientaciones",
+    "flange flange_right_top_ear near [[20.0, 34.0, 20.0]] falló en ambas orientaciones"
+  ],
+  "rubric": {
+    "total": 70.0,
+    "breakdown": {
+      "compile_success": 20.0,
+      "exports_valid": 5.0,
+      "thickness_radius": 10.0,
+      "bbox_accuracy": 13.0,
+      "three_primary_walls": 10.0,
+      "front_bevel_chamfer": 0.0,
+      "outward_flange_tabs_holes": 12.0
+    }
+  }
+}

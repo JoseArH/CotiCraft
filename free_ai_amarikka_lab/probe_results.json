@@ -1,0 +1,133 @@
+[
+  {
+    "model_id": "gemini:gemma-4-31b-it",
+    "provider": "gemini",
+    "model": "gemma-4-31b-it",
+    "vision_probe": {
+      "ok": true,
+      "elapsed_s": 18.55,
+      "response": "I need to extract the title of the drawing from the image.\nLooking at the image, there is a title block in the bottom right corner.\nThe text in the title block says:\n\"CAD CAM TUTORIAL\"\n\"Solidworks Advanced Sheet metal Exercise\"\n\"Sheet metal\"\n\nThe most descriptive title for the drawing itself seems t"
+    }
+  },
+  {
+    "model_id": "gemini:gemma-4-26b-a4b-it",
+    "provider": "gemini",
+    "model": "gemma-4-26b-a4b-it",
+    "vision_probe": {
+      "ok": true,
+      "elapsed_s": 7.41,
+      "response": "I need to extract the title from the provided engineering drawing.\n\n1.  **Analyze the image:** The image is a technical drawing of a sheet metal part.\n2.  **Locate the title block:** The title block is typically in the bottom right corner.\n3.  **Read the text in the title block:**\n    *   \"CAD CAM T"
+    }
+  },
+  {
+    "model_id": "sensenova:sensenova-6.8-flash",
+    "provider": "sensenova",
+    "model": "sensenova-6.8-flash",
+    "vision_probe": {
+      "ok": true,
+      "elapsed_s": 9.09,
+      "response": "{\"ok\": true, \"title\": \"SHEET METAL\"}"
+    }
+  },
+  {
+    "model_id": "sensenova:sensenova-6.8-flash-lite",
+    "provider": "sensenova",
+    "model": "sensenova-6.8-flash-lite",
+    "vision_probe": {
+      "ok": true,
+      "elapsed_s": 7.58,
+      "response": "1.  **Analyze the Request:**\n    *   User provided an image of a technical drawing.\n    *   User requested a specific output format: `{\"ok\": true, \"title\": \"<drawing title from image>\"}`.\n    *   User specified \"Reply ONLY with 1-line JSON\".\n    *   The system prompt defines me as \"商量\" (SensenNova),"
+    }
+  },
+  {
+    "model_id": "sensenova:sensenova-u1.6-lite",
+    "provider": "sensenova",
+    "model": "sensenova-u1.6-lite",
+    "vision_probe": {
+      "ok": false,
+      "elapsed_s": 1.88,
+      "status": 404,
+      "error": "NotFoundError: Error code: 404 - model is not found"
+    }
+  },
+  {
+    "model_id": "mistral:mistral-medium-3-5",
+    "provider": "mistral",
+    "model": "mistral-medium-3-5",
+    "vision_probe": {
+      "ok": false,
+      "elapsed_s": 4.88,
+      "status": 429,
+      "error": "RateLimitError: Error code: 429 - Rate limit exceeded"
+    }
+  },
+  {
+    "model_id": "mistral:mistral-small-2603",
+    "provider": "mistral",
+    "model": "mistral-small-2603",
+    "vision_probe": {
+      "ok": false,
+      "elapsed_s": 0.38,
+      "status": 429,
+      "error": "RateLimitError: Error code: 429 - Rate limit exceeded"
+    }
+  },
+  {
+    "model_id": "mistral:ministral-14b-latest",
+    "provider": "mistral",
+    "model": "ministral-14b-latest",
+    "vision_probe": {
+      "ok": true,
+      "elapsed_s": 2.05,
+      "response": "```json\n{\"ok\": true, \"title\": \"Flat Pattern and Sheet Metal Design for Educational Purposes\"}“\n```"
+    }
+  },
+  {
+    "model_id": "mistral:magistral-medium-latest",
+    "provider": "mistral",
+    "model": "magistral-medium-latest",
+    "vision_probe": {
+      "ok": false,
+      "elapsed_s": 0.61,
+      "status": 429,
+      "error": "RateLimitError: Error code: 429 - Rate limit exceeded"
+    },
+    "text_probe": {
+      "ok": false,
+      "elapsed_s": 0.34,
+      "status": 429,
+      "error": "RateLimitError: Error code: 429 - Rate limit exceeded"
+    }
+  },
+  {
+    "model_id": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "vision_probe": {
+      "ok": true,
+      "elapsed_s": 5.16,
+      "response": "The user wants me to identify the title of the drawing from the provided image.\n\n1.  **Scan the image for text:** I see various technical drawings (Top View, Front View, Flat Pattern, Isometric view).\n2.  **Look for a title block or main heading:**\n    *   Top left: \"TOP VIEW\"\n    *   Top middle: \"B"
+    }
+  },
+  {
+    "model_id": "openrouter:particle-ai/particle-1:free",
+    "provider": "openrouter",
+    "model": "particle-ai/particle-1:free",
+    "vision_probe": {
+      "ok": false,
+      "elapsed_s": 0.08,
+      "status": 404,
+      "error": "NotFoundError: Error code: 404 - This model is unavailable for free. The paid version is available now - use this slug instead: particle-ai/particle-1"
+    }
+  },
+  {
+    "model_id": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "vision_probe": {
+      "ok": true,
+      "elapsed_s": 3.3,
+      "response": "The user wants me to identify the title of the drawing from the provided image.\n1.  **Scan the image for text:** I see various technical drawings (Top View, Front View, Side View, Flat Pattern).\n2.  **Look for a title block or main title:** In the bottom right corner, there is a text block.\n3.  **Re"
+    }
+  }
+]

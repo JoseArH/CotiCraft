@@ -205,6 +205,16 @@ class GeminiNativeProvider(BaseAIProvider):
             return True, True, msg[:220]
         return False, False, msg[:220]
 
+    @staticmethod
+    def _max_output_tokens_for(thinking_level: Optional[str]) -> int:
+        """Asigna maxOutputTokens dinámico según thinkingLevel porque thoughts y salida comparten límite."""
+        lvl_up = str(thinking_level or "").strip().upper()
+        if lvl_up == "HIGH":
+            return 24576
+        if lvl_up == "MEDIUM":
+            return 20480
+        return 12288
+
     def _call_generate_content(
         self,
         parts: list[dict[str, Any]],
@@ -224,9 +234,10 @@ class GeminiNativeProvider(BaseAIProvider):
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{clean_model}:generateContent?key={self.api_key}"
             is_gemma = clean_model.lower().startswith("gemma-")
 
+            lvl_up = str(thinking_level or "").strip().upper()
             gen_cfg: dict[str, Any] = {
                 "temperature": temperature,
-                "maxOutputTokens": 12288,
+                "maxOutputTokens": self._max_output_tokens_for(thinking_level),
             }
             if json_mode and not is_gemma:
                 gen_cfg["responseMimeType"] = "application/json"
@@ -247,7 +258,6 @@ class GeminiNativeProvider(BaseAIProvider):
                 elif not is_gemma:
                     payload["systemInstruction"] = {"parts": [{"text": system_prompt}]}
 
-            lvl_up = str(thinking_level or "").strip().upper()
             if lvl_up == "HIGH":
                 eff_timeout = max(float(self.timeout), 200.0)
             elif lvl_up == "MEDIUM":
@@ -279,6 +289,7 @@ class GeminiNativeProvider(BaseAIProvider):
                                 p_tok = int(usage.get("promptTokenCount", 0) or 0)
                                 cand_tok = int(usage.get("candidatesTokenCount", 0) or 0)
                                 thoughts_tok = int(usage.get("thoughtsTokenCount", 0) or 0)
+                                cached_tok = int(usage.get("cachedContentTokenCount", 0) or 0)
                                 tot_tok = int(usage.get("totalTokenCount", 0) or 0)
                                 billed_out = (
                                     max(cand_tok, tot_tok - p_tok)
@@ -290,6 +301,7 @@ class GeminiNativeProvider(BaseAIProvider):
                                     prompt_tokens=p_tok,
                                     completion_tokens=billed_out,
                                     total_tokens=tot_tok or (p_tok + billed_out),
+                                    cached_tokens=cached_tok,
                                 )
                                 return out
                     quota_tracker.record_failure(track_key, kind="empty", detail="Respuesta vacía de Gemini")

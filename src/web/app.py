@@ -640,9 +640,17 @@ async def import_env_file(
 @app.get("/api/cad/updates")
 async def get_cad_updates(force: bool = Query(default=False)):
     """Consulta actualizaciones disponibles de SolidCraft y estado de auditoría IA."""
-    from src.services.cad_update_advisor import check_cad_updates
+    from src.services.cad_update_advisor import (
+        check_cad_updates,
+        get_sandbox_patch_status,
+        list_compiler_updater_models,
+    )
 
-    return await run_in_threadpool(check_cad_updates, WORK_DIR, bool(force))
+    bundle = await run_in_threadpool(check_cad_updates, WORK_DIR, bool(force))
+    if isinstance(bundle, dict):
+        bundle["compiler_updater_models"] = await run_in_threadpool(list_compiler_updater_models)
+        bundle["sandbox_status"] = await run_in_threadpool(get_sandbox_patch_status, WORK_DIR)
+    return bundle
 
 
 @app.post("/api/cad/updates/install")
@@ -726,6 +734,51 @@ async def analyze_cad_update(payload: dict = Body(...)):
         return report.model_dump()
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/cad/updates/compiler-patch")
+async def cad_compiler_patch(payload: dict = Body(default={})):
+    """Genera y valida en Sandbox (contexto completo + Golden + pytest) un parche del compilador SolidCraft."""
+    from src.services.cad_update_advisor import prepare_compiler_patch_sandbox
+
+    body = payload if isinstance(payload, dict) else {}
+    app_id = str(body.get("app_id") or "solidcraft").strip().lower()
+    model_id = str(body.get("model_id") or "").strip() or None
+    thinking_level = str(body.get("thinking_level") or "").strip() or None
+    instruction = str(body.get("instruction") or "").strip() or None
+    try:
+        return await run_in_threadpool(
+            prepare_compiler_patch_sandbox,
+            app_id,
+            WORK_DIR,
+            override_instruction=instruction,
+            model_id=model_id,
+            thinking_level=thinking_level,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@app.post("/api/cad/updates/compiler-apply")
+async def cad_compiler_apply():
+    """Aplica el parche del compilador ya verificado en Sandbox guardando respaldo para rollback."""
+    from src.services.cad_update_advisor import apply_verified_compiler_patch
+
+    try:
+        return await run_in_threadpool(apply_verified_compiler_patch, WORK_DIR)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/cad/updates/compiler-rollback")
+async def cad_compiler_rollback():
+    """Revierte `semantic_cad_compiler.py` al respaldo previo guardado antes del último parche."""
+    from src.services.cad_update_advisor import rollback_compiler_patch
+
+    try:
+        return await run_in_threadpool(rollback_compiler_patch, WORK_DIR)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 def _require_author_mode() -> None:

@@ -814,14 +814,16 @@ def _invoke_with_preferred_maintainers(
     estimated_tokens: int = 4500,
     thinking_override: Optional[str] = None,
 ) -> tuple[Any, str]:
-    """Ejecuta `callback(provider)` priorizando SenseNova (gratis) -> DeepSeek v4 Pro (paga) -> pool cloud."""
+    """Ejecuta `callback(provider)` priorizando SenseNova 6.9 (gratis) -> MiMo Pro -> DeepSeek V4 Pro -> MiniMax M4."""
     if getattr(run_with_model_fallback, "__module__", "") == "src.ai":
         from ..ai import _build_provider
         from ..ai.provider_registry import provider_registry
 
         for candidate_id, def_think in (
-            ("sensenova:sensenova-6.8-flash", None),
+            ("sensenova:sensenova-6.9-flash", None),
+            ("xiaomi_mimo:mimo-v2.6-pro", thinking_override or "high"),
             ("deepseek_api_2:deepseek-v4-pro", thinking_override or "high"),
+            ("minimax:MiniMax-M4", thinking_override or "high"),
         ):
             cfg = provider_registry.resolve_model_config(candidate_id)
             if not cfg or not (cfg.get("api_key") or "").strip():
@@ -1077,7 +1079,7 @@ _REQUIRED_COMPILER_SYMBOLS = frozenset({
 def _check_compiler_ast_and_scope(
     original_text: str,
     patched_text: str,
-    max_changed_lines: int = 120,
+    max_changed_lines: int = 260,
 ) -> tuple[bool, List[str]]:
     """Valida que el parche mantenga AST válido, símbolos públicos intactos y alcance acotado."""
     errors: List[str] = []
@@ -1194,7 +1196,8 @@ _CAD_SCHEMA_PREFIXES = ("sheet.", "solid.", "sketch.", "inspect.", "file.", "mod
 def _extract_cli_command_schemas(
     cur_snap: Dict[str, Dict[str, Any]],
     cmd_diff: CadCommandDiff,
-    max_commands: int = 18,
+    max_commands: int = 40,
+    max_chars_per_schema: int = 1800,
 ) -> Dict[str, str]:
     """Extrae los esquemas reales `params` del CLI para comandos nuevos, removidos o impactados."""
     if not isinstance(cur_snap, dict) or not cur_snap:
@@ -1220,19 +1223,135 @@ def _extract_cli_command_schemas(
             continue
         params_str = str(entry.get("params") or "").strip()
         if params_str:
-            schemas[cid] = params_str[:900]
+            schemas[cid] = params_str[:max_chars_per_schema]
     return schemas
 
 
-def _build_compiler_context_excerpt(src_text: str) -> str:
-    """Construye un extracto acotado incluyendo los modelos Pydantic (`SemanticCadSpec`) y el pipeline de compilación."""
+def _build_compiler_context_excerpt(src_text: str, context_window: int = 1_000_000) -> str:
+    """Entrega el compilador COMPLETO cuando el modelo soporta >=64K de contexto; solo recorta en ventanas pequeñas."""
     lines = src_text.splitlines()
-    if len(lines) < 700:
+    if context_window >= 64_000 or len(lines) < 700:
         return src_text
     schema_part = "\n".join(lines[27:145])
     features_part = "\n".join(lines[380:465])
     pipeline_part = "\n".join(lines[690:])
     return f"{schema_part}\n...\n{features_part}\n...\n{pipeline_part}"
+
+
+def _format_context_window(ctx: Optional[int]) -> str:
+    val = int(ctx or 0)
+    if val <= 0:
+        return "1M ctx"
+    if val >= 1_000_000:
+        m = val / 1_000_000.0
+        return f"{int(m)}M ctx" if abs(m - round(m)) < 0.06 else f"{m:.1f}M ctx"
+    if val >= 1000:
+        return f"{round(val / 1000)}K ctx"
+    return f"{val} ctx"
+
+
+def _estimate_compiler_patch_tokens() -> tuple[int, int]:
+    """Estima (prompt_tokens, output_tokens) reales enviando el compilador completo + catálogo + esquemas."""
+    comp_path = _target_compiler_path()
+    cat_path = _repo_root() / "src" / "compiler" / "solidcraft_catalog.py"
+    comp_chars = len(comp_path.read_text(encoding="utf-8")) if comp_path.exists() else 52_000
+    cat_chars = min(12_000, len(cat_path.read_text(encoding="utf-8"))) if cat_path.exists() else 12_000
+    overhead_chars = 18_000  # esquemas CLI + release notes + instrucciones
+    est_in = max(18_000, int((comp_chars + cat_chars + overhead_chars) / 3.6))
+    return est_in, 3_000
+
+
+_CURATED_COMPILER_UPDATER_MODELS: tuple[tuple[str, str, str, str], ...] = (
+    ("sensenova:sensenova-6.9-flash", "sensenova", "SenseNova 6.9 Flash", "Recomendada gratis"),
+    ("gemini:gemini-3.8-flash", "gemini", "Gemini 3.8 Flash (Gratis)", "Gratis · 1M ctx"),
+    ("xiaomi_mimo:mimo-v2.6-pro", "xiaomi_mimo", "Xiaomi MiMo v2.6 Pro", "Paga ultra-barata"),
+    ("deepseek_api_2:deepseek-v4-pro", "deepseek", "DeepSeek V4 Pro", "Razonamiento Pro"),
+    ("minimax:MiniMax-M4", "minimax", "MiniMax M4", "Razonamiento 1M"),
+    ("gemini_paid:gemini-3.8-flash", "gemini", "Gemini 3.8 Flash (Paga)", "Alta velocidad"),
+    ("gemini_paid:gemini-3.7-flash", "gemini", "Gemini 3.7 Flash (Paga)", "Estable"),
+    ("deepseek_api_2:deepseek-flash", "deepseek", "DeepSeek Flash", "Económica"),
+    ("minimax:MiniMax-M3.1-Flash", "minimax", "MiniMax M3.1 Flash", "Económica"),
+)
+
+
+def list_compiler_updater_models(registry: Any = None) -> List[Dict[str, Any]]:
+    """Lista las IAs recomendadas para actualizar el compilador con su contexto máximo y costo USD estimado."""
+    if registry is None:
+        from ..ai.provider_registry import provider_registry as registry
+
+    est_in, est_out = _estimate_compiler_patch_tokens()
+    out: List[Dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    with registry._lock:
+        providers = list(registry._data.get("providers", []))
+        meta_map = dict(registry._data.get("model_metadata") or {})
+
+    def _find_candidate(preferred_cid: str, preset_hint: str) -> Optional[tuple[str, Dict[str, Any]]]:
+        cfg = registry.resolve_model_config(preferred_cid)
+        if cfg and (cfg.get("is_local") or (cfg.get("api_key") or "").strip()):
+            return preferred_cid, cfg
+        _, mod_name = preferred_cid.split(":", 1)
+        want_paid = preferred_cid.startswith("gemini_paid:")
+        for prov in providers:
+            pid = str(prov.get("id") or "")
+            p_preset = str(prov.get("preset") or "").lower()
+            p_url = str(prov.get("base_url") or "").lower()
+            if preset_hint == "xiaomi_mimo":
+                matches_preset = p_preset == "xiaomi_mimo" or "mimo" in pid.lower() or "mimo" in p_url
+            else:
+                matches_preset = p_preset == preset_hint or pid == preset_hint
+            if not matches_preset:
+                continue
+            if preset_hint == "gemini" and bool(prov.get("is_paid")) != want_paid:
+                continue
+            if not prov.get("is_local") and not registry._effective_api_key(prov).strip():
+                continue
+            alt_cid = f"{pid}:{mod_name}"
+            alt_cfg = registry.resolve_model_config(alt_cid)
+            if alt_cfg:
+                return alt_cid, alt_cfg
+        return None
+
+    for preferred_cid, preset_hint, display_name, tag in _CURATED_COMPILER_UPDATER_MODELS:
+        found = _find_candidate(preferred_cid, preset_hint)
+        if not found:
+            continue
+        cid, rcfg = found
+        if cid in seen_ids:
+            continue
+        seen_ids.add(cid)
+
+        meta = meta_map.get(cid) or {}
+        cat_item = rcfg.get("catalog_item") or {}
+        ctx_win = int(meta.get("context_window") or cat_item.get("context_window") or 1_000_000)
+        est_cost = float(
+            registry.estimate_call_cost_usd(cid, prompt_tokens=est_in, completion_tokens=est_out)
+        )
+        is_free = est_cost == 0.0
+        if is_free:
+            cost_label = "Gratis"
+        elif est_cost < 0.01:
+            cost_label = f"~${est_cost:.4f} USD"
+        else:
+            cost_label = f"~${est_cost:.3f} USD"
+        ctx_label = _format_context_window(ctx_win)
+        out.append({
+            "id": cid,
+            "name": display_name,
+            "provider_id": rcfg.get("provider_id") or cid.split(":", 1)[0],
+            "context_window": ctx_win,
+            "context_label": ctx_label,
+            "is_free": is_free,
+            "estimated_cost_usd": round(est_cost, 6),
+            "cost_label": cost_label,
+            "option_label": f"{display_name} — {ctx_label} · {cost_label}",
+            "tag": tag,
+            "est_input_tokens": est_in,
+            "est_output_tokens": est_out,
+        })
+
+    return out
 
 
 def _verify_staged_compiler(
@@ -1481,6 +1600,18 @@ def prepare_compiler_patch_sandbox(
     src_text = target.read_text(encoding="utf-8")
     orig_sha = _file_sha256(target)
 
+    from ..ai.provider_registry import provider_registry
+
+    ctx_win = 1_000_000
+    if model_id and str(model_id).strip():
+        rcfg_ctx = provider_registry.resolve_model_config(str(model_id).strip())
+        if rcfg_ctx:
+            ctx_win = int(
+                ((provider_registry._data.get("model_metadata") or {}).get(str(model_id).strip()) or {}).get("context_window")
+                or (rcfg_ctx.get("catalog_item") or {}).get("context_window")
+                or 1_000_000
+            )
+
     status_bundle = check_cad_updates(work_dir, force=False)
     app_info = status_bundle["apps"]["solidcraft"]
     cur_ver = override_to_ver or str(app_info.get("installed_version") or "?")
@@ -1494,9 +1625,15 @@ def prepare_compiler_patch_sandbox(
     )
     cur_snap = override_cur_snap if override_cur_snap is not None else get_raw_cli_commands_snapshot()
     cmd_diff = compute_solidcraft_command_diff(prev_snap, cur_snap, from_ver, cur_ver)
-    cli_schemas = _extract_cli_command_schemas(cur_snap, cmd_diff)
+    cli_schemas = _extract_cli_command_schemas(cur_snap, cmd_diff, max_commands=40, max_chars_per_schema=1800)
 
-    excerpt = _build_compiler_context_excerpt(src_text)
+    excerpt = _build_compiler_context_excerpt(src_text, context_window=ctx_win)
+    catalog_ref = ""
+    if ctx_win >= 128_000:
+        cat_path = _repo_root() / "src" / "compiler" / "solidcraft_catalog.py"
+        if cat_path.exists():
+            catalog_ref = cat_path.read_text(encoding="utf-8")[:12000]
+
     notes = (
         override_notes
         if override_notes is not None
@@ -1504,7 +1641,7 @@ def prepare_compiler_patch_sandbox(
     )
     if not notes:
         notes = _strip_download_boilerplate(str(app_info.get("release_notes") or ""))
-    notes = notes[:9000]
+    notes = notes[: (20000 if ctx_win >= 128_000 else 9000)]
 
     task_instruction = override_instruction or (
         "Propón SOLO si es necesario edits `{target, replacement}` verbatim sobre `semantic_cad_compiler.py` "
@@ -1512,6 +1649,12 @@ def prepare_compiler_patch_sandbox(
         "Si el compilador actual ya aprovecha lo relevante y es compatible, devuelve `compatible_without_changes: true` y `edits: []`."
     )
 
+    catalog_section = (
+        f"REFERENCIA `src/compiler/solidcraft_catalog.py`:\n```python\n{catalog_ref}\n```\n\n"
+        if catalog_ref
+        else ""
+    )
+    comp_label = "ARCHIVO COMPLETO" if ctx_win >= 64_000 else "EXTRACTO"
     base_prompt = (
         f"SolidCraft transición: v{from_ver} -> v{cur_ver}.\n"
         f"Comandos nuevos: {json.dumps(cmd_diff.added_commands, ensure_ascii=False)}.\n"
@@ -1520,7 +1663,8 @@ def prepare_compiler_patch_sandbox(
         f"ESQUEMAS REALES `params` DEL CLI SOLIDCRAFT v{cur_ver} (NO INVENTES PARÁMETROS FUERA DE ESTOS):\n"
         f"{json.dumps(cli_schemas, indent=2, ensure_ascii=False)}\n\n"
         f"NOTAS DE VERSIÓN ACUMULADAS:\n{notes}\n\n"
-        f"EXTRACTO `src/compiler/semantic_cad_compiler.py` (incluye modelos Pydantic y pipeline):\n```python\n{excerpt}\n```\n\n"
+        f"{catalog_section}"
+        f"{comp_label} `src/compiler/semantic_cad_compiler.py`:\n```python\n{excerpt}\n```\n\n"
         f"{task_instruction}\n"
         "REGLAS ESTRICTAS:\n"
         "- Cada `edit.target` debe aparecer verbatim exactamente 1 vez en `semantic_cad_compiler.py`.\n"
@@ -1557,13 +1701,16 @@ def prepare_compiler_patch_sandbox(
                 ),
                 "temperature": 0.1,
             }
-            if think_lvl:
-                try:
-                    import inspect
-                    if "thinking_level" in inspect.signature(prov.generate_structured).parameters:
-                        kw["thinking_level"] = think_lvl
-                except Exception:
-                    pass
+            try:
+                import inspect
+
+                sig_params = inspect.signature(prov.generate_structured).parameters
+                if "max_tokens" in sig_params:
+                    kw["max_tokens"] = 16384
+                if think_lvl and "thinking_level" in sig_params:
+                    kw["thinking_level"] = think_lvl
+            except Exception:
+                pass
             return prov.generate_structured(**kw)
 
         if model_id and str(model_id).strip():
@@ -1656,10 +1803,20 @@ def prepare_compiler_patch_sandbox(
         )
 
     assert proposal is not None
+    est_in_tok, est_out_tok = _estimate_compiler_patch_tokens()
+    est_cost_usd = float(
+        provider_registry.estimate_call_cost_usd(
+            used_ai,
+            prompt_tokens=est_in_tok,
+            completion_tokens=est_out_tok,
+        )
+    )
     meta = {
         "app_id": app_id,
         "installed_version": cur_ver,
         "motor_ia_usado": used_ai,
+        "context_window_used": ctx_win,
+        "estimated_cost_usd": est_cost_usd,
         "compatible_without_changes": bool(proposal.compatible_without_changes) and not bool(proposal.edits),
         "resumen_tecnico": proposal.resumen_tecnico,
         "edits_total": len(proposal.edits or []),

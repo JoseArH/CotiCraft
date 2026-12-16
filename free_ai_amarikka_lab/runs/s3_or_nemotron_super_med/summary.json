@@ -1,0 +1,13 @@
+{
+  "run_id": "s3_or_nemotron_super_med",
+  "mode": "v4_direct",
+  "stage1_model": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+  "stage1_thinking": "medium",
+  "stage3_model": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+  "stage3_thinking": "low",
+  "stage1_ok": false,
+  "compile_ok": false,
+  "audit_passes": [],
+  "failure_mode": "stage1:reasoning_only_no_json",
+  "stage1_error": "ValueError: Reasoning-only output with no JSON object"
+}

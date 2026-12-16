@@ -1,0 +1,180 @@
+{
+  "part_name": "Advanced Sheet Metal Enclosure",
+  "material_name": "Acero",
+  "familia_pieza": "chapa_metalica",
+  "que_estoy_viendo": "Enclosure de chapa metálica con pestañas perforadas, rejillas y orejetas de fijación",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 5.0,
+  "bend_radius_mm": 5.0,
+  "k_factor": 0.4,
+  "relief_shape": "rectangular",
+  "relief_width_mm": 5.0,
+  "relief_depth_mm": 5.0,
+  "base_polygon_xy": [
+    [
+      -400.0,
+      -300.0
+    ],
+    [
+      400.0,
+      -300.0
+    ],
+    [
+      400.0,
+      300.0
+    ],
+    [
+      -400.0,
+      300.0
+    ]
+  ],
+  "base_corner_fillets": [
+    {
+      "near_xy": [
+        -400.0,
+        -300.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        400.0,
+        -300.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        400.0,
+        300.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        -400.0,
+        300.0
+      ],
+      "radius_mm": 5.0
+    }
+  ],
+  "base_cutouts": [],
+  "flanges": [
+    {
+      "name": "pared_frontal",
+      "edge_hints_xyz": [
+        [
+          0.0,
+          -300.0,
+          5.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 350.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "pared_trasera",
+      "edge_hints_xyz": [
+        [
+          0.0,
+          300.0,
+          5.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 350.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "pared_izquierda",
+      "edge_hints_xyz": [
+        [
+          -400.0,
+          0.0,
+          5.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 350.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "pared_derecha",
+      "edge_hints_xyz": [
+        [
+          400.0,
+          0.0,
+          5.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 350.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    }
+  ],
+  "interior_folds": [],
+  "jogs": [],
+  "freeform_commands": [],
+  "notes": [
+    "All dimensions in MM",
+    "Thickness T = 5mm",
+    "Inner Bend Radius R = 5mm"
+  ]
+}

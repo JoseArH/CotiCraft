@@ -34,11 +34,14 @@ class AnthropicProvider(BaseAIProvider):
             if usage:
                 in_tok = int(getattr(usage, "input_tokens", 0) or 0)
                 out_tok = int(getattr(usage, "output_tokens", 0) or 0)
+                cached_tok = int(getattr(usage, "cache_read_input_tokens", 0) or 0)
+                total_in_tok = in_tok + cached_tok
                 quota_tracker.record_success(
                     self.tracking_id,
-                    prompt_tokens=in_tok,
+                    prompt_tokens=total_in_tok,
                     completion_tokens=out_tok,
-                    total_tokens=in_tok + out_tok,
+                    total_tokens=total_in_tok + out_tok,
+                    cached_tokens=cached_tok,
                 )
             else:
                 quota_tracker.record_success(self.tracking_id)

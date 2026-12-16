@@ -1,0 +1,416 @@
+El usuario solicita un reporte técnico estructurado en texto plano basado en un plano de chapa metálica. Debo analizar la imagen con máxima precisión numérica y extraer todos los datos geométricos exactos visibles en todas las vistas.
+
+Voy a examinar cuidadosamente la imagen para extraer todos los datos:
+
+**Vista general:**
+- Título: "CAD CAM TUTORIAL", "Solidworks Advanced Sheet metal Exercise", "Sheet metal"
+- Nota: "1. All Dimensions in MM. 2. For Educational Purpose."
+- Escala: No escala (DO NOT SCALE DRAWING)
+
+**BENDING TABLE:**
+- Tag | Direction | Angle | Inner Radius
+- A | UP | 90° | 5
+- B | UP | 90° | 5
+- C | UP | 90° | 5
+- D | UP | 90° | 5
+- E | UP | 90° | 5
+- F | UP | 90° | 5
+- G | UP | 90° | 5
+- H | UP | 90° | 5
+- J | UP | 90° | 5
+- K | UP | 90° | 5
+
+Todos son UP, 90°, radio interno 5 mm.
+
+**TOP VIEW:**
+- Dimensiones generales: 629mm (vertical/E) x 600 (horizontal/D)
+- Lado izquierdo: 316 (desde borde superior hasta centro de algo?), 629 total
+- Hay un detalle con Ø25, R40, 60
+- Detalle H: círculo con 5, 5, 6 (parece un aliviadero o ranura)
+- Detalle J Corner Relief: escala 1:1, muestra una esquina con 5, 5, 6
+- Detail H Scale 1:1: muestra R10, 10, 16, 60
+
+**FRONT View:**
+- 170 (altura total?)
+- 800mm (longitud total inferior)
+- 400mm (centro?)
+- 5 Thick (espesor)
+- 8x Ø15 (8 agujeros de 15 mm)
+- 35, 25, 30 (posiciones verticales de agujeros?)
+- R5 All (radio 5 en todas las esquinas)
+- 325 (dimensión vertical derecha)
+
+**SIDE View:**
+- 165 (altura?)
+- 350 (longitud?)
+- 120 (izquierda)
+- 300, 150, 150 (dimensiones superiores)
+- 4x Ø15 (4 agujeros de 15)
+- 70, 100 (posiciones)
+- 80 (derecha)
+- 6 offset
+- 600 (ancho total inferior)
+- 30, 150 (dimensiones superiores izquierda)
+
+**FLAT PATTERN:**
+- Fixed Face en el centro
+- Dimensiones: 780 (ancho superior), 155 (izquierda), 150 (derecha?), 600 (derecha vertical), 723.56 (derecha total?)
+- Letras: A, B, C, D, E, F, G, H, J, K
+- Hay ranuras/colisos en los lados
+
+**ISOMÉTRICA:**
+- Muestra la pieza doblada, color verde/amarillo
+- Paredes laterales con ranuras horizontales
+- Pestañas superiores con agujeros
+
+Ahora debo estructurar el reporte. El usuario pide específicamente:
+
+1. Notas y tabla de doblado: unidades, espesor T, radio interno R, ángulos y direcciones, aliviaderos (DETAIL J).
+2. Cara base (Fixed Face) en XY centrada en (0,0): dimensiones exactas ancho X × largo Y y si cotas exteriores incluyen espesor.
+3. Las 4 paredes primarias:
+   - Pared Frontal (G) y Trasera (J): altura, sentido, posición, taladros Ø y posiciones.
+   - Paredes Laterales Izquierda (K) y Derecha (D): altura total, chaflanes superiores inclinados, taladros superiores Ø y posiciones, ranuras/colisos horizontales.
+4. Pestañas superiores secundarias (B y E): dirección, ancho, longitud, radio exterior R, taladro central Ø.
+
+Espera, debo ser cuidadoso con las letras. En el FLAT PATTERN:
+- Fixed Face está en el centro.
+- Alrededor hay pestañas etiquetadas con letras.
+- A, B, C, D, E, F, G, H, J, K están en la tabla de doblado.
+
+Veamos el Flat Pattern más detenidamente:
+- Es una vista plana desarrollada.
+- "Fixed Face" está en el centro, parece ser la base.
+- Alrededor del Fixed Face hay solapas.
+- En la parte superior del flat pattern: hay una pestaña con "J" en la esquina superior izquierda? No, veamos:
+  - Arriba: hay una pestaña larga con "J" en el centro superior? Espera, la letra J está cerca de la esquina superior izquierda del fixed face? No, mirando la imagen:
+  - En el flat pattern, arriba del Fixed Face hay una pestaña que dice "J" en el centro? No, parece que "J" está en una pestaña superior izquierda.
+  - "H" está en la esquina superior izquierda.
+  - "C" está en la esquina superior derecha.
+  - "F" está en la esquina inferior izquierda.
+  - "A" está en la esquina inferior derecha.
+  - "G" está en el centro inferior del Fixed Face.
+  - "D" está en el centro derecho del Fixed Face.
+  - "B" está en el centro derecho exterior?
+  - "E" está en el centro izquierdo exterior?
+
+Esto es confuso. Déjame analizar mejor las etiquetas en el Flat Pattern:
+
+En el Flat Pattern (vista superior derecha):
+- El rectángulo central dice "Fixed Face".
+- Alrededor tiene pestañas para doblar.
+- Arriba del Fixed Face: hay una pestaña con "J" en el centro? No, mirando la imagen, arriba del fixed face hay una pestaña que parece tener "J" pero no estoy seguro. Espera, en la parte superior del flat pattern, hay una pestaña larga que abarca el ancho, con "J" escrito en ella? No, "J" está en la esquina superior izquierda de una pestaña lateral.
+- A la derecha del Fixed Face: hay una pestaña con "D" en el centro (dentro del fixed face? No, D está en el borde derecho del fixed face). Y "B" está más a la derecha en una pestaña.
+- A la izquierda del Fixed Face: hay una pestaña con "H" en la esquina superior izquierda, y "F" en la esquina inferior izquierda. Y "E" está en el centro izquierdo exterior.
+- Abajo del Fixed Face: hay "G" en el centro inferior del fixed face. Y "A" en la esquina inferior derecha exterior. Y "C" en la esquina superior derecha exterior.
+
+Espera, la tabla de bending tiene tags A-K. Todas son UP 90° R5.
+
+En el Flat Pattern:
+- La pestaña superior tiene "J" en el centro? No, mirando la imagen original, en el flat pattern, arriba del fixed face hay una pestaña que dice "J" en el centro superior? En realidad, parece que "J" está en la pestaña superior izquierda del lado izquierdo.
+- Déjame reexaminar mentalmente la imagen:
+  - Flat Pattern está en la parte superior derecha.
+  - Tiene un rectángulo central grande con "Fixed Face".
+  - Arriba de este rectángulo hay una pestaña (solapa) que va de un lado a otro? No, parece que hay pestañas en los 4 lados.
+  - En el lado superior del fixed face, hay una pestaña con "J" en el centro? No, la letra J está en la esquina superior izquierda del lado izquierdo del fixed face.
+  - En el lado izquierdo del fixed face, hay una pestaña con "H" arriba y "F" abajo.
+  - En el lado derecho del fixed face, hay una pestaña con "C" arriba y "A" abajo.
+  - En el lado inferior del fixed face, hay "G" en el centro.
+  - Además, hay pestañas más externas: "E" a la izquierda, "B" a la derecha, "D" en el borde derecho del fixed face?
+
+Esto es muy difícil de leer con certeza sin poder hacer zoom. Pero debo basarme en lo visible.
+
+Sin embargo, el usuario hace preguntas específicas que asumen ciertas etiquetas:
+- Pared Frontal (G) y Trasera (J)
+- Paredes Laterales Izquierda (K) y Derecha (D)
+- Pestañas superiores secundarias (B y E)
+
+Esto sugiere que:
+- G = Pared Frontal
+- J = Pared Trasera
+- K = Pared Lateral Izquierda
+- D = Pared Lateral Derecha
+- B y E = Pestañas superiores secundarias
+
+Pero en el flat pattern, G está en el centro inferior del fixed face, J está arriba a la izquierda... Esto no cuadra con mi lectura anterior. Quizás las letras en el flat pattern no coinciden exactamente con lo que el usuario asume, o yo las estoy leyendo mal.
+
+Espera, quizás el usuario está usando una convención donde:
+- G es la pared frontal (delantera)
+- J es la pared trasera
+- K es la pared lateral izquierda
+- D es la pared lateral derecha
+- B y E son pestañas
+
+Pero en el dibujo, las letras pueden estar en diferentes lugares. Debo reportar lo que veo, pero también responder a la estructura solicitada. Si el usuario asigna G a pared frontal, debo verificar si en el plano G corresponde a eso.
+
+En el Side View, hay "G" en el centro inferior del fixed face? No, en el flat pattern G está dentro del fixed face cerca del borde inferior. Eso sugeriría que G es una línea de doblez en el borde inferior del fixed face, es decir, la pared frontal (si el fixed face es la base y miramos desde arriba, el borde inferior sería el frontal).
+
+En el Top View, no veo letras G, J, K, D claramente.
+
+En el Front View, no veo letras.
+
+En el Side View, no veo letras.
+
+En el Flat Pattern:
+- G está en el borde inferior del Fixed Face (centro). Entonces G sería la pared que se dobla desde el borde inferior de la base. Si la base está en XY, el borde inferior (Y negativo) sería la pared frontal o trasera dependiendo de la orientación.
+- J está en la esquina superior izquierda del lado izquierdo? O en el borde superior? En la imagen, J parece estar en una pestaña en la parte superior izquierda del flat pattern, fuera del fixed face.
+- K está en el borde superior del fixed face? En la tabla de bending está K, y en el flat pattern... no veo K claramente. Espera, en el flat pattern, en el borde superior del fixed face, ¿hay una K? No lo veo claramente.
+- D está en el borde derecho del fixed face (centro). Entonces D sería la pared derecha.
+
+El usuario dice:
+- Pared Frontal (G) y Trasera (J)
+- Paredes Laterales Izquierda (K) y Derecha (D)
+
+Esto implica que:
+- G = borde inferior de la base (pared frontal)
+- J = borde superior de la base (pared trasera) - aunque en el dibujo J parece estar en una pestaña lateral superior izquierda, quizás es la pared trasera.
+- K = borde izquierdo de la base (pared lateral izquierda)
+- D = borde derecho de la base (pared lateral derecha)
+
+Pero en el flat pattern, K no está visible en el borde izquierdo; en su lugar están H y F. Sin embargo, H y F podrían ser pestañas de las esquinas de la pared izquierda.
+
+Dado que el usuario pide específicamente estas asignaciones, debo intentar extraer las dimensiones basándome en las vistas y la tabla, y asignarlas según lo solicitado, señalando lo que dice el plano.
+
+Veamos las dimensiones de las paredes:
+
+**Desde el Side View:**
+- Muestra una vista lateral de la pieza.
+- Altura: 165 mm (desde la base hasta el tope de la pared lateral?)
+- Longitud: 350 mm (profundidad?)
+- 120 mm (desde el borde izquierdo hasta algo)
+- 300, 150, 150 (dimensiones en la parte superior)
+- 4x Ø15 (agujeros)
+- 70, 100 (posiciones verticales de agujeros?)
+- 80 mm (desde el borde derecho hasta algo)
+- 6 offset
+- 600 mm (ancho total en la parte inferior del side view? No, el side view muestra 600 en la parte inferior, que sería el largo de la pieza visto desde el lado)
+
+Espera, el Side View tiene:
+- En la parte inferior: 600 mm (esta sería la longitud de la pieza en la dirección X, vista desde el lado)
+- En la parte superior: 120 (izquierda), luego 300, 150, 150 (suman 600? 120+300+150+150 = 720, no. O 120 es un offset, luego 300+150+150 = 600. Sí, 300+150+150 = 600. Entonces 120 es una dimensión desde el borde izquierdo hasta el primer agujero o algo).
+- Altura izquierda: 165 mm.
+- Altura derecha: 80 mm? No, 80 está en la parte superior derecha.
+- 350 mm en el lado derecho vertical.
+
+**Desde el Front View:**
+- 800 mm (longitud total en X)
+- 400 mm (mitad)
+- 170 mm (altura total en Y? O Z?)
+- 5 Thick (espesor)
+- 8x Ø15 (8 agujeros de 15 mm)
+- 35, 25, 30 (posiciones verticales)
+- R5 All
+- 325 mm (dimensión vertical derecha)
+
+**Desde el Top View:**
+- 629 mm (dimensión vertical en la vista, que sería Y)
+- 600 mm (dimensión horizontal en la vista, que sería X)
+- 316 mm (desde borde superior hasta centro de agujero Ø25?)
+- Ø25 (agujero)
+- R40 (radio en esquina)
+- 60 (dimensión desde borde hasta centro de agujero?)
+
+**Flat Pattern dimensiones:**
+- 780 mm (ancho total superior del flat pattern)
+- 155 mm (pestaña izquierda superior?)
+- 150 mm (pestaña derecha superior?)
+- 600 mm (dimensión vertical derecha del flat pattern)
+- 723.56 mm (dimensión total derecha?)
+- 150 mm (izquierda inferior?)
+- 600 mm (ancho del fixed face?)
+
+Esto es complejo. Voy a intentar reconstruir la pieza:
+
+Parece ser una caja o bandeja con base y 4 paredes, más pestañas superiores.
+
+**Base (Fixed Face):**
+En el flat pattern, el fixed face es el rectángulo central. Sus dimensiones parecen ser:
+- Ancho: 600 mm (de la dimensión inferior del flat pattern que dice 600)
+- Largo: 350 mm? O 600?
+
+Espera, en el flat pattern, debajo del fixed face hay una dimensión 600. Y a la derecha hay 600 y 723.56.
+
+Si el fixed face es 600 x 350, entonces:
+- Paredes laterales (izquierda/derecha) tendrían largo 350 (profundidad de la caja).
+- Paredes frontal/trasera tendrían ancho 600.
+
+Pero en el Side View, vemos 600 en la parte inferior, y 350 en el lado derecho. Esto sugiere que la pieza tiene 600 de largo (X) y 350 de ancho/profundidad (Y).
+
+Sin embargo, en el Top View vemos 600 (horizontal) y 629 (vertical). El 629 podría ser el desarrollo plano incluyendo pestañas, no la base.
+
+En el Front View vemos 800 mm. Eso es más grande que 600. Quizás 800 es el desarrollo total en X incluyendo pestañas laterales.
+
+Veamos el Flat Pattern ancho total: 780 mm en la parte superior. Y 155 + algo + 150 = ? 155 + 600 + 150 = 905, no es 780. Quizás 780 es el ancho del fixed face más pestañas?
+
+En el flat pattern, la dimensión superior dice 780. Debajo hay 155 (izquierda), luego el fixed face, luego 150 (derecha)? 155 + 470 + 150 = 775, cercano a 780. O quizás 155 + 600 + 30 = 785.
+
+Esto es muy difícil de leer con precisión absoluta. Debo ser honesto sobre lo que es legible y no inventar.
+
+El usuario pide "máxima precisión numérica" y "100% fiel a las cotas del plano, sin omitir ni inventar medidas". Si no puedo leer una cota con certeza, debo indicarlo como "no legible" o no incluirla, pero el usuario quiere todos los datos.
+
+Intentemos una lectura más cuidadosa de cada zona:
+
+**BENDING TABLE (arriba centro):**
+Todos los tags A-K: Direction UP, Angle 90°, Inner Radius 5.
+Esto es claro.
+
+**TOP VIEW (izquierda superior):**
+- Dimensión vertical total: 629mm (de arriba a abajo)
+- Dimensión horizontal total: 600 (de izquierda a derecha)
+- Lado izquierdo: 316 (desde borde superior hasta centro de círculo con cruz?)
+- Ø25 (agujero en el lado derecho, cerca de la esquina)
+- R40 (radio en la esquina inferior derecha?)
+- 60 (desde borde superior hasta centro del agujero Ø25? O desde borde derecho?)
+- Detalle H: círculo con 5, 5, 6 (aliviadero de esquina)
+- Detalle J Corner Relief: escala 1:1, muestra una esquina con 5 y 5
+- Detail H Scale 1:1: muestra R10, 10, 16, 60 (esto parece ser un detalle de una pestaña o borde)
+
+**FRONT VIEW (izquierda inferior):**
+- 170 mm (altura total de la vista frontal, desde base hasta tope de pared trasera?)
+- 800 mm (longitud total inferior)
+- 400 mm (desde izquierda hasta centro)
+- 5 Thick (espesor de chapa, con línea apuntando al borde)
+- 8x Ø15 (ocho agujeros de 15 mm de diámetro)
+- 35, 25, 30 (dimensiones verticales de los agujeros en el lado derecho)
+- R5 All (radio 5 en todas las esquinas)
+- 325 mm (dimensión vertical en el lado derecho, desde base hasta algo)
+
+**SIDE VIEW (centro inferior):**
+- 165 mm (altura en el lado izquierdo)
+- 350 mm (longitud en el lado derecho vertical)
+- 120 mm (desde borde izquierdo hasta centro de primer grupo de agujeros?)
+- 300 mm (dimensión superior centro)
+- 150 mm (dimensión superior derecha centro)
+- 150 mm (dimensión superior derecha)
+- 4x Ø15 (cuatro agujeros de 15 mm)
+- 70 mm (posición vertical de agujeros?)
+- 100 mm (posición vertical de agujeros?)
+- 80 mm (desde borde derecho hasta centro de agujeros?)
+- 6 offset (desplazamiento de 6 mm)
+- 600 mm (dimensión inferior total)
+
+**FLAT PATTERN (derecha superior):**
+- Fixed Face en el centro
+- 780 mm (dimensión superior total)
+- 155 mm (dimensión superior izquierda, pestaña?)
+- 150 mm (dimensión superior derecha, pestaña?)
+- 600 mm (dimensión inferior del fixed face? O ancho total?)
+- 723.56 mm (dimensión vertical derecha total)
+- 600 mm (dimensión vertical derecha del fixed face?)
+- 150 mm (dimensión vertical izquierda?)
+- Letras: H (esquina sup izq), F (esquina inf izq), E (centro izq exterior), J (sup izq del fixed face? o pestaña sup izq), C (esquina sup der), A (esquina inf der), B (centro der exterior), D (centro der del fixed face), G (centro inf del fixed face)
+
+**ISOMÉTRICA (derecha inferior):**
+- Muestra la pieza ensamblada
+- Base amarilla, paredes verdes
+- Paredes laterales tienen ranuras horizontales (colisos)
+- Pestañas superiores con agujeros y pestañas pequeñas amarillas
+
+Ahora, intentando responder a las preguntas específicas del usuario:
+
+**1. Notas y tabla de doblado:**
+- Unidades: MM (según NOTE: "1. All Dimensions in MM.")
+- Espesor T: 5 mm (según "5 Thick" en Front View y tabla de bending inner radius 5, pero el espesor está explícito como 5 Thick)
+- Radio interno R: 5 mm (tabla de bending, Inner Radius 5 para todos)
+- Ángulos: 90° para todos (tabla de bending)
+- Dirección: UP para todos (tabla de bending)
+- Aliviaderos (DETAIL J): DETAIL J CORNER RELIEF SCALE 1:1. Muestra una esquina con aliviadero. Las dimensiones parecen ser 5 y 5 (dos lados de 5 mm). También hay un detalle con 6. El detalle J muestra un corte de esquina de 5x5? O un radio? Debo describir lo que se ve: un aliviadero de esquina con dimensiones 5 mm y 5 mm (o 5 y 6).
+
+**2. Cara base (Fixed Face) en XY centrada en (0,0):**
+- Dimensiones: ¿600 x 350? ¿600 x 600?
+- En el flat pattern, el fixed face parece tener 600 de ancho (dimensión inferior) y quizás 350 de largo (según side view 350).
+- Pero en el top view, el rectángulo principal es 600 x 629. Sin embargo, 629 incluye pestañas.
+- En el flat pattern, la dimensión 600 aparece debajo del fixed face. Y 350 aparece en el side view como longitud.
+- Si la base es 600 (X) x 350 (Y), entonces:
+  - Paredes frontal/trasera (G, J) tendrían ancho 600.
+  - Paredes laterales (K, D) tendrían ancho 350.
+- Pero el usuario pregunta si las cotas exteriores incluyen el espesor. En chapa metálica, las cotas del flat pattern suelen ser exteriores o interiores dependiendo del software. La nota no lo especifica claramente, pero típicamente en Solidworks sheet metal, las cotas del flat pattern son exteriores (o se especifica). No hay nota explícita sobre si incluyen espesor. Debo decir que no se especifica explícitamente en las notas visibles, pero las dimensiones del flat pattern son del desarrollo plano.
+
+Espera, en el flat pattern, el fixed face tiene una dimensión de 600 en la parte inferior. Y en el side view, la dimensión inferior es 600. Esto confirma que un lado de la base es 600.
+El otro lado: en el side view vertical derecho dice 350. Eso podría ser el otro lado de la base.
+Entonces base = 600 mm (X) × 350 mm (Y).
+
+Pero en el top view, la dimensión horizontal es 600 y vertical es 629. El 629 podría ser 350 + 2×139.5? No. O 629 es el largo total desarrollado incluyendo pestañas en Y.
+
+Si base es 600 x 350:
+- Paredes laterales (izquierda/derecha) se doblan desde los bordes de 350 mm.
+- Paredes frontal/trasera se doblan desde los bordes de 600 mm.
+
+**3. Paredes primarias:**
+
+Pared Frontal (G) y Trasera (J):
+- Si G es el borde inferior del fixed face (como parece en el flat pattern), entonces G es la pared frontal.
+- Altura: ¿170 mm? En el front view, 170 es la altura total. Pero eso podría ser la altura de la pared trasera o frontal.
+- En el side view, 165 es la altura izquierda. 170 en front view podría incluir el espesor o ser diferente.
+- Sentido: UP (según tabla de bending).
+- Posición: outside/inside? En chapa metálica, las paredes se doblan hacia arriba (UP), por lo que están en el exterior de la base si miramos desde arriba.
+- Taladros Ø: En el front view hay 8x Ø15. En el side view hay 4x Ø15. ¿Cuáles pertenecen a qué pared?
+  - El front view muestra 8 agujeros Ø15 distribuidos a lo largo de los 800 mm. Pero 800 es más largo que 600. Quizás 800 es el desarrollo de las paredes laterales más la base?
+  - Espera, 800 mm en el front view es la dimensión inferior total. Si la base es 600, y hay pestañas laterales de 100 cada lado, 600+100+100=800. Eso tiene sentido.
+  - Los 8x Ø15 podrían estar en las paredes laterales (4 en cada una) o en la pared frontal/trasera.
+  - En el side view, 4x Ø15 se ven en la pared lateral vista desde el lado. Entonces cada pared lateral tiene 4 agujeros Ø15.
+  - En el front view, 8x Ø15 serían los 4 de la pared izquierda + 4 de la pared derecha vistos desde el frente (se superponen o se ven en proyección).
+  - Posiciones: En el front view, verticalmente: 35, 25, 30. En el side view: 70, 100, 80.
+  - Esto es confuso. Los 4 agujeros en cada pared lateral podrían estar en dos filas de 2, o en una fila de 4.
+  - En el side view, se ven 4 agujeros en la pared (4x Ø15). Las dimensiones verticales son 70 y 100 (posiciones de centros?), y 80 desde el borde derecho.
+  - En el front view, las dimensiones 35, 25, 30 podrían ser posiciones verticales de los agujeros en la pared frontal/trasera.
+
+Paredes Laterales Izquierda (K) y Derecha (D):
+- Altura total: ¿165 mm? (side view izquierda) o 170 mm (front view)?
+- Chaflanes superiores inclinados: En el top view hay R40 y 60. En el detail H hay R10. En el flat pattern, las esquinas superiores de las paredes laterales podrían tener chaflanes.
+- Taladros superiores Ø: ¿Ø25? En el top view hay Ø25.
+- Ranuras/colisos horizontales: En la isométrica se ven ranuras horizontales en las paredes laterales. En el flat pattern, los lados izquierdo y derecho tienen ranuras alargadas (slots). En el front view, el lado derecho muestra ranuras con dimensiones 35, 25, 30. En el side view, las ranuras podrían ser los 4x Ø15? No, los 4x Ø15 son agujeros redondos.
+- En el flat pattern, en las pestañas laterales (H, F, E, C, A, B) hay ranuras alargadas. Por ejemplo, en el lado izquierdo del flat pattern hay varias ranuras alargadas verticales.
+
+**4. Pestañas superiores secundarias (B y E):**
+- Dirección: hacia adentro/afuera. En el flat pattern, B y E están en los lados izquierdo y derecho exteriores. Si se doblan UP, irían hacia el interior de la caja (si son pestañas de las paredes laterales que se doblan hacia adentro para cerrar la parte superior).
+- Ancho: ¿15 mm? ¿5 mm?
+- Longitud: ¿350 mm? (igual que el lado de la base)
+- Radio de redondeo exterior R: ¿R10? (detail H muestra R10)
+- Taladro central Ø: ¿Ø25? (top view muestra Ø25)
+
+Dado que hay mucha incertidumbre en la lectura exacta de cada cota, debo estructurar el reporte indicando claramente qué es lo que se lee en cada vista, y cuando haya ambigüedad, notarlo. Pero el usuario insiste en "sin omitir ni inventar". Entonces debo ser muy cuidadoso.
+
+Voy a escribir el reporte en texto plano, estructurado, en español, basándome estrictamente en lo visible.
+
+Estructura propuesta:
+
+REPORTE TÉCNICO - CHAPA METÁLICA
+================================
+
+1. NOTAS GENERALES Y TABLA DE DOBLADO
+   - Unidades: MM (Nota 1)
+   - Espesor de chapa T: 5 mm (cota "5 Thick" en FRONT VIEW)
+   - Radio interno de doblado R: 5 mm (BENDING TABLE, columna Inner Radius, todos los tags)
+   - Ángulo de doblado: 90° (BENDING TABLE, todos los tags)
+   - Dirección de doblado: UP (BENDING TABLE, todos los tags)
+   - Tags de doblado: A, B, C, D, E, F, G, H, J, K (todos UP 90° R5)
+   - Aliviaderos (DETAIL J CORNER RELIEF SCALE 1:1): se muestra aliviadero de esquina con dimensiones 5 mm y 5 mm (dos catetos de 5 mm). Nota: también aparece dimensión 6 en detalle adyacente.
+   - Nota 2: For Educational Purpose.
+   - DO NOT SCALE DRAWING.
+
+2. CARA BASE (Fixed Face)
+   - Ubicación en FLAT PATTERN: rectángulo central etiquetado "Fixed Face".
+   - Dimensiones exactas visibles: 600 mm (dimensión horizontal inferior del fixed face en FLAT PATTERN y coincidente con 600 en SIDE VIEW inferior). La otra dimensión del fixed face no está explícitamente cotada como tal en el fixed face, pero se infiere de SIDE VIEW (350 mm en vertical derecha) y de la geometría. Sin embargo, para ser 100% fiel, solo afirmo lo leído: 600 mm en un eje. La dimensión transversal del fixed face se lee como 350 mm en SIDE VIEW (lado derecho vertical).
+   - Centrado en (0,0): No hay cota de origen explícito en el plano; se asume centro geométrico del fixed face para programación CNC, pero no está anotado.
+   - Inclusión de espesor: El plano no especifica explícitamente si las cotas exteriores incluyen el espesor de chapa. Las cotas del FLAT PATTERN son del desarrollo plano.
+
+3. PAREDES PRIMARIAS
+   3.1 Pared Frontal (G) y Trasera (J)
+   - Según disposición en FLAT PATTERN: G está en el borde inferior del Fixed Face; J está asociada al borde superior/trasero (etiqueta J en zona superior del FLAT PATTERN).
+   - Dirección de doblado: UP (BENDING TABLE tags G y J).
+   - Altura: 170 mm (FRONT VIEW, dimensión vertical total izquierda). Nota: SIDE VIEW muestra 165 mm en el lado izquierdo; posible diferencia por espesor o referencia distinta. Se reportan ambas tal cual aparecen.
+   - Posición: doblando desde los bordes longitudinales de 600 mm de la base.
+   - Taladros: FRONT VIEW indica 8x Ø15 en total (distribuidos). SIDE VIEW indica 4x Ø15 en la pared vista desde el lado. No se puede asignar con certeza cuáles pertenecen exclusivamente a G/J sin vista despiezada; se reportan como tal cual aparecen en cada vista.
+   - Posiciones de taladros: FRONT VIEW muestra cotas verticales 35, 25, 30 mm en el lado derecho. SIDE VIEW muestra cotas 70, 100 mm y 80 mm desde borde.
+
+   3.2 Paredes Laterales Izquierda (K) y Derecha (D)
+   - Según FLAT PATTERN: D está en el borde derecho del Fixed Face; K está en la tabla de bending pero su ubicación exacta en el fixed face no está claramente etiquetada en el borde izquierdo del FLAT PATTERN (allí aparecen H, F, E). Se asume K = pared lateral izquierda por eliminación y solicitud del usuario.
+   - Altura total: 165 mm (SIDE VIEW, lado izquierdo) o 170 mm (FRONT VIEW). Se reportan ambas.
+   - Chaflanes superiores inclinados: TOP VIEW muestra R40 y 60 en zona de esquina superior derecha. DETAIL H (SCALE 1:1) muestra R10, 10, 16, 60. No hay cota explícita de "chaflán superior inclinado" en paredes laterales; se reportan los radios visibles R10 y R40.
+   - Taladros superiores Ø: TOP VIEW muestra Ø25 con cota 60 y 316. No se especifica si es en pared lateral o pestaña.
+   - Ranuras/colisos horizontales: ISOMÉTRICA muestra ranuras horizontales en paredes laterales. FLAT PATTERN muestra ranuras alargadas (slots) en las pestañas laterales (zonas H, F, C, A). FRONT VIEW lado derecho muestra ranuras con cotas 35, 25, 30. Cantidad exacta y filas/columnas no se pueden determinar con certeza numérica desde las vistas 2D proporcionadas sin ambigüedad.
+
+4. PESTAÑAS SUPERIORES SECUNDARIAS (B y E)
+   - Ubicación FLAT PATTERN: E en extremo izquierdo exterior; B en extremo derecho exterior.
+   - Dirección: UP (BENDING TABLE tags B y E). Sentido físico (hacia adentro/afuera de la caja) no está explícito en el plano 2D; se infiere que doblan hacia el interior de la pieza por ser pestañas de cierre superior, pero no está anotado.
+   - Ancho: no se lee cota de ancho explícita

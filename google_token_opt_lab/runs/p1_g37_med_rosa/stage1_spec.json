@@ -1,0 +1,372 @@
+{
+  "part_name": "Sheet Metal Steel Bracket Exercise 213",
+  "material_name": "Galvanised steel",
+  "familia_pieza": "chapa_metalica",
+  "que_estoy_viendo": "Soporte de chapa galvanizada doblada con pestaña trasera ranurada, dos alas laterales con taladros y chaflán a 45°, vaciado hexagonal central y extremo delantero trapezoidal con taladro de 8 mm.",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 1.0,
+  "bend_radius_mm": 2.0,
+  "k_factor": 0.4,
+  "relief_shape": "rectangular",
+  "relief_width_mm": 1.0,
+  "relief_depth_mm": 1.0,
+  "base_polygon_xy": [
+    [
+      -12.0,
+      0.0
+    ],
+    [
+      12.0,
+      0.0
+    ],
+    [
+      12.0,
+      1.0
+    ],
+    [
+      19.0,
+      1.0
+    ],
+    [
+      19.0,
+      0.0
+    ],
+    [
+      20.0,
+      0.0
+    ],
+    [
+      20.0,
+      35.0
+    ],
+    [
+      19.0,
+      35.0
+    ],
+    [
+      19.0,
+      36.0
+    ],
+    [
+      20.0,
+      40.0
+    ],
+    [
+      7.5,
+      63.0
+    ],
+    [
+      -7.5,
+      63.0
+    ],
+    [
+      -20.0,
+      40.0
+    ],
+    [
+      -19.0,
+      36.0
+    ],
+    [
+      -19.0,
+      35.0
+    ],
+    [
+      -20.0,
+      35.0
+    ],
+    [
+      -20.0,
+      0.0
+    ],
+    [
+      -19.0,
+      0.0
+    ],
+    [
+      -19.0,
+      1.0
+    ],
+    [
+      -12.0,
+      1.0
+    ]
+  ],
+  "base_corner_fillets": [
+    {
+      "near_xy": [
+        7.5,
+        63.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        -7.5,
+        63.0
+      ],
+      "radius_mm": 5.0
+    }
+  ],
+  "base_cutouts": [
+    {
+      "kind": "polygon",
+      "center_xy": [
+        0.0,
+        20.0
+      ],
+      "diameter_mm": null,
+      "p0_xy": null,
+      "p1_xy": null,
+      "slot_width_mm": null,
+      "across_flats_mm": 16.0,
+      "radius_mm": null,
+      "sides": 6,
+      "width_mm": null,
+      "height_mm": null
+    },
+    {
+      "kind": "circle",
+      "center_xy": [
+        0.0,
+        50.0
+      ],
+      "diameter_mm": 8.0,
+      "p0_xy": null,
+      "p1_xy": null,
+      "slot_width_mm": null,
+      "across_flats_mm": null,
+      "radius_mm": null,
+      "sides": 6,
+      "width_mm": null,
+      "height_mm": null
+    }
+  ],
+  "flanges": [
+    {
+      "name": "back_flange",
+      "edge_hints_xyz": [
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [
+        {
+          "near_xyz": [
+            -12.0,
+            0.0,
+            20.0
+          ],
+          "value_mm": 8.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        },
+        {
+          "near_xyz": [
+            12.0,
+            0.0,
+            20.0
+          ],
+          "value_mm": 8.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "wall_cutouts": [
+        {
+          "kind": "slot",
+          "center_xyz": [
+            0.0,
+            0.5,
+            15.0
+          ],
+          "slot_dir_xyz": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "diameter_mm": null,
+          "slot_length_cc_mm": 8.0,
+          "slot_width_mm": 4.0,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    },
+    {
+      "name": "left_flange",
+      "edge_hints_xyz": [
+        [
+          -20.0,
+          17.5,
+          1.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 12.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [
+        {
+          "near_xyz": [
+            -20.0,
+            35.0,
+            12.0
+          ],
+          "value_mm": 5.0,
+          "distance2_mm": null,
+          "angle_deg": 45.0,
+          "flip": false
+        }
+      ],
+      "corner_fillets": [],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            -19.5,
+            10.0,
+            8.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 5.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "circle",
+          "center_xyz": [
+            -19.5,
+            25.0,
+            8.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 5.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    },
+    {
+      "name": "right_flange",
+      "edge_hints_xyz": [
+        [
+          20.0,
+          17.5,
+          1.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 12.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [
+        {
+          "near_xyz": [
+            20.0,
+            35.0,
+            12.0
+          ],
+          "value_mm": 5.0,
+          "distance2_mm": null,
+          "angle_deg": 45.0,
+          "flip": false
+        }
+      ],
+      "corner_fillets": [],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            19.5,
+            10.0,
+            8.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 5.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "circle",
+          "center_xyz": [
+            19.5,
+            25.0,
+            8.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 5.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    }
+  ],
+  "interior_folds": [],
+  "jogs": [],
+  "freeform_commands": [],
+  "notes": [
+    "Todas las dimensiones están en milímetros según cajetín.",
+    "Espesor de chapa: 1.0 mm.",
+    "Radio interno de doblado: 2.0 mm.",
+    "Aliviaderos rectangulares W=1.0 mm y D=1.0 mm.",
+    "Acabado y material: Galvanised steel."
+  ]
+}

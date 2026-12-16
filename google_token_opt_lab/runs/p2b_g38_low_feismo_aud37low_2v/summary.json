@@ -1,0 +1,58 @@
+{
+  "audit_run_id": "p2b_g38_low_feismo_aud37low_2v",
+  "base_run_id": "p1_g38_low_feismo",
+  "piece": "feismo",
+  "base_model": "gemini-3.8-flash",
+  "base_thinking": "LOW",
+  "audit_model": "gemini-3.7-flash",
+  "audit_thinking": "LOW",
+  "audit_views": "2views",
+  "status": "completed",
+  "base_score": 86.5,
+  "final_score": 86.5,
+  "score_delta": 0.0,
+  "final_compile_success": true,
+  "final_bbox_mm": [
+    52.0,
+    77.0,
+    23.0
+  ],
+  "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2b_g38_low_feismo_aud37low_2v\\stage3_cad\\render_collage_2x2.png",
+  "approved": false,
+  "discrepancies": [
+    "En el render se aprecian artefactos/pestañas deformadas en el extremo chaflanado y solo 2 pares de pestañas formadas correctamente en vez de las 3 orejetas completas por lado.",
+    "El chaflán posterior es de 135° (45° respecto a la horizontal) que baja de altura 20 mm a 14 mm (delta_z = 6 mm, delta_y = 6 mm), extendiéndose desde y = 71 mm hasta y = 77 mm (o corte en la pared).",
+    "Las tres pestañas horizontales por lado están ubicadas en: pestaña 1 (y: 0 a 10 mm, agujero en y = 5), pestaña 2 (y: 30 a 43 mm, agujero en y = 36.5 mm), pestaña 3 (y: 63 a 73 mm o similar según cotas 10, 20, 13, 20, 10 mm sobre la longitud total). En el render la tercera pestaña interfiere o no se generó limpiamente debido al chaflán."
+  ],
+  "recompiled": true,
+  "rollback": false,
+  "score_after": {
+    "total": 86.5,
+    "breakdown": {
+      "compile_success": 20.0,
+      "exports_valid": 5.0,
+      "thickness_radius": 5.0,
+      "bbox_accuracy": 16.5,
+      "three_primary_walls": 10.0,
+      "front_bevel_chamfer": 10.0,
+      "outward_flange_tabs_holes": 20.0
+    }
+  },
+  "stage3": {
+    "model": "gemini-3.7-flash",
+    "elapsed_s": 15.94,
+    "finish_reason": "STOP",
+    "effective_thinking_cfg": {
+      "thinkingLevel": "LOW"
+    },
+    "used_response_schema": false,
+    "cost_usd": 0.015398,
+    "prompt_tokens": 9156,
+    "candidates_tokens": 2275,
+    "thoughts_tokens": 0,
+    "billed_out_tokens": 2275,
+    "total_tokens": 11431
+  },
+  "combined_total_tokens": 23172,
+  "combined_cost_usd": 0.029962
+}

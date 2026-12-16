@@ -1,0 +1,580 @@
+{
+  "part_name": "Pieza CAD",
+  "material_name": "Acero",
+  "familia_pieza": "chapa_metalica",
+  "que_estoy_viendo": "",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 5.0,
+  "bend_radius_mm": 5.0,
+  "k_factor": 0.4,
+  "relief_shape": "rectangular",
+  "relief_width_mm": 5.0,
+  "relief_depth_mm": 5.0,
+  "base_polygon_xy": [
+    [
+      -400.0,
+      -300.0
+    ],
+    [
+      400.0,
+      -300.0
+    ],
+    [
+      400.0,
+      300.0
+    ],
+    [
+      -400.0,
+      300.0
+    ]
+  ],
+  "base_corner_fillets": [],
+  "base_cutouts": [],
+  "flanges": [
+    {
+      "name": "Pared Frontal",
+      "edge_hints_xyz": [
+        [
+          -400.0,
+          0.0,
+          0.0
+        ],
+        [
+          400.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 170.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "Pared Trasera",
+      "edge_hints_xyz": [
+        [
+          -400.0,
+          0.0,
+          0.0
+        ],
+        [
+          400.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 170.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "Pared Izquierda",
+      "edge_hints_xyz": [
+        [
+          -400.0,
+          -300.0,
+          0.0
+        ],
+        [
+          -400.0,
+          300.0,
+          0.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 350.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [
+        {
+          "near_xyz": [
+            -400.0,
+            150.0,
+            165.0
+          ],
+          "value_mm": 105.0,
+          "distance2_mm": 150.0,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "corner_fillets": [],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            -400.0,
+            -150.0,
+            270.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 15.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "circle",
+          "center_xyz": [
+            -400.0,
+            -50.0,
+            270.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 15.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "circle",
+          "center_xyz": [
+            -400.0,
+            50.0,
+            270.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 15.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "circle",
+          "center_xyz": [
+            -400.0,
+            150.0,
+            270.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 15.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "slot",
+          "center_xyz": [
+            -400.0,
+            -150.0,
+            200.0
+          ],
+          "slot_dir_xyz": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "diameter_mm": null,
+          "slot_length_cc_mm": 100.0,
+          "slot_width_mm": 10.0,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "slot",
+          "center_xyz": [
+            -400.0,
+            -50.0,
+            200.0
+          ],
+          "slot_dir_xyz": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "diameter_mm": null,
+          "slot_length_cc_mm": 100.0,
+          "slot_width_mm": 10.0,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "slot",
+          "center_xyz": [
+            -400.0,
+            50.0,
+            200.0
+          ],
+          "slot_dir_xyz": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "diameter_mm": null,
+          "slot_length_cc_mm": 100.0,
+          "slot_width_mm": 10.0,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "slot",
+          "center_xyz": [
+            -400.0,
+            150.0,
+            200.0
+          ],
+          "slot_dir_xyz": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "diameter_mm": null,
+          "slot_length_cc_mm": 100.0,
+          "slot_width_mm": 10.0,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    },
+    {
+      "name": "Pared Derecha",
+      "edge_hints_xyz": [
+        [
+          400.0,
+          -300.0,
+          0.0
+        ],
+        [
+          400.0,
+          300.0,
+          0.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 350.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [
+        {
+          "near_xyz": [
+            400.0,
+            150.0,
+            165.0
+          ],
+          "value_mm": 105.0,
+          "distance2_mm": 150.0,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "corner_fillets": [],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            400.0,
+            -150.0,
+            270.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 15.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "circle",
+          "center_xyz": [
+            400.0,
+            -50.0,
+            270.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 15.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "circle",
+          "center_xyz": [
+            400.0,
+            50.0,
+            270.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 15.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "circle",
+          "center_xyz": [
+            400.0,
+            150.0,
+            270.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 15.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "slot",
+          "center_xyz": [
+            400.0,
+            -150.0,
+            200.0
+          ],
+          "slot_dir_xyz": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "diameter_mm": null,
+          "slot_length_cc_mm": 100.0,
+          "slot_width_mm": 10.0,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "slot",
+          "center_xyz": [
+            400.0,
+            -50.0,
+            200.0
+          ],
+          "slot_dir_xyz": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "diameter_mm": null,
+          "slot_length_cc_mm": 100.0,
+          "slot_width_mm": 10.0,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "slot",
+          "center_xyz": [
+            400.0,
+            50.0,
+            200.0
+          ],
+          "slot_dir_xyz": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "diameter_mm": null,
+          "slot_length_cc_mm": 100.0,
+          "slot_width_mm": 10.0,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        },
+        {
+          "kind": "slot",
+          "center_xyz": [
+            400.0,
+            150.0,
+            200.0
+          ],
+          "slot_dir_xyz": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "diameter_mm": null,
+          "slot_length_cc_mm": 100.0,
+          "slot_width_mm": 10.0,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    },
+    {
+      "name": "Pestaña Izquierda",
+      "edge_hints_xyz": [
+        [
+          -400.0,
+          300.0,
+          350.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 16.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [
+        {
+          "near_xyz": [
+            -400.0,
+            300.0,
+            350.0
+          ],
+          "value_mm": 40.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            -400.0,
+            300.0,
+            358.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 25.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    },
+    {
+      "name": "Pestaña Derecha",
+      "edge_hints_xyz": [
+        [
+          400.0,
+          300.0,
+          350.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 16.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [
+        {
+          "near_xyz": [
+            400.0,
+            300.0,
+            350.0
+          ],
+          "value_mm": 40.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            400.0,
+            300.0,
+            358.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 25.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    }
+  ],
+  "interior_folds": [],
+  "jogs": [],
+  "freeform_commands": [],
+  "notes": [
+    "Unidades: Milímetros (mm).",
+    "Espesor de chapa (T): 5 mm.",
+    "Tabla de Doblado: Etiquetas A, B, C, D, E, F, G, H, J, K. Dirección: UP para todos los pliegues. Ángulo: 90° para todos los pliegues. Radio Interno: 5 mm para todos los pliegues.",
+    "Aliviaderos de Esquina: Tipo: Corte en U. Dimensiones: 5 mm de ancho × 5 mm de profundidad."
+  ]
+}

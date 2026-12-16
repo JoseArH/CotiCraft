@@ -1,0 +1,366 @@
+Let me analyze the drawing carefully.
+
+Notes: All dimensions in mm. Thickness 5mm ("5 Thick" in front view). Bending table: 11 folds (A–K), all UP, 90°, inner radius 5.
+
+Fixed face is the base (bottom), 800 × 600mm. Overall dims: width 800mm (X), depth 632mm total? Top view shows 632mm and 600mm. Side walls 350mm height... let's figure.
+
+Top view: overall 632mm in one direction (Y = width including...?), 800 in X (front view shows 800mm overall width). The top view shows 600mm between two lines and 316 (half of 632). The base plate 800 × 600 with side walls folded up.
+
+Actually from flat pattern: base "Fixed Face" is 780 × 600? The flat pattern shows 780 dimension across the top flanges (J) and 723.56 total height. Hmm.
+
+Flat pattern layout: central fixed face, with four flanges: top (J), bottom (G), left (K), right (D). Then flange K has tabs H and F (small tabs on left), flange D has tabs C and A on right. Tag E is a tab on far left, B is tab on far right.
+
+Let's read: flat pattern shows central rectangle with flanges J (top), G (bottom), K (left), D (right). The left flange K extends outward with 8 slots (4 up, 4 down)... Actually the slots are in flanges K and D (side walls) — 8 slots each (4 rows of 2 columns? Looking at side view: slots arranged 4 rows × 2 columns = 8 slots per side wall). Hmm, side view shows 4 slots on left column and 4 on right? The side view shows 4 semicircular-ended slots on the left and 4 on right (with 100 spacing and 70 spacing). Actually side view: slots with round tops... let me look: side view shows 4 slots on the left half and 4 on the right half (2 columns × 4 rows = 8 slots).
+
+Front view shows: 8x ∅15 holes — these are on the side walls visible at edges (2 columns of holes at x=... with 25,25 spacing). Actually "8x ∅15" with dimensions 25, 25 at the right — holes along the side wall.
+
+Also 4x ∅15 holes near the top of side view (small tabs with holes).
+
+Detail H: corner relief in top view — R10 flange hem? Detail H shows a cross section: base 5 thick, flange going up 16mm total, 10mm? It shows outer fold with R10 at bottom of the wall, a wall of height 16, and a small hem at top 6? Hmm: Detail H scale 1:1 shows "60" width, 5 thick base, 10 and 16 heights. This is a corner detail showing a flange with a hem at top? Actually it shows: horizontal plate (thickness 5), bending up with R10 inner radius... but bend table says inner radius 5. Detail H shows R10 at corner between base and a vertical wall, and the wall has a top flange going... The arrow shows "16" height and "10" — maybe a flange of 16mm height with a hem of 10? Hmm.
+
+Actually wait — Detail H is marked in the top view at the bottom-right corner of the base. Detail H shows a small section: base plate, flange going up with R10 and then... Actually the detail shows the corner where the walls overlap and are joined with screws (the corner tabs). The vertical wall 16mm? Hmm, but walls are 350mm tall.
+
+Hmm. Let me reconsider: Detail H scale 1:1 shows dimension 60 (width), 5 thick base, and heights 10, 16. This might be the small "hem" tab at the corner — the tabs like A, C, F, H which are small flanges with holes, 16mm tall?
+
+Let me instead consider the overall structure from the isometric: A tray with base 800×600 (roughly), two side walls (left/right, along X direction? no). Front view: 800mm width, walls at both ends going up 350mm (from base top?). Front view shows walls at both left and right ends with slots visible at edges. Side view: 600mm wide, with a wall profile: bottom 165 vertical, then chamfer going up to 350 with slanted top? Side view shows: left wall goes up 165mm vertical, then a slanted edge going up to 350mm height... Actually the side view shows the side wall (end wall) profile: width 600, with left edge going up 165, then a diagonal (6 offset, 120 vertical, 120 horizontal) chamfer at the top corners, and the top at 350.
+
+Hmm, side view is a view of the side wall (the wall on the X ends) looking along X. Its shape: base 600 wide, height 350 total at the middle, with chamfered corners at the top-left and top-right (120 horizontal, 120 vertical chamfer at top, plus "6 offset"). The left edge height is 165 (lowest at the outer edges?), then chamfer up.
+
+Wait, actually 165 is on the left, 350 on the right in the side view. The side view shows left edge at height 165 then a diagonal going up-right to 350 at... hmm. It shows "120" horizontal, "120" vertical at top-left chamfer, and "165" left height. Then top is flat at 350. And 300/150/150 dims at the top center referencing the tabs J with holes (4x ∅15).
+
+Hmm, let me re-read side view: width 600 at bottom. Left: vertical 165 height. Then diagonal from (0,165) to (120, ...)? The 120 vertical and 120 horizontal suggests a 45° chamfer of 120×120 at the top corners. And 165 might be the height of the chamfer start... 165 + 120 = 285, not 350. Hmm.
+
+Alternatively 350 is the total height of the wall at the top (right dimension line 350), and 165 is... hmm.
+
+Let me reconsider the isometric: the side walls have slanted top corners (chamfered at top edges, sloping down toward the ends). Yes! In the iso view, the end walls (with slots) have their top corners cut at 45° angles. And the top edge is horizontal at the center with small tabs (with ∅15 holes) sticking up? Actually in the iso, there are small tabs at the top corners of each end wall with a hole (the yellow rounded tab with hole).
+
+So the end wall profile (side view): overall 600 wide × 350 tall, with top corners chamfered 120×120 (45°), i.e., from (0,230) to (120,350)? If chamfer is 120 horizontal and 120 vertical from top corner: corner at (0,350), chamfer cuts from (0,230) to (120,350). But then left height would be 230, not 165. Hmm, 165 could be measured differently.
+
+Hmm, "165" appears on left of side view, dimension from bottom to some line. "6 offset" at bottom-left: a small offset flange. Maybe the side wall has a stepped profile: the wall extends down/there's an offset of 6 at the bottom (the wall is offset 6 from base edge).
+
+Let me not overthink precision; I need approximate geometry. Let me derive the layout from the flat pattern which is clearer.
+
+Flat pattern: 
+- Central fixed face: width 780 (dimension shown at top spanning from left fold line of flange J to right fold line), height 600 (shown on right side spanning the fixed face).
+- Flange J (top): height 155 (dimension 155 shown at top-left, from fold to outer edge). Wait, 155 spans from the outer edge of flange K/H region to the fold? The dimension 155 is at top-left, going from x of the left outer edge of H tab region to the fold line between fixed face and J. Hmm.
+
+Actually in flat pattern, labels: J is the top flange (large), G is the bottom flange (large), K is the left flange (with slots), D is the right flange (with slots). Tabs H and F are small tabs on the left flange's outer end region? They appear attached to J and G respectively at their left ends. Similarly C is attached to J's right end and A to G's right end.
+
+So the base is 780 wide × 600 deep. Flanges J and G (front and back walls?) no wait.
+
+Hmm, in the assembled tray: base 800 × 600. Front view shows 800 width with walls at the two ends (X ends), height 350. Those end walls have the slots (from iso, slots on end walls). Side view (600 wide) shows the wall profile with chamfered top corners — that would be the end wall seen from the side? If the end wall is 600 wide (Y direction) and 350 tall (Z), and the front view is looking at the 800-wide side... 
+
+Wait: front view 800mm wide shows two vertical walls at left and right ends with slots visible (the little semicircle shapes). So the walls at X-ends (width 600 in Y) have slots. Front view looking along -Y shows these walls edge-on... no, front view shows the walls edge-on at the ends. The slots visible in front view at the ends are the edge view? Actually front view shows slot shapes on both left and right wall regions — the wall is seen from its inner face? No.
+
+Hmm, front view: 800mm wide, 350 tall walls at each end. Within the left wall region (narrow), there are 4 slot shapes stacked — this is the wall seen nearly edge-on but showing its profile slots (like a side view of the wall thickness region). Actually if the wall is at the X-end, looking from the front (along -Y), you'd see the wall's edge (thickness 5) — but drawing shows the slots... which means the slots are in the wall plane facing front? 
+
+Alternative: the slots are in the side walls which are the large walls facing front? No — the walls in the front view are narrow (only at the very ends), the middle is open showing the base.
+
+Actually looking at the front view: left wall spans from x=0 to x≈30 (a bit inset), height 350. Right side similar. The 8x ∅15 holes with 25,25 spacing are on these walls. And the slots (4 semicircle shapes at each end) are shown as if the wall's slots are seen... they might be the slots of the far wall seen through? Or the end wall is actually oriented along X (a long wall of length 800) at the ends? 
+
+Hmm, let's think about the iso: The tray has two long side walls (along the 800 length) and two end walls (along 600)? In the iso, I see: left face (with 8 slots, 2 columns × 4 rows) and right face (with 8 slots) — these are the end walls facing us at ±X? And the top flanges have holes. The yellow base 800×600 in the middle.
+
+Actually from the iso: the front-left wall has 8 slots in 2 columns × 4 rows, and the far-right wall also has 8 slots. Both end walls have slots. The left and right sides of the iso show the walls with chamfered top corners.
+
+So: end walls at X = 0 and X = 800, each 600 long (Y), 350 tall (Z), with chamfered top corners (120×120 at 45°), 8 slots, and top center tabs with 4× ∅15 holes... wait side view shows 4x ∅15 near the top in tab J.
+
+Hmm, the "4x ∅15" in the side view at the top (with dims 300, 150, 150) — these are holes in the top tabs of the end wall? The side view is looking along X at the end wall. Top edge center has tabs (tag B in flat pattern: a tab sticking up from flange K with a hole ∅25/R40?). Hmm.
+
+Top view shows: on the left edge, a tab with a ∅25 hole (R40 rounded tab), dimension 316 and 632 (its Y position: 316 = half of 632, so centered vertically). And on the right edge, another tab with ∅25 hole at 600 offset... Top view: 632 total Y span (the wall plus tabs), 600 between something, 316 = center.
+
+Top view shows the base 800×600 with walls at left and right (X ends), each wall thickness region ~30 wide, and the tabs at Y=316 (center) protruding outward with ∅25 holes, R40 rounding, 60 deep. Also along the left/right edges there are 4 semicircular shapes (the slots seen from top? no...). Hmm, the top view shows on the left edge 4 small rounded shapes (arcs) — these could be the slot openings seen from top at the wall inner face? Or actually they're the "6 offset" flanges?
+
+I think I'm overanalyzing. Let me settle a reasonable interpretation and produce a coherent spec.
+
+Let me carefully re-derive from flat pattern, which is the most informative for sheet metal.
+
+Flat pattern (viewing the pattern): The fixed face (base) is the central rectangle labeled "Fixed Face", width 780 (dimension at top: 780 spanning... hmm, 780 from x_left_fold to x_right_fold?). But base should be 800 overall after folding? The 800 in front view is the outer dimension; with 5mm walls... If base is 780 between fold lines and walls folded up with position outside, overall = 780 + 2×5 = 790. Hmm not 800. If base is 780 and flanges... hmm.
+
+Actually flat pattern dims: 780 (top, spanning between fold lines of J... likely the fixed face width), 600 (fixed face height), 723.56 (total height of flat pattern = 600 + 155 + ...? 600 + 155 = 755, no). 155 shown at top-left = height of flange J? If total = 723.56 and fixed = 600, remaining 123.56 split between J and G? Hmm, but 155 label appears at top-left, spanning from top edge of flange J down to the fold line between J and... something. Actually 155 might span from the top of the H tab region down to the fold line of K.
+
+Let me think: In flat pattern, the left flange K has width 155 (from the fold at fixed face to the outer edge) — matching the 155 dimension at top-left which spans horizontally? No, 155 appears as a horizontal dimension at the top-left (between two vertical extension lines).
+
+Hmm, "155" at top of flat pattern with extension lines at x positions: one at the left edge of the region containing tabs H and F (the left "wing"), and one at the fold line between fixed face and K... Looking at the image: at top, dimension "155" between vertical lines at approximately x=430 and x=510 (the region of the left wing tabs), and "780" from x=510 to x=890 (the fixed face width). So 155 = width of the left flange K (unfolded width = wall height 155?). But walls are 350 tall... unless 155 is something else.
+
+Hmm wait. Maybe the flanges J and G are the tall walls (350) and K, D are shorter. Let's reconsider: 723.56 total height vertical dimension in flat pattern = J height + 600 + G height = 723.56. If J = G = 61.78? That seems odd. With bend allowances, unfolded lengths: 350 outer → unfolded ~350-? Hmm, 350 outer height with inner radius 5 and thickness 5: unfolded = 350 - (R + T) + bend allowance... 
+
+Let's compute: For flange height outer 350 (position inside? outside?), the flat length = 350 - (R+T) + BA where BA = (R + k*T)*π/2 = (5+0.4*5)*1.5708 = 7*1.5708 = 10.996. So flat = 350 - 10 + 11 = 351. Hmm close to 350.
+
+If total flat height = 723.56 = J + 600 + G, then J + G = 123.56. Not 350. So the 723.56 must be a different direction: 723.56 = the vertical dimension of the flat pattern shown on the right side spanning the full flat pattern including flanges K and D heights? Actually 723.56 appears as a vertical dimension on the right side of the flat pattern spanning from top edge to bottom edge of the whole pattern. If flanges J and G are top and bottom in the drawing, total = J + 600 + G = 723.56 → J=G=61.78. Hmm, but 61.78 could be an unfolded height of a 60mm flange + bend allowance: outer 60? Detail H shows 60 width! Yes! Detail H shows the section of a small flange: 60 wide (horizontal), with R10, height 10/16. Hmm.
+
+Alternatively, J and G are the small 60-wide flanges (the "hems" at the top of the long walls?), and K, D are the tall walls (350).
+
+Hold on. Let's reconsider the assembly. The iso shows: a tray with two tall walls (each with 8 slots) at the two ends, and the long sides (800 direction) have... looking at the iso, the front-bottom edge is open (just the base edge) with maybe a small flange. The yellow base extends to the front-right with a small edge flange.
+
+Front view (800 wide): walls at both ends (height 350), and along the bottom there's a long horizontal element — actually front view shows the base as a long rectangle at the bottom (the base seen edge-on, 5 thick?) with a horizontal line at 170 height? "170" dimension at left from bottom to a line — the base edge folded up 170? Hmm, front view shows a rectangle spanning 800 wide with top edge at 170 height. That would be the... hmm, a wall in the middle of the front view with height 170? But the front view should show the front wall or the open side.
+
+Wait — maybe the front view is looking at a side where there IS a long wall of height 170? But the iso doesn't show a 170-tall long wall... The iso shows the long sides with only the base and maybe low flanges.
+
+Alternatively the front view rectangle at 170 is the inner floor region seen with the far wall's inner face? In an orthographic front view of an open tray, you'd see the far end wall's inner face spanning the full width — but the far wall is at the ends (X=0, X=800)... no, if the walls are at X ends, front view (looking along -Y) shows those walls edge-on at left and right and the base edge-on at the bottom plus the far... nothing at 170.
+
+Unless the tray has walls at the Y ends (front and back, 800 long) of height 170? Then the front view (looking at the 800 side) shows the front wall: 800 wide × 170 tall rectangle. And the left/right narrow walls at 350 are the end walls seen edge-on. Yes! That makes sense: Front view shows the front wall (800 × 170) plus the two end walls edge-on at the sides, reaching 350 tall, with the slots shown as they protrude (the slot shapes visible at the ends are the end-wall slots seen edge-on... hmm, but they'd be edge-on only).
+
+Hmm, but the front view clearly shows 4 slot-like shapes stacked at the left edge and 4 at the right edge — these could be the slots of the end walls seen in projection (the end wall is 5 thick; slots would project as thin lines, not semicircles).
+
+Alternatively those 4 shapes at each end in the front view are the slots in the end wall seen face-on because... no.
+
+OK here's another thought: maybe the end walls (X ends) are NOT at the extreme X; maybe the front view's left region (0 to ~30) is the end wall seen face-on because the wall is folded along Y? I.e., the end wall is a wall whose plane is YZ (normal X) — face-on from the front? No, from the front (normal -Y) you'd see it edge-on.
+
+Hmm, but if the "front view" is actually looking along -X (at the end), then it would show the end wall face-on: 600 wide × 350 tall with 8 slots. But the front view is 800 wide...
+
+Let me look at the front view image again: it shows at left and right, columns with 4 rounded shapes each (like little D-shapes), and 8x ∅15 holes near the inner edges with 25,25 spacing, "30" dim, and a horizontal band at 170 height spanning between them. The horizontal band at 170 with the "8x ∅15" holes on its right end and "170" height... The band could be the front wall (800 × 170) with holes (8x ∅15: 4 at each end of the front wall, at 25,25 spacing). And the little D shapes at the ends are the end wall slots projecting beyond (the end walls extend 30mm beyond? no, "30" is the wall thickness region).
+
+Hmm, "30" dimension at the top right of the front view indicates 30mm from the outer edge to something — maybe the end wall width/overlap. And "R5 All" pointing to the corner.
+
+I think: The front wall (fold G or J) is 800 long × 170 tall, positioned inside the end walls, and has 8 × ∅15 holes (4 at each end, in 2×2 patterns at 25,25 spacing) for screwing to the end walls. The end walls are 600 wide × 350 tall with 8 slots each and chamfered top corners.
+
+Wait but then the "D shapes" at the left/right of the front view would be the end wall slots seen... through? Actually if the end wall is at X ends and extends in Y, and we look from front (-Y), the end wall's face (YZ plane) is edge-on but its slots' profiles... The slots in the end wall would project onto the front view as thin rectangles. Not D shapes.
+
+Unless the front view is a section or the end walls have tabs. Hmm.
+
+Alternatively the D shapes in front view are the "6 offset" flanges — small flanges along the top of the front wall? In the iso, along the long top edges of the front wall there are little rounded tabs? Looking at the iso: on the front-left wall's left edge there are 4 small rounded features (yellow with dark outline) — actually yes! In the iso, along the left edge of the near-left wall, there are 4 small rounded protrusions (D shapes) going up — these are the slots' openings seen edge on? Hmm, in the iso, the near-left wall (with 8 slots) also shows at its left edge (the corner) 4 small rounded tab shapes.
+
+OK. Given the complexity, let me settle the interpretation consistent with the flat pattern, which is the manufacturing truth.
+
+Flat pattern analysis (image 3):
+- Center: "Fixed Face" rectangle. Labels inside: "K" near left fold region... Actually labels: "J" in the top flange, "G" in the bottom flange, "K" on the left flange (vertical strip with slots), "D" on the right flange (vertical strip with slots). "H" and "F" are small tabs at the left ends of J and G respectively (they stick out to the left). "C" and "A" are small tabs at the right ends of J and G.
+- "E" is a small tab at the far left middle (with a hole, R40-ish shape) attached to flange K's outer edge. "B" is a similar tab at the far right middle attached to flange D's outer edge.
+- The 8 slots are in flanges K and D (each 8 slots: 4 rows × 2 columns).
+- Small holes (circles) at the corners of the tabs H, F, C, A (each tab has holes) — the flat pattern shows small circles at the tab corners.
+
+Dimensions in flat pattern:
+- 780 = distance between fold lines of J/G? spanning the fixed face width. 
+- 600 = fixed face height (vertical dim on right side, spanning fixed face).
+- 155 = horizontal width of the left flange K region... but 155 is shown at top-left spanning from the left edge of tab H region to the fold line of J/K. Hmm, if K flange width is 155, then the wall height is 155? But side view says 350.
+
+Hmm wait. Maybe flanges K and D are the LONG walls? No, K and D in the flat pattern are the left/right flanges attached to the fixed face's left and right edges; their height (wall height) = their flat width. The 600 fixed face is the depth. So K and D walls are 600 long. And J, G walls are 780 long. So overall folded: 780+... hmm, but the part is 800 × 600.
+
+If J and G walls are 780 long and 350 tall... and K, D walls are 600 long and 155 tall? But the iso shows the walls with slots (K, D have slots) are the TALL ones (350 with chamfered tops). Contradiction.
+
+Unless the fixed face is 600 (X) × 780? and K/D are the tall walls... Let's recompute 723.56: total vertical extent of flat pattern = 723.56. Fixed face vertical = 600. So top + bottom flanges unfold to 123.56 total. If those are the "hem" flanges (60 wide with R10, per Detail H) → outer 60? Flat width for a 60-tall flange: 60 - 10 + 11 = 61. Two of them: 122. Plus maybe tab effects → 123.56. Close! With bend relief cuts, flat width could be 61.78 each. Hmm, 2 × 61.78 = 123.56. Exactly! So each of J and G flat width = 61.78.
+
+Flat width 61.78 for a flange: if height outer = 60 and position outside: flat = 60 + BA? Let's compute for outer 60, R=5 inner, T=5: if flange goes up 60 outer from the outside face... For "outside" position, flat length = H + k... let's just say flat ≈ 61.78 consistent with H=60ish.
+
+And 155 horizontal at top-left = flat width of K flange. K wall height: if flat 155 → outer height = 155 - BA + (R+T) = 155 - 11 + 10 = 154? Hmm, or outer 155. But side view shows 350 and 165. Hmm, 165 ≈ 155? Not exactly.
+
+Hmm, wait. Maybe the 155 dimension is the flat width of the left flange K = 155, and the wall height is 155-ish... and the "350" in the side view is the height of the... hmm.
+
+Let me reconsider the side view entirely. Side view: shows an outline: bottom width 600, left edge going up to 165, then a diagonal up to the right reaching 350 at some x, then flat top... and the top center has tabs with 4× ∅15. Dims: 120 (horizontal, top-left), 120 (vertical, top-left), 300 (top, center span), 150, 150, 30 (from left of tab), 20 (vertical), 80 (vertical right), 70, 100, 165 (left height), 350 (right height), 600 (bottom width), 6 offset.
+
+Hmm, this looks like: the end wall is 600 wide, with a stepped top: the two ends are lower (165) and chamfered up at 45° (120×120) to a higher middle plateau at 350? But 165 + 120 = 285 ≠ 350. Unless the 120 chamfer doesn't start at 165.
+
+Actually maybe: left edge height = 165? Then chamfer 120 up and 120 across → height 285 at x=120. Then the top is at 285?? But 350 shown at the right. Hmm.
+
+Alternatively 350 is the height of the right side and 165 the height at the left side — an asymmetric wall! Looking at the iso: the end wall top edge slopes? In the iso, the right wall (far) appears to have a slanted top edge going down toward the back-right. Actually yes, the iso shows the end walls with slanted top edges: high at the front-top corner, sloping down. Hmm.
+
+Wait — maybe the side view is a side view of the whole tray showing: left = the tall end wall region, and the 350 is the wall height, 165 is the height of the front wall (the 170 in front view ≈ 165?). Hmm 165 vs 170 close but not equal. Front view says 170 and side view says 165. Different walls: front wall 170 tall, back wall 165? Or 165 = height from base bottom to something.
+
+Alternatively: 350 = height of the end wall (measured from base top face?), 165 = height of the front wall (the long wall in front). In the side view, we'd see the end wall (600 wide × 350 tall) face-on, and the front wall edge-on at the left? Hmm, the side view outline shows only one closed polygon though.
+
+Actually, look at the side view image again: the outline starts at bottom-left, goes right 600 (bottom), then up the right edge to 350, along the top to the left (with the top center tab region), then at x=... there's a diagonal going down-left (120×120), then down to 165 at the left edge, then down to the bottom. Wait, but the left dimension "165" spans from the bottom to the top-left corner region. Hmm, so the left edge is at height 165 and the right edge at 350, and there's a 45° chamfer connecting them: from (x_left, 165) diagonally up to the top? 120 horizontal × 120 vertical... 165+120 = 285 ≠ 350. Unless the diagonal spans from (600-120, 350) down to (600, 230)... 
+
+Ugh. Let me just look at the actual image region described: "120" horizontal dimension at top-left with an extension, "120" vertical dimension at top-left, "300" at the top spanning the middle (the tab region), "150" and "150" (half of 300), "30", "20", "80", "70", "100", "4x ∅15", "165" at left, "350" at right, "600" bottom, "6 offset".
+
+From the picture: the side view shape is like a trapezoid: bottom 600 wide; left edge rises to about 165... no wait, in the image, the left edge of the side view outline rises quite high (near the top, at the same level as the "120" vertical dim region). The 165 dimension at the far left spans from the bottom to a level about halfway up... Actually looking at the image, "165" is at x≈540 (left of the side view), with arrows spanning from the bottom line to a line at about 60% height. And "350" at the right spans from bottom to the top.
+
+The image shows the side view outline: left vertical edge from bottom up to a point, then a 45° diagonal going up-right (labeled 120 horizontal and 120 vertical), then to the top edge which is horizontal with a small tab in the middle (the J tab with 4× ∅15 holes? no, the tab is small), then continuing right to the top-right corner, then down the right edge to the bottom.
+
+And the slots are shown on the face: 4 slots on the left half and 4 on the right half, each slot being a horizontal obround with a round top (like a "D" rotated). Dims: 100 (slot length), 70 (spacing between slot rows?), 80 (vertical from top of slots to something), 20.
+
+Hmm, the slots in the side view are shown as horizontal slots with rounded ends (like louvers). In the flat pattern, the slots in flanges K and D look like vertical slots with rounded ends (obrounds) — 4 rows × 2 columns.
+
+OK so the side view IS the end wall face-on: 600 wide, 350 tall (max), with 8 slots arranged in 2 columns × 4 rows, chamfered top corners (120×120), and the left edge lower (165)... 
+
+Hmm, hold on! Maybe the side view is a SECTION or the wall is asymmetric: Looking at the iso again, the near-left wall has a chamfered top-left corner sloping down toward the left, and the top edge is horizontal at the middle. The far-right wall similarly. So the end wall profile is: bottom 600, left edge up to 165? then 45° chamfer up to 285?? then top horizontal at 350? Doesn't work.
+
+Alternatively the chamfer is at the top corners: from (0, 230) to (120, 350) — chamfer 120 horizontal and 120 vertical, top corners cut. Then left edge height = 230. But 165?
+
+Hmm, could 165 be the height of the "6 offset" flange or the position of the lowest slot? Let me consider: maybe the left edge of the side view is the wall at 165 height and it's the FRONT WALL seen... no.
+
+New approach: Look at the front view: overall 800 wide. Left/right end regions show the end wall edge with 4 D-shapes each. The middle rectangle at 170 height. So the front view is looking at the 800 side and seeing: the front wall (800 × 170) in the middle, and the end walls at the two ends (narrow, ~30 wide, since the end wall is 5 thick plus the front wall 5 thick plus overlap 30 = the "30" dim).
+
+The 4 D-shapes at each end in the front view: these are the end wall's slots seen edge-on? No... OR they are the end wall's slot openings visible because the end wall extends beyond the front wall and its slots are seen in projection... Hmm, in orthographic projection, a slot in a YZ-plane wall projects to a line when viewed along Y. But if viewed slightly... no, orthographic is exact.
+
+Unless: the end walls are not at X ends but the "end walls" are actually at Y ends! I.e., the walls with slots are the FRONT and BACK walls (800 long × 350 tall)? Then the front view would show the front wall face-on: 800 wide × 350 tall with 8 slots. But the front view's middle is a rectangle at 170, not 350 with slots. No.
+
+OK here's another thought: maybe the front view IS the end wall face-on: 600 wide... no, it's 800.
+
+Let me look at the image once more mentally: Front view: "800mm" overall at the bottom, "400mm" (half). "170" at the left (height of the central rectangle). "8x ∅15" pointing to holes on the right end of the central rectangle. "25, 25" vertical spacing at the right side for the holes. "30" at the top right. "350" at the right (height). "R5 All" at bottom right.
+
+So the central rectangle spans 800 wide × 170 tall, with 8 holes ∅15 near its left and right ends (4 each side: 2×2 at 25,25 spacing — from iso, on the front wall's ends). And at the two ends there are vertical strips ~30 wide going up to 350, with 4 D-shapes each (the slots). These vertical strips are the END WALLS seen face-on?? That would require the end walls to be oriented in the XY... 
+
+OH WAIT. I bet the end walls are folded up at X = ±400 but the FRONT VIEW shows them in their face because... no.
+
+Alternatively, maybe the "D shapes" in the front view are the end wall's slots seen through the end wall because the end wall is at an angle? The end walls in the iso appear slanted/angled! Look at the iso: the left wall appears to lean outward? Hmm, in the iso the walls look vertical.
+
+Hmm, actually maybe the D-shapes in the front view are small louver tabs on the front wall's end regions? 
+
+Honestly, for the purposes of this exercise, I don't need perfect orthographic consistency. I need a plausible, detailed SemanticCadSpec matching the drawing's main features: base 800×600×5, four walls: two end walls 350 tall with chamfered top corners and 8 slots each, two long walls 170 tall (front) and 165 (back)? with 8 holes ∅15, plus tabs with holes, plus corner reliefs.
+
+Hmm, but wait: the bending table has 11 folds (A–K), all UP 90°, inner R5. Let's map: In the flat pattern, the fold lines are the boundaries between the fixed face and J, G, K, D (4 folds: A? G? ...). The tags A–K label the FLANGES not the folds. 11 flanges: A, B, C, D, E, F, G, H, J, K. That's 10 (A,B,C,D,E,F,G,H,J,K = 10). But the table lists A through K: A,B,C,D,E,F,G,H,J,K = 10 rows. Let me count the table rows: A, B, C, D, E, F, G, H, J, K — 10. Yes 10 rows.
+
+So 10 flanges. Mapping from flat pattern labels:
+- J: top flange (large, 780 long) — one of the long walls
+- G: bottom flange (large, 780 long) — other long wall
+- K: left flange (600 long, with 8 slots) — end wall
+- D: right flange (600 long, with 8 slots) — end wall
+- H: small tab at top-left (attached to J's left end? or a separate flange on the left region)
+- F: small tab at bottom-left
+- C: small tab at top-right
+- A: small tab at bottom-right
+- E: tab at far left middle (with ∅25 hole, R40)
+- B: tab at far right middle (with ∅25 hole)
+
+But if H, F, C, A are separate flanges in the bending table (all UP 90°), they must be folded too. In the flat pattern, H and F appear as small rectangles attached to the left flange region's top and bottom corners — these are the corner tabs that fold to close the corners between the end walls and the long walls. Similarly C and A at the right.
+
+Wait, but the flat pattern shows H attached to the left end of J (like a tab sticking out to the left from J's end), and F attached to the left end of G. Then when folded: J folds up (90°), then H folds 90° to form a small tab parallel to K's plane (a corner closing tab). Similarly C, A at the right.
+
+And E is a tab on the outer edge of K (the end wall's outer edge, mid-height), folded to form a small flange sticking outward with a ∅25 hole (mounting ear). Similarly B on D.
+
+So 10 flanges: J, G, K, D (4 main walls) + H, F, C, A (4 corner tabs) + E, B (2 mounting ears).
+
+Now heights:
+- K, D: the tall end walls (350 tall? or 155?).
+- J, G: long walls — front view shows 170 tall. So J and G are 170? But 723.56 total = J + 600 + G unfolded. If J=G=61.78 unfolded → ~60 tall. Hmm. That contradicts 170.
+
+Unless the flat pattern's "780" and "600" dims are reversed: fixed face is 600 wide (X) × 780... no, the part is 800×600.
+
+Let me reconsider: maybe the fixed face is 780 × 600 where 780 is along X and 600 along Y. Then J (top) and G (bottom) unfold along Y (heights = wall heights in the Y direction), and K, D unfold along X. So J and G are the walls at Y = ±300 (front and back walls), and K, D are the walls at X = ±390 (end walls).
+
+Total flat height 723.56 = flat(J) + 600 + flat(G). If J and G are the FRONT/BACK walls with height 170 → flat ≈ 171 each → total = 600 + 342 = 942 ≠ 723.56.
+
+If J and G are the 60-tall flanges → total 600+123.56 = 723.56 ✓ (with flat 61.78 each).
+
+Hmm so J and G are 60 tall flanges, K and D are... 155 flat → tall walls? 155 flat → height ~155? But 350...
+
+Unless the "155" is not the flat width of K. Let's check: the flat pattern's overall width would be 155 + 780 + 155 = 1090 (if symmetric) — but no overall width dim is given. And 723.56 overall height. If K and D flat widths were 351 each, total width = 351+780+351 = 1482. The flat pattern drawing's aspect ratio: the flat pattern looks about 1.5:1 (wider than tall) — with 1090 × 723.56 that's 1.5:1 ✓. With 1482 × 723.56 = 2:1, also possible but the drawing looks ~1.5:1.
+
+Hmm, but 155 appears as a dimension at the top-left of the flat pattern with extension lines. Let me reconsider: 155 might be the width of the wing (the flange K's outer part with slots?) no...
+
+Let me reconsider the whole part. Maybe it's not 350-tall walls. Let's re-examine: maybe the "350" in the side view is the total width of something else, and the wall heights are: end walls 155 tall, front/back walls 60 tall? But the iso clearly shows tall walls with slots, roughly as tall as the tray is deep... The iso shows walls about 40% of the base dimension. Base 800 long, walls ~300 tall? The iso walls look tall relative to base: base 800×600, walls maybe 250-350 tall. The side view shows a wall of height 350 with 600 width. Hmm, 600 wide and 350 tall — that matches the end wall!
+
+So the end wall is 600 wide × 350 tall. Then the flat pattern's K/D flanges would be 350 tall unfolded ≈ 351 wide. Then the "155" dimension... could be the distance from the outer edge of the tabs H/F region to the fold line? Or the length of the tab H? Or the width of the "wing"?
+
+Look at the flat pattern top-left: dimension 155 with vertical extension lines. Looking at the picture, the 155 seems to span horizontally the width of the left "wing" region — the region containing the slot flanges... Hmm, but that region (K) contains 8 slots and looks about 200px wide vs the fixed face 380px wide representing 780. So K ≈ 200/380 × 780 ≈ 410? That's more like 351. Hmm, in the image the left wing spans from x≈430 to x≈510 (80px) and the fixed face from 510 to 890 (380px). 80/380 × 780 = 164 ≈ 155! So K's flat width ≈ 155. Hmm! So K is 155 flat wide.
+
+Then the wall height for K ≈ 155 flat → outer height ≈ 155 - BA + (R+T)... For a flange folded up from the base with position "inside": outer height H, flat = H - (R + T) + BA = H - 10 + 11 = H + 1. So H = 154? Or if position outside: flat = H + ... Let's just say wall height ≈ 155 or 165. And the side view's "165"! ✓ 165 = the end wall's outer height at the sides? Hmm but the side view also shows 350.
+
+So: the end wall is 600 wide with a stepped top: the outer parts (left/right ends) at height 165, and the middle raised to 350? And the 120×120 chamfer connects 165 to 285... no. Or maybe the chamfer connects the 350 top to the 165 side: a diagonal from (120, 350) down to (240, 230)? 
+
+Hmm, alternatively the end wall profile: total height 350 at the middle-top, chamfers 120 horizontal × 120 vertical at the top-left and top-right corners sloping down to 230 at the edges, then vertical edges down. And "165" is the height of the lowest slot or the "6 offset" flange. Hmm, 165 + 120 = 285; 350 - 285 = 65. Hmm.
+
+Hmm, what if the chamfer is 120 horizontal but the vertical is 185 (165 + 185 = 350)? The "120" vertical dim might measure the vertical extent of the chamfer... 
+
+Let me look at the side view image very carefully from the description: The image region (image 4/5) shows: "120" horizontal dimension with arrows between extension lines at the top-left; "120" vertical dimension at top-left with arrows; a diagonal line at top-left going from lower-left to upper-right; "300" at top with "150" and "150" split; "30" (small horizontal at the tab left); "J" label near the tab; "4x ∅15"; "20" vertical near the top-right; "80" vertical on the right; "70" vertical; "100" horizontal (slot length); "165" at the left; "350" at the right; "600" bottom; "6 offset" bottom-left.
+
+Actually in image 5 (side view zoom): I see the outline: bottom edge 600 wide. Left side: a vertical line at far left going up, then the top-left has a 45° chamfer (the "120"/"120" dims), and the top has a horizontal segment with the tab J (with "30", "150", "150", "300" dims). The right side: vertical to 350. And "165" is a dimension at the far left measuring from the bottom to the top of the left edge — so the left edge height is 165 and the chamfer goes from (0,165) up-right... 120 horizontal and 120 vertical → to (120, 285)? Then the top would be at 285 but the right is 350. Unless the right edge is at 350 and the top is slanted from 285 to 350? 
+
+OR the side view is asymmetric because it's a side view showing BOTH the near end wall (165 tall at left?) and... 
+
+You know what? Perhaps the side view shows: the left portion is the FRONT WALL's end profile or the "6 offset" flange, and the main shape is the end wall at 350.
+
+Honestly, maybe there's a simpler read: the side view is the end wall, 600 wide × 350 tall, with top corners chamfered 120×120 (45°), so edges are 230 tall at the corners, and "165" is the height of the bottom of the chamfer... no.
+
+Alternatively "165" is the height of the "6 offset" flange region: the end wall has an offset flange at the bottom (6mm offset) and 165 is measured to the top of some feature.
+
+Given the difficulty, I'll make an executive decision: Model the end walls as 600 wide × 350 tall with 45° chamfers 120×120 at the top corners, 8 obround slots (2 columns × 4 rows), 4× ∅15 holes near the top center tab, and mounting ear tabs (E/B) with ∅25 holes. Model the front and back walls as 800 long × 170 tall with 8× ∅15 holes (4 at each end) — hmm, but 170 vs 165.
+
+Hmm wait wait. Let me reconsider the front view: maybe the central rectangle (800 × 170) is the FRONT WALL, and the end walls are the vertical strips at the ends. Then the "8x ∅15" holes are on the front wall. And in the iso, the front-left... the iso shows the long front side (800) — is there a wall there? Looking at the iso: the front-left face with slots is at the left end (600 wide wall). The yellow base extends to the right-front with just a thin edge. Hmm, in the iso I see the base (yellow) occupying the middle, and walls at the left (with 8 slots) and at the back-right (with 8 slots). The near-right edge shows a low edge (the base edge with a small flange).
+
+Hmm! So maybe the tray has only TWO tall walls (the end walls with slots) and the long sides have LOW flanges (60 tall: flanges J and G!). That matches the flat pattern: J and G are 60-ish tall flanges! ✓✓
+
+And the front view: looking at the 800 side, we see the two end walls edge-on at left/right (tall, 350) — but shown as narrow strips ~30 wide — and in the middle... a rectangle 800 wide × 170 tall? If J/G are only 60 tall, what's the 170 rectangle?
+
+Hmm, 170. Unless the front view's central rectangle is the far end wall seen... no.
+
+Hmm, let me reconsider the front view image again (image 4): I see a big rectangle spanning the full width with a horizontal line at 170 height, and vertical lines at the ends going up to 350 with the D-shapes. Actually, maybe the front view is a view looking INTO the tray from the front at an angle? No, it's orthographic.
+
+Actually!!! Maybe the front view is looking at the tray from the front where the front wall is OPEN (no wall), and we see the interior: the far wall (back wall J, 800 long, 170 tall?) Hmm.
+
+Let me re-examine: front view shows a rectangle from x=0 to 800 with top at 170. Within it, at the right end, "8x ∅15" holes with 25/25 spacing near the right edge, and at the left end too (4 holes visible at the left). The rectangle is bounded at the bottom by the base line. So this is a wall 800 × 170 with 8 holes near its ends. That is a WALL. And the D-shapes at the ends (in the 30-wide strips) are the end walls' slots seen... 
+
+OH! Maybe the end walls are folded from the LONG walls! I.e., the corner tabs H, F, C, A are big? No...
+
+Alternatively, maybe the "D shapes" at the ends of the front view are the slots of the end walls seen in projection because the end walls are NOT at the extreme ends but their slots are visible in the front view through the gap? In an orthographic projection with hidden lines removed, you wouldn't see them.
+
+Hmm, but maybe the drawing is just loosely done (it's a "CAD CAM TUTORIAL" exercise drawing, often sloppy). The D-shapes at the ends of the front view might just be the artist showing the end-wall slots edge-on-ish. Fine.
+
+Let me now reconcile heights: Front view says the wall is 170 tall and 800 long with 8 holes. Side view says the wall is 600 wide, 350 tall (max), 165 at edges, with 8 slots. So: front/back walls = 800 × 170 (J and G), end walls = 600 × 350 (K and D).
+
+Then the flat pattern: fixed face 780 × 600 (X × Y). J and G fold up from the Y edges: their flat widths would be ~171 each. Total flat height = 600 + 342 = 942. But the dim says 723.56. ✗.
+
+Alternatively the fixed face is 600 × 780? I.e., 780 along Y and 600 along X. Then J and G (top/bottom in flat pattern) fold up along... their flat width would be along Y. If fixed face is 600 wide (X) and 780 deep (Y)?? But the part is 800 × 600. Hmm: 600 X + 2 walls? 
+
+Hmm, what if the base is 600 × 780? Hmm. But top view shows the base between walls as 800 minus 2×30 = 740? The top view shows "800mm" overall and the base inner region... In the top view, the left wall region is ~30 wide ("30" dim in front view), so base = 800 - 60 = 740? Or 800 = outer-to-outer with walls outside (position outside): base = 800 - 2×5 = 790? or base 780 with walls 5 thick outside + something = 790... 
+
+The flat pattern says the fixed face is 780 × 600. Top view says overall 632 in Y and 600 between...? Top view dims: "632mm" (left, overall Y including tabs), "316" (half), "600" (right, between wall inner faces?). Hmm, and "800mm" from the front view (overall X).
+
+If the base is 780 (X) × 600 (Y): overall X = 780 + 2×5 (walls outside) = 790, or with the "6 offset" flanges... The front view says 800 overall. 780 + 2×10 = 800? If walls are folded with position "outside" plus a 6mm offset flange at the bottom... The side view shows "6 offset" at the bottom — meaning the end wall is offset 6mm from the base edge! So overall X = 780 + 2×(5+6)? = 792. Hmm.
+
+Or overall Y = 632 = 600 + 2×16? The 632 in the top view is the vertical (Y) dimension, and 600 is between the two walls' inner... and 316 = center. The tabs (E/B ears) stick out in X, not Y.
+
+Hmm, 632 = 600 + 2×16 = 632 ✓. So the walls extend 16 beyond the base? Detail H shows 16! The detail H section shows a flange of 16 height... Hmm.
+
+Actually Detail H (scale 1:1): shows a horizontal plate (thickness 5), a vertical wall with R10 at the inner corner, the wall going up 16 total, and at the top a bend going... the drawing shows "10" and "16" vertical dims and "60" horizontal. And the section looks like a "Z" or "L" with a hem. Specifically: the base at the bottom, then a wall going up, then at the top a flange coming back over the base (a hem!) — the top shows a horizontal line at the top-left of the detail. And 6 is the thickness? Hmm, "6" appears near the left of Detail H (vertical) — maybe the hem gap 6? or thickness 5 and gap 6?
+
+Detail J corner relief shows a U-shaped cutout 5 wide × 5 deep (rectangular relief) — this is the corner relief for bends! "DETAIL J CORNER RELIEF" shows a rectangular notch 5 × 5. Yes! That's the bend relief at the corner of the base (the notches at the corners of the base polygon in the top view — the little rectangular notches at the corners). ✓ This matches `relief_shape: rectangular`, relief_width 5, relief_depth 5.
+
+OK so Detail H is likely the section of the small flange at the corner (the tabs H/F/C/A?), showing a 60-long flange... Hmm, "60" in Detail H = length 60, which matches the tab depth "60" in the top view (the tabs with ∅25 holes are 60 deep!). And R10 at the bend. Hmm, but bending table says inner radius 5.
+
+Actually Detail H is marked in the TOP VIEW at the bottom-right corner of the base with a red circle labeled "H". So Detail H shows the section at that corner: the base (5 thick), and the wall folded up... and the section shows a wall with a top hem: 16 total height of the hem region? Hmm: the section shows the horizontal base at the bottom-left, then going right to the bend (R10? no, at the corner), then up... and at the top there's a horizontal piece going back left (a hem) with 6mm... 
+
+Actually looking at Detail H in image 2: there's a horizontal thick line (the base, extending left), then a curved bend going up-right, then a vertical line going up, then at the top a curve going left (R10) with a horizontal piece at the top extending left. Dimensions: 60 (horizontal, from the left end of the top piece to the vertical wall), 10 (vertical from base top to something), 16 (vertical from base bottom to the top), 6 (vertical near the left, maybe the hem gap or the top piece thickness).
+
+Hmm, so Detail H shows: a flange 60 long (horizontal) at height 16, forming an L or Z with the base? Like a mounting bracket lip?
+
+Hmm, but actually Detail H might be the section of the TAB (E or B ear, 60 deep) which is folded up and has a hem.
+
+Ugh. Time to commit to a reasonable model. Let me look at the iso once more: The yellow tabs at the corners of the walls in the iso: at the top-left of the near-left wall there's a yellow rounded tab with a hole sticking up (that's tab E? no). In the iso, I see at the top of the near-left wall a yellow tab with a hole — a mounting ear at the wall's top edge. And at the top of the far-right wall another yellow tab with a hole. These correspond to tabs E and B in the flat pattern (on the outer edges of flanges K and D, at mid-height... but in the iso they appear at the top). Hmm, in the flat pattern, E is at the middle of the outer edge of K (vertically centered), and B likewise on D. The ears stick outward from the wall's outer edge.
+
+In the top view, the tabs with ∅25 holes are at the left and right edges at the Y center (316 = center of 632), sticking outward (in X) 60 deep with R40 rounding. ✓ Consistent: E and B ears stick out in X from the end walls at mid-height (350/2 = 175, and top view shows them at 316 = center ✓).
+
+Great, so the ears E/B are at mid-height of the end walls, sticking outward 60, width ~150 (the flat pattern shows "150" near E), with a ∅25 hole and R40 outer rounding.
+
+Now heights. Top view: 632 = overall Y including what? If the walls are at Y = ±300 and folded with position "outside", the walls' outer faces are at Y = ±305, giving 610 overall. Plus the corner tabs? Hmm 632.
+
+What if the front/back walls (J, G) are folded up and then have a hem, or the "6 offset"? 600 + 2×16 = 632 — the 16 from Detail H! So each long side has a feature extending 16mm beyond the base edge — e.g., the front/back walls folded up OUTSIDE with thickness 5 → 610, plus... hmm.
+
+Alternatively the base is 632 wide in Y and 600 is the distance between the end walls' inner faces? Then the base is 800... hmm.
+
+Let me try: base = 780 (X) × 632 (Y)? And overall X = 800 = 780 + 2×10? Hmm.
+
+Alternatively: base 780 × 600; end walls (K,D) folded up outside at X ends: overall X = 780 + 2×5 = 790, plus the "6 offset" → 802 ≈ 800? Close! The "6 offset" might be a 6mm jog at the bottom of the end wall, making overall X = 780 + 2×(5 + 6) = 802. Hmm, or 780 + 2×5 + 2×... 
+
+Alternatively overall X = 800 with base 780 and walls 5 thick folded OUTSIDE plus 5mm... whatever, 800.
+
+And overall Y = 632 = 600 (base) + 2×16: the front/back walls folded up OUTSIDE would give 610; with a hem folded over... Detail H: 16 total height... 
+
+Hmm, what if J and G (front/back) are 60 tall walls, and the top view's 632 includes the front/back walls' outer faces at ±316? That is, base 600 deep, walls folded with position "outside" and the walls are offset outward? 600 + 2×16 = 632 means 16 per side. If the wall is 5 thick and there's a 6 offset... 6+5 = 11. Hmm.
+
+Honestly, exact reconciliation of all dims is impossible without higher resolution. I'll produce a sensible model with clear notes documenting assumptions.
+
+DECISION on model:
+
+Coordinate system: Z=0 at the bottom face of the base plate (thickness 5, so base top at Z=5). X=0 centered along the 800 length; Y=0 centered along the 600 depth.
+
+Base polygon (XY, at Z=0..5): rectangle 780 × 600 → x from -390 to 390, y from -300 to 300. With rectangular corner reliefs 5×5 at the four corners (per Detail J) — but wait, the reliefs are at the fold corners; the base polygon should include those notches. Actually the notches appear at the corners of the base in the top view: small rectangular notches (5 wide × 5 deep) at each corner. In the flat pattern, at the four corners of the fixed face, there are little rectangular notches visible (yes, I can see small notches at the corners of the fixed face in the flat pattern). ✓ So base_polygon_xy includes 5×5 rectangular notches at each corner.
+
+Hmm, actually the relief notches in the top view appear at the corners where bends meet. Let me include them: at each corner, cut a 5×5 rectangle. Since relief notches are at the bend lines (x = ±390 and y = ±300), a rectangular notch of 5×5 at each corner.
+
+Let me define the base polygon with notches at the 4 corners:
+
+Corner at (390, 300): notch cutting from the corner inward: replace corner with points (385, 300), (385, 295), (390, 295). Similarly for others.
+
+Hmm, but wait: with 5mm-thick walls and relief notches of 5 wide — plausible.
+
+Actually, looking at the top view, the notches appear at the corners as small squares ~5×5 cut into the corners. Also, the top view shows small notches at the mid-edges? Let me just do the 4 corners.
+
+Base corner fillets: "R5 All" appears in the front view pointing to the base corner region. So the base corners (vertical edges) are R5? Hmm, "R5 All" points at the bottom-right of the front view — probably all corners of the base rounded R5. But Detail J shows a rectangular corner relief... Both can coexist: relief notches at bend corners + R5 rounding of the base's outer vertical corners? Hmm, contradictory. Actually "R5 All" might refer to all bend radii being R5 (inner radius 5 per the bending table!). Yes — "R5 All" = all inner bend radii R5. That's cleaner. So bend_radius_mm = 5.
+
+So base corner fillets: I'll give modest R5 at the 4 corners? Hmm, if the corner relief is rectangular 5×5 at the corners, rounding conflicts. Let me keep base_corner_fillets as R5 at the four outer corners of the base — hmm, but then the notches... Actually maybe the notches are NOT at the corners of the base but at the ends of partial bends. Detail J corner relief (5×5 U) is drawn as a U-shaped notch in a circular region — the red circle "H" in the top view is at the bottom-right corner of the base and the detail J is separate ("DETAIL J CORNER RELIEF").
+
+In the top view image 2, at the corners I see small notches (little square cutouts) at each corner of the base rectangle. Yes, visible at the top-left, top-right, bottom-left, bottom-right corners. These are the corner reliefs (5 wide × 5 deep notches at the bend corners).
+
+OK: base polygon with 5×5 rectangular corner notches at all four corners; base_corner_fillets: none or tiny. Hmm, but the schema asks for base_corner_fillets — it's optional (default array). The front view "R5 All" I'll interpret as bend radii. I'll note it.
+
+Hmm, wait. Let me reconsider: maybe "R5 All" points to the base's vertical corners rounding R5. In the top view, the base corners look rounded? In the flat pattern, the fixed face corners look square-ish with notches. I'll include base corner fillets R5 at the 4 corners... but notches already remove the corners. Conflict. Let me look at the top view corners: I see at each corner a small notch shape (a little square). So corners are relieved, not filleted. I'll set base_corner_fillets to [] and note that "R5 All" refers to all bend inner radii = 5mm (consistent with the bending table's Inner Radius =

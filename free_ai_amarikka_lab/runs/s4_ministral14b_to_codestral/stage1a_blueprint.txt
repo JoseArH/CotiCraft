@@ -1,0 +1,115 @@
+**REPORTE TÉCNICO DE ANÁLISIS DE CHAPA METÁLICA**
+**Referencia:** *Solidworks Advanced Sheet Metal Exercise*
+**Fecha:** [Insertar fecha]
+**Escala:** 1:1 (según detalles específicos)
+
+---
+
+### **1. NOTAS Y TABLA DE DOBLADO**
+- **Unidades:** Todas las dimensiones están en **milímetros (mm)**.
+- **Espesor de chapa (T):** **5 mm** (indicado en *Front View* y *Side View*).
+- **Radio interno de doblado (R):** **5 mm** (según *Bending Table*).
+- **Ángulos y direcciones de pliegues:**
+  Todos los pliegues tienen un ángulo de **90°** y dirección **UP** (hacia arriba, perpendicular al plano base).
+  - **Tags de referencia:** A, B, C, D, E, F, G, H, J, K (todos con las mismas características).
+- **Aliviaderos (Corner Relief):**
+  - **DETAIL J:** Aliviadero en esquinas con radio **R5** (todos los bordes redondeados de la pieza base).
+  - **DETAIL H:** Ranura en forma de **U invertida** con:
+    - **Ancho de la ranura:** 6 mm (base horizontal).
+    - **Altura de la ranura:** 5 mm (vertical).
+    - **Radio interno:** 5 mm (según *Bending Table*).
+    - **Posición:** En los bordes superiores de las paredes laterales (ver *Flat Pattern*).
+
+---
+
+### **2. CARA BASE (Fixed Face)**
+- **Dimensiones exactas (ancho × largo):**
+  - **Ancho (X):** **800 mm** (eje Y en *Top View*).
+  - **Largo (Y):** **600 mm** (eje X en *Top View*).
+- **Cotas exteriores:**
+  Las dimensiones **800 × 600 mm** corresponden a las **líneas exteriores de la chapa plana (Flat Pattern)**, **sin incluir el espesor de los bordes doblados** (el espesor se suma al doblar las paredes).
+- **Posición en XY centrada en (0,0):**
+  El origen (0,0) se asume en el **centro geométrico de la cara base** según convención de diseño (no explícito en el plano, pero deducible por simetría).
+
+---
+
+### **3. PAREDES PRIMARIAS (4 paredes desde la base)**
+#### **Pared Frontal (G) y Trasera (J):**
+- **Altura:**
+  - **Pared Frontal (G):** **350 mm** (ver *Side View*).
+  - **Pared Trasera (J):** **350 mm** (simétrica a la frontal, *Side View*).
+- **Sentido y posición:**
+  - **Inside** (hacia el interior de la estructura al doblarse).
+- **Taladros:**
+  - **4 taladros Ø15 mm** en cada pared (frontal y trasera):
+    - **Posición en *Side View*:**
+      - **2 taladros superiores:** A **120 mm** del borde superior y **150 mm** del borde frontal/trasero (centrados en X).
+      - **2 taladros inferiores:** A **120 mm** del borde inferior y **150 mm** del borde frontal/trasero (centrados en X).
+    - **Posición en *Front View*:**
+      - **Filas verticales:** A **170 mm** de los bordes laterales (eje Y), alineados con los taladros de las paredes laterales.
+
+#### **Paredes Laterales Izquierda (K) y Derecha (D):**
+- **Altura total:**
+  - **723.56 mm** (ver *Front View* y *Flat Pattern*).
+    - **Composición:**
+      - **Base plana (sin doblar):** 600 mm (largo de la pieza).
+      - **Doblado de 90°:** 120 mm (altura de la pared lateral visible en *Front View*).
+      - **Total efectivo (incluyendo doblado):** **723.56 mm** (cota en *Flat Pattern* para ajustar al desarrollo plano).
+- **Chaflanes superiores inclinados:**
+  - **Dimensiones en X/Y/Z:**
+    - **Inclinación:** **45°** (deducible por simetría en *Flat Pattern*).
+    - **Longitud del chaflán:** **155 mm** (eje X en *Flat Pattern*).
+    - **Altura del chaflán (Z):** **150 mm** (vertical, ver *Flat Pattern*).
+- **Taladros superiores Ø15 mm:**
+  - **Cantidad:** **8 taladros** (4 en cada pared lateral).
+  - **Posición exacta:**
+    - **Filas:** 2 filas horizontales (superior e inferior).
+    - **Columnas:** 4 taladros por fila (2 en cada lado del chaflán).
+    - **Distancia entre filas:** **150 mm** (centro a centro vertical).
+    - **Distancia desde borde superior:** **150 mm** (ver *Front View*).
+    - **Distancia desde bordes laterales:** **80 mm** (en X, ver *Side View*).
+- **Ranuras/colisos horizontales:**
+  - **Cantidad:** **4 ranuras** por pared lateral (total 8 en la pieza).
+  - **Filas/columnas:**
+    - **2 filas verticales** (una cerca de cada borde lateral).
+    - **2 columnas horizontales** (superior e inferior en cada fila).
+  - **Tamaño de cada ranura:**
+    - **Ancho:** **100 mm** (eje X).
+    - **Altura:** **20 mm** (eje Y).
+    - **Profundidad:** **5 mm** (igual al espesor de la chapa, *Side View*).
+    - **Posición:**
+      - **Fila superior:** A **150 mm** del borde superior.
+      - **Fila inferior:** A **150 mm** del borde inferior (simétrica).
+      - **Columnas:** A **80 mm** de los bordes laterales (alineadas con los taladros).
+
+---
+
+### **4. PESTAÑAS SUPERIORES SECUNDARIAS (B y E)**
+- **Dirección:**
+  - **Hacia afuera** (externas a la estructura principal, ver *Flat Pattern* y *Isométrica*).
+- **Dimensiones:**
+  - **Ancho:** **60 mm** (eje Y en *Top View*).
+  - **Longitud:** **155 mm** (eje X en *Flat Pattern*).
+- **Radio de redondeo exterior (R):**
+  - **R8 mm** (en los extremos de las pestañas, ver *Flat Pattern*).
+- **Taladro central Ø:**
+  - **Ø25 mm** (único taladro por pestaña, ver *Top View* y *Isométrica*).
+  - **Posición:**
+    - Centrado en la longitud de la pestaña (eje X).
+    - A **316 mm** desde el borde frontal en *Top View* (medido desde el centro de la pieza).
+
+---
+
+### **5. DETALLES ADICIONALES**
+- **Esquinas redondeadas (Corner Relief - DETAIL J):**
+  - Radio **R5 mm** en todas las esquinas de la base (8 esquinas totales).
+- **Alineación de taladros:**
+  - Todos los taladros Ø15 mm están alineados en **filas y columnas** para ensamblaje (ver *Front View* y *Side View*).
+- **Material:**
+  - No especificado en el plano (requiere consulta adicional).
+- **Ajustes para doblado:**
+  - Las cotas en *Flat Pattern* incluyen **ajustes por doblado** (ej: 723.56 mm en lugar de 600 + 120 mm planos).
+
+---
+**Nota final:**
+Todas las medidas han sido extraídas directamente del plano, priorizando la precisión numérica y la coherencia entre vistas. Se recomienda verificar el espesor de material y tolerancias en el contexto de fabricación real.

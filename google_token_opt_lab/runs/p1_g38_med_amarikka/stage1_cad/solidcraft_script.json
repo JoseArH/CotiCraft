@@ -1,0 +1,1824 @@
+[
+  {
+    "command": "sheet.manage_rules",
+    "params": {
+      "name": "Rule1",
+      "thickness": 5.0,
+      "bend_radius": 5.0,
+      "k_factor": 0.4,
+      "bend_relief_shape": "rectangular",
+      "relief_width": 5.0,
+      "relief_depth": 5.0,
+      "active": true
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "BasePoly"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          -390.0,
+          -300.0
+        ],
+        [
+          390.0,
+          -300.0
+        ],
+        [
+          390.0,
+          300.0
+        ],
+        [
+          -390.0,
+          300.0
+        ]
+      ],
+      "closed": true
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "base",
+      "sketch": "BasePoly",
+      "rule": "Rule1"
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          0.0,
+          -300.0,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 165.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -365.0,
+          -300.0,
+          25.0
+        ],
+        "x_dir": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_0_0"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_0_0",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -365.0,
+          -300.0,
+          140.0
+        ],
+        "x_dir": [
+          1.0,
+          -0.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_0_1"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_0_1",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          365.0,
+          -300.0,
+          25.0
+        ],
+        "x_dir": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_0_2"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_0_2",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          365.0,
+          -300.0,
+          140.0
+        ],
+        "x_dir": [
+          1.0,
+          -0.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_0_3"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_0_3",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          0.0,
+          300.0,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 165.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -365.0,
+          300.0,
+          25.0
+        ],
+        "x_dir": [
+          -1.0,
+          -0.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_1_0"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_1_0",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -365.0,
+          300.0,
+          140.0
+        ],
+        "x_dir": [
+          -1.0,
+          -0.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_1_1"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_1_1",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          365.0,
+          300.0,
+          25.0
+        ],
+        "x_dir": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_1_2"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_1_2",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          365.0,
+          300.0,
+          140.0
+        ],
+        "x_dir": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          -0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_1_3"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_1_3",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          -390.0,
+          0.0,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 350.0,
+      "height_from": "outer",
+      "position": "outside",
+      "flip": false
+    }
+  },
+  {
+    "command": "solid.chamfer",
+    "params": {
+      "edges": [
+        [
+          -397.5,
+          -291.4645,
+          350.0
+        ]
+      ],
+      "distance": 120.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "solid.chamfer",
+    "params": {
+      "edges": [
+        [
+          -397.5,
+          291.4645,
+          350.0
+        ]
+      ],
+      "distance": 80.0,
+      "tangent_chain": false,
+      "distance2": 150.0
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -395.0,
+          -75.0,
+          320.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_2_0"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_2_0",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -395.0,
+          75.0,
+          320.0
+        ],
+        "x_dir": [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_2_1"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_2_1",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -391.4645,
+          -135.0,
+          80.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "name": "WallCut_2_2"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_2_2",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -391.4645,
+          -135.0,
+          135.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "name": "WallCut_2_3"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_2_3",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -391.4645,
+          -135.0,
+          190.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "name": "WallCut_2_4"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_2_4",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -391.4645,
+          -135.0,
+          245.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "name": "WallCut_2_5"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_2_5",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -391.4645,
+          135.0,
+          80.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          -0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "name": "WallCut_2_6"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_2_6",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -391.4645,
+          135.0,
+          135.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          -0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "name": "WallCut_2_7"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_2_7",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -391.4645,
+          135.0,
+          190.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          -0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "name": "WallCut_2_8"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_2_8",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -391.4645,
+          135.0,
+          245.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          -0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "name": "WallCut_2_9"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_2_9",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          390.0,
+          0.0,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 350.0,
+      "height_from": "outer",
+      "position": "outside",
+      "flip": false
+    }
+  },
+  {
+    "command": "solid.chamfer",
+    "params": {
+      "edges": [
+        [
+          397.5,
+          -291.4645,
+          350.0
+        ]
+      ],
+      "distance": 120.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "solid.chamfer",
+    "params": {
+      "edges": [
+        [
+          397.5,
+          291.4645,
+          350.0
+        ]
+      ],
+      "distance": 80.0,
+      "tangent_chain": false,
+      "distance2": 150.0
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          395.0,
+          -75.0,
+          320.0
+        ],
+        "x_dir": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_3_0"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_3_0",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          395.0,
+          75.0,
+          320.0
+        ],
+        "x_dir": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_3_1"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 15.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_3_1",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          391.4645,
+          -135.0,
+          80.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_3_2"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_3_2",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          391.4645,
+          -135.0,
+          135.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_3_3"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_3_3",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          391.4645,
+          -135.0,
+          190.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_3_4"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_3_4",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          391.4645,
+          -135.0,
+          245.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_3_5"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_3_5",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          391.4645,
+          135.0,
+          80.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_3_6"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_3_6",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          391.4645,
+          135.0,
+          135.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_3_7"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_3_7",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          391.4645,
+          135.0,
+          190.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_3_8"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_3_8",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          391.4645,
+          135.0,
+          245.0
+        ],
+        "x_dir": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "WallCut_3_9"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -40.0,
+        0.0
+      ],
+      "p1": [
+        40.0,
+        0.0
+      ],
+      "width": 20.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_3_9",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          -395.0,
+          20.0,
+          350.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 60.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.unfold",
+    "params": {
+      "fixed": [
+        123.8517,
+        -89.653,
+        0.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "TabsCut_4"
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        -793.991,
+        -456.995574288
+      ],
+      "p1": [
+        -731.046,
+        -40.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        -793.991,
+        40.0
+      ],
+      "p1": [
+        -731.046,
+        456.995574288
+      ]
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "TabsCut_4",
+      "profiles": "all",
+      "through_all": true,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.refold",
+    "params": {}
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          -330.0,
+          0.0,
+          350.0
+        ],
+        "x_dir": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "name": "WallCut_4_0"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 25.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_4_0",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          395.0,
+          20.0,
+          350.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 60.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.unfold",
+    "params": {
+      "fixed": [
+        -149.7531,
+        -36.8037,
+        0.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "TabsCut_5"
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        742.141,
+        -456.995574288
+      ],
+      "p1": [
+        793.991,
+        -40.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        742.141,
+        40.0
+      ],
+      "p1": [
+        793.991,
+        456.995574288
+      ]
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "TabsCut_5",
+      "profiles": "all",
+      "through_all": true,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.refold",
+    "params": {}
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          330.0,
+          0.0,
+          350.0
+        ],
+        "x_dir": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_dir": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "name": "WallCut_5_0"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": 25.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_5_0",
+      "profiles": "all",
+      "distance": 40.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.flat_pattern",
+    "params": {}
+  }
+]

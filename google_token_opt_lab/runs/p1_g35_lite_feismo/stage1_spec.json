@@ -1,0 +1,98 @@
+{
+  "part_name": "Guarda de seguridad para micros",
+  "material_name": "Cool Rolled",
+  "familia_pieza": "chapa_metalica",
+  "que_estoy_viendo": "Guarda de seguridad de chapa metálica con canal U y pestañas laterales con taladros y chaflán a 135°.",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 2.0,
+  "bend_radius_mm": 1.0,
+  "k_factor": 0.4,
+  "relief_shape": "rectangular",
+  "relief_width_mm": 1.0,
+  "relief_depth_mm": 1.0,
+  "base_polygon_xy": [
+    [
+      -18.0,
+      -38.5
+    ],
+    [
+      18.0,
+      -38.5
+    ],
+    [
+      18.0,
+      38.5
+    ],
+    [
+      -18.0,
+      38.5
+    ]
+  ],
+  "base_corner_fillets": [],
+  "base_cutouts": [],
+  "flanges": [
+    {
+      "name": "left_wall",
+      "edge_hints_xyz": [
+        [
+          -18.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "right_wall",
+      "edge_hints_xyz": [
+        [
+          18.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "inside",
+      "offset_mm": null,
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "start_extension_mm": null,
+      "end_extension_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    }
+  ],
+  "interior_folds": [],
+  "jogs": [],
+  "freeform_commands": [],
+  "notes": [
+    "Unidades en mm",
+    "Espesor de chapa T=2.0mm",
+    "Radio de doblez R=1.0mm",
+    "Longitud total 77mm, ancho base 36mm, altura 20mm"
+  ]
+}

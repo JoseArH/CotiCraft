@@ -2295,6 +2295,11 @@
                 <option value="medium">Pensamiento: Medio</option>
                 <option value="high">Pensamiento: Alto</option>
               </select>
+              <select id="hybridRoleAuditModeSelect" class="model-select allow-when-busy" style="width:100%;max-width:100%;font-size:0.71rem;margin-top:4px;" onchange="saveHybridRoles()" title="Cuándo ejecutar la Auditoría Visual 2x2 de Etapa 3">
+                <option value="conditional" selected>Auditoría: Condicional (Recomendado · -50% tokens)</option>
+                <option value="always">Auditoría: Siempre (2 vistas)</option>
+                <option value="never">Auditoría: Desactivada (1 sola pasada)</option>
+              </select>
             </div>
           </div>
         </div>
@@ -4733,7 +4738,7 @@ function renderCadUpdatesModal(data, report = null) {
           ${actionBtn}
           ${relLink}
         </div>
-        <div style="font-size:0.7rem;color:var(--g-text3);margin-top:6px;">Verificación local segura ($0): actualiza SolidCraft si hay nueva versión y comprueba compatibilidad con el compilador de CotiCraft.</div>
+        <div style="font-size:0.7rem;color:var(--g-text3);margin-top:6px;">Flujo automático ($0 base): actualiza SolidCraft, valida Golden + CLI y, si hace falta, evalúa/actualiza el compilador en Sandbox con la IA elegida abajo.</div>
       </div>
     `;
   }).join('');
@@ -4755,21 +4760,56 @@ function renderCadUpdatesModal(data, report = null) {
     ? activeRep.current_compiler_ok
     : Boolean(sb && sb.verified_ok);
   const needsUpdate = Boolean(activeRep.needs_coticraft_update || (sb && sb.verified_ok === false));
-  if (goldenOk && !needsUpdate) {
-    sbBadge = `<div style="margin-top:8px;font-size:0.75rem;color:var(--g-success);">✓ Pruebas Golden aprobadas — compilador 100% compatible con esta versión de SolidCraft.</div>`;
-  } else if (needsUpdate) {
-    const failDetails = Array.isArray(sb?.verification?.details) && sb.verification.details.length
-      ? `<div class="mono" style="margin-top:4px;font-size:0.71rem;opacity:0.9;">${escapeHtml(sb.verification.details.slice(0, 3).join(' | '))}</div>`
-      : '';
-    sbBadge = `
-      <div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--g-warn-soft);border:1px solid var(--g-warn-border);color:var(--g-warn);font-size:0.75rem;">
-        ⚠ Esta versión de SolidCraft requiere una actualización oficial del compilador en CotiCraft.${failDetails}
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-          <button type="button" class="btn btn-primary btn-sm allow-when-busy" onclick="closeCadUpdatesModal(); openAppUpdateModal(); checkAppUpdate(true, true);">🔄 Buscar actualización de CotiCraft (GitHub)</button>
-          <button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="copyCadUpdateReport()">📋 Copiar informe</button>
-        </div>
-      </div>`;
-  }
+
+  const updaterModels = Array.isArray(data.compiler_updater_models) ? data.compiler_updater_models : [];
+  let savedUpdaterModel = '';
+  try {
+    savedUpdaterModel = localStorage.getItem('coticraft_compiler_updater_model') || '';
+  } catch (_) {}
+  const selectedUpdaterModel = updaterModels.some(m => m.id === savedUpdaterModel)
+    ? savedUpdaterModel
+    : (updaterModels[0]?.id || '');
+  const modelOptionsHtml = updaterModels.length
+    ? updaterModels.map(m => `<option value="${escapeHtml(m.id)}" ${m.id === selectedUpdaterModel ? 'selected' : ''}>${escapeHtml(m.option_label)}</option>`).join('')
+    : '<option value="">Sin modelos configurados (agrega una API)</option>';
+
+  const sandboxStatus = data.sandbox_status || {};
+  const stagedMeta = lastCadSandboxResult || (sandboxStatus.has_staged ? sandboxStatus.staged : null);
+  const stagedHtml = _renderCadSandboxMetaHtml(stagedMeta, Boolean(sandboxStatus.has_backup));
+
+  const failDetails = (needsUpdate && Array.isArray(sb?.verification?.details) && sb.verification.details.length)
+    ? `<div class="mono" style="margin-top:4px;font-size:0.71rem;opacity:0.9;">${escapeHtml(sb.verification.details.slice(0, 3).join(' | '))}</div>`
+    : '';
+  const statusBanner = (goldenOk && !needsUpdate)
+    ? `<div style="margin-top:8px;font-size:0.75rem;color:var(--g-success);">✓ Pruebas Golden aprobadas — compilador compatible con esta versión de SolidCraft.</div>`
+    : `<div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--g-warn-soft);border:1px solid var(--g-warn-border);color:var(--g-warn);font-size:0.75rem;">
+         ⚠ Esta versión de SolidCraft requiere actualizar el compilador de CotiCraft.${failDetails}
+       </div>`;
+
+  const ghBtnHtml = needsUpdate
+    ? `<button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="closeCadUpdatesModal(); openAppUpdateModal(); checkAppUpdate(true, true);">🔄 Buscar actualización de CotiCraft (GitHub)</button>`
+    : '';
+
+  sbBadge = `
+    ${statusBanner}
+    <div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--g-canvas);border:1px solid var(--g-border);">
+      <div style="font-size:0.78rem;font-weight:700;color:var(--g-text);margin-bottom:4px;">
+        Actualización inteligente del compilador (Contexto completo + Sandbox Golden/Pytest)
+      </div>
+      <div style="font-size:0.72rem;color:var(--g-text3);margin-bottom:8px;">
+        Elige la IA que analizará el compilador completo, los esquemas CLI reales y las notas de versión. Solo permite aplicar si aprueba todas las pruebas Golden y unitarias.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="cadCompilerModelSelect" class="model-select allow-when-busy" style="flex:1;min-width:260px;" onchange="onCadCompilerModelChange(this.value)">
+          ${modelOptionsHtml}
+        </select>
+        <button type="button" id="btnRunCadCompilerPatch" class="btn btn-primary btn-sm allow-when-busy" onclick="runCadCompilerPatch()" ${updaterModels.length ? '' : 'disabled'}>
+          ⚡ Evaluar y actualizar compilador
+        </button>
+        ${ghBtnHtml}
+      </div>
+      <div id="cadCompilerSandboxResult" style="margin-top:8px;">${stagedHtml}</div>
+    </div>`;
   const timeNote = (typeof activeRep.elapsed_s === 'number')
     ? ` · ⏱️ ${activeRep.elapsed_s}s`
     : '';
@@ -4851,6 +4891,7 @@ async function updateAndAuditCadApp(appId) {
         );
         await analyzeCadUpdate(appId, false, {
           auto: false,
+          autoPatch: true,
           markUpdated: true,
           targetVersion: d.target_version,
         });
@@ -4876,7 +4917,7 @@ async function updateAndAuditCadApp(appId) {
             _cadInstallPollTimer = null;
             if (!autoAudited) {
               autoAudited = true;
-              await analyzeCadUpdate(appId, false, { auto: true });
+              await analyzeCadUpdate(appId, false, { auto: true, autoPatch: true });
             }
           } else if (polls >= 40) {
             clearInterval(_cadInstallPollTimer);
@@ -4953,6 +4994,24 @@ async function analyzeCadUpdate(appId, previewLatest = false, opts = {}) {
       rep.motor_ia_usado || '',
       variant
     );
+    if (opts.autoPatch && !previewLatest) {
+      if (!Array.isArray(lastCadUpdatesData?.compiler_updater_models) || !lastCadUpdatesData.compiler_updater_models.length) {
+        await checkCadUpdates(false, false);
+      }
+      const impacted = Array.isArray(rep.command_diff?.gravity_used_impacted) ? rep.command_diff.gravity_used_impacted : [];
+      const removed = Array.isArray(rep.command_diff?.removed_commands) ? rep.command_diff.removed_commands : [];
+      const shouldAutoEvaluate = Boolean(
+        rep.needs_coticraft_update
+        || rep.current_compiler_ok === false
+        || rep.recomendacion === 'CAMBIO_URGENTE_BREAKING'
+        || rep.recomendacion === 'ACTUALIZACION_RECOMENDADA'
+        || impacted.length > 0
+        || removed.length > 0
+      );
+      if (shouldAutoEvaluate) {
+        await runCadCompilerPatch({ autoApply: true, fromAutoSync: true });
+      }
+    }
     if (!opts.auto) {
       await checkHealth();
     }
@@ -4965,26 +5024,159 @@ async function analyzeCadUpdate(appId, previewLatest = false, opts = {}) {
   }
 }
 
-async function copyCadUpdateReport() {
-  const rep = lastCadReportData || (lastCadUpdatesData?.last_reports?.solidcraft) || null;
-  if (!rep) {
-    showWinToast('Sin informe disponible', 'Ejecuta primero una verificación de SolidCraft.', '', 'warn');
+let lastCadSandboxResult = null;
+
+function onCadCompilerModelChange(val) {
+  try {
+    localStorage.setItem('coticraft_compiler_updater_model', val || '');
+  } catch (_) {}
+}
+
+function _renderCadSandboxMetaHtml(meta, hasBackup) {
+  const rollbackBtn = hasBackup
+    ? `<button type="button" class="btn btn-ghost btn-sm allow-when-busy" onclick="rollbackCadCompilerPatch()">↩️ Revertir compilador anterior</button>`
+    : '';
+  if (!meta) {
+    return rollbackBtn ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">${rollbackBtn}</div>` : '';
+  }
+  const ok = Boolean(meta.verified_ok);
+  const compat = Boolean(meta.compatible_without_changes);
+  const hasChanges = Boolean(meta.has_changes);
+  const costTxt = (typeof meta.estimated_cost_usd === 'number')
+    ? (meta.estimated_cost_usd === 0 ? 'Gratis' : `~$${meta.estimated_cost_usd.toFixed(4)} USD`)
+    : '';
+  const ctxTxt = meta.context_window_used
+    ? `${Math.round(Number(meta.context_window_used) / 1000)}K ctx`
+    : '';
+  const metaTail = [meta.motor_ia_usado, ctxTxt, costTxt].filter(Boolean).join(' · ');
+
+  let statusLine = '';
+  if (compat) {
+    statusLine = `<div style="color:var(--g-success);font-weight:700;">✓ Sin cambios necesarios — el compilador actual ya es compatible.</div>`;
+  } else if (ok && hasChanges) {
+    statusLine = `<div style="color:var(--g-success);font-weight:700;">✓ Parche validado en Sandbox (Golden + AST + unit tests OK).</div>`;
+  } else {
+    const errs = Array.isArray(meta.verification?.details) && meta.verification.details.length
+      ? meta.verification.details.slice(0, 3).join(' | ')
+      : (Array.isArray(meta.edit_errors) ? meta.edit_errors.join(' | ') : 'Falló la validación en Sandbox.');
+    statusLine = `<div style="color:var(--g-danger);font-weight:700;">✕ Parche bloqueado por seguridad: ${escapeHtml(errs)}</div>`;
+  }
+
+  const diffBlock = (hasChanges && meta.diff_text)
+    ? `<details style="margin-top:6px;"><summary style="cursor:pointer;font-size:0.72rem;color:var(--g-primary);">Ver diff propuesto (${meta.edits_applied || 0} cambio/s)</summary><pre class="mono" style="margin-top:6px;max-height:220px;overflow:auto;padding:8px;background:var(--g-surface);border:1px solid var(--g-border);border-radius:6px;font-size:0.68rem;white-space:pre-wrap;">${escapeHtml(meta.diff_text)}</pre></details>`
+    : '';
+
+  const applyBtn = (ok && hasChanges && !compat)
+    ? `<button type="button" class="btn btn-primary btn-sm allow-when-busy" onclick="applyCadCompilerPatch()">✅ Aplicar parche verificado</button>`
+    : '';
+
+  return `
+    <div style="border-top:1px solid var(--g-border);padding-top:8px;font-size:0.75rem;">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+        ${statusLine}
+        <span class="mono" style="font-size:0.69rem;color:var(--g-text3);">${escapeHtml(metaTail)}</span>
+      </div>
+      ${meta.resumen_tecnico ? `<div style="margin-top:4px;color:var(--g-text2);">${escapeHtml(meta.resumen_tecnico)}</div>` : ''}
+      ${diffBlock}
+      ${(applyBtn || rollbackBtn) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">${applyBtn}${rollbackBtn}</div>` : ''}
+    </div>`;
+}
+
+async function runCadCompilerPatch(opts = {}) {
+  const sel = document.getElementById('cadCompilerModelSelect');
+  const box = document.getElementById('cadCompilerSandboxResult');
+  const btn = document.getElementById('btnRunCadCompilerPatch');
+  let savedModel = '';
+  try {
+    savedModel = localStorage.getItem('coticraft_compiler_updater_model') || '';
+  } catch (_) {}
+  const fallbackModel = savedModel || lastCadUpdatesData?.compiler_updater_models?.[0]?.id || '';
+  const modelId = (sel && sel.value) ? sel.value : fallbackModel;
+  if (!modelId) {
+    showWinToast('Selecciona una IA', 'Elige un modelo de la lista para evaluar el compilador.', '', 'warn');
     return;
   }
-  const parts = [];
-  if (rep.prompt_para_ia) parts.push(rep.prompt_para_ia);
-  else {
-    parts.push(`SolidCraft ${rep.from_version || '?'} -> ${rep.to_version || '?'} (${rep.recomendacion || ''})`);
-    if (rep.resumen_ejecutivo) parts.push(rep.resumen_ejecutivo);
-  }
-  if (Array.isArray(rep.sandbox?.verification?.details) && rep.sandbox.verification.details.length) {
-    parts.push(`DETALLES VERIFICACION:\n${rep.sandbox.verification.details.join('\n')}`);
+  onCadCompilerModelChange(modelId);
+  const startTs = Date.now();
+  let timerId = null;
+  if (btn) btn.disabled = true;
+  if (box) {
+    const autoPrefix = opts.fromAutoSync ? 'Paso automático: ' : '';
+    box.innerHTML = `<div style="font-size:0.76rem;color:var(--g-text2);"><span class="loader"></span> ${autoPrefix}Analizando compilador completo y validando en Sandbox (Golden + pytest)… <span id="cadPatchElapsed" class="mono">0s</span></div>`;
+    timerId = setInterval(() => {
+      const el = document.getElementById('cadPatchElapsed');
+      if (el) el.textContent = `${Math.floor((Date.now() - startTs) / 1000)}s`;
+    }, 1000);
   }
   try {
-    await navigator.clipboard.writeText(parts.join('\n\n'));
-    showWinToast('Informe copiado', 'Informe de compatibilidad copiado al portapapeles.', '', 'success');
+    const r = await fetch('/api/cad/updates/compiler-patch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ app_id: 'solidcraft', model_id: modelId }),
+    });
+    const meta = await r.json();
+    if (!r.ok) throw new Error(meta.detail || 'Error generando parche en Sandbox');
+    lastCadSandboxResult = meta;
+    if (lastCadUpdatesData) {
+      lastCadUpdatesData.sandbox_status = Object.assign({}, lastCadUpdatesData.sandbox_status || {}, {
+        has_staged: true,
+        staged: meta,
+      });
+    }
+    const hasBackup = Boolean(lastCadUpdatesData?.sandbox_status?.has_backup);
+    if (box) box.innerHTML = _renderCadSandboxMetaHtml(meta, hasBackup);
+    if (opts.autoApply && meta.verified_ok && meta.has_changes && !meta.compatible_without_changes) {
+      await applyCadCompilerPatch({ fromAutoSync: true });
+      return;
+    }
+    const toastTitle = meta.compatible_without_changes
+      ? 'Compilador compatible (sin cambios)'
+      : meta.verified_ok
+      ? 'Sandbox verificado'
+      : 'Parche bloqueado por validación';
+    showWinToast(
+      toastTitle,
+      meta.resumen_tecnico || '',
+      meta.motor_ia_usado || '',
+      meta.verified_ok ? 'success' : 'warn'
+    );
   } catch (e) {
-    showWinToast('No se pudo copiar', e.message || String(e), '', 'error');
+    if (box) box.innerHTML = `<div class="alert alert-danger" style="font-size:0.75rem;">${escapeHtml(e.message || String(e))}</div>`;
+  } finally {
+    if (timerId) clearInterval(timerId);
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function applyCadCompilerPatch(opts = {}) {
+  try {
+    const r = await fetch('/api/cad/updates/compiler-apply', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'No se pudo aplicar el parche');
+    showWinToast(
+      opts.fromAutoSync ? 'Compilador auto-actualizado' : 'Compilador actualizado',
+      'Parche verificado aplicado con respaldo de rollback 1-clic.',
+      d.motor_ia_usado || '',
+      'success'
+    );
+    lastCadSandboxResult = null;
+    await checkCadUpdates(false, false);
+    await analyzeCadUpdate('solidcraft', false, { auto: true });
+  } catch (e) {
+    showWinToast('Error aplicando parche', e.message || String(e), '', 'error');
+  }
+}
+
+async function rollbackCadCompilerPatch() {
+  try {
+    const r = await fetch('/api/cad/updates/compiler-rollback', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'No se pudo revertir el compilador');
+    showWinToast('Compilador revertido', 'Se restauró la versión anterior desde el respaldo.', '', 'success');
+    await checkCadUpdates(false, false);
+    await analyzeCadUpdate('solidcraft', false, { auto: true });
+  } catch (e) {
+    showWinToast('Error revirtiendo compilador', e.message || String(e), '', 'error');
   }
 }
 
@@ -5086,6 +5278,8 @@ function renderHybridRoleSelectors(d) {
   if (vtSel) vtSel.value = roles.vision_thinking || 'medium';
   const ctSel = document.getElementById('hybridRoleCriticThinkingSelect');
   if (ctSel) ctSel.value = roles.critic_thinking || 'low';
+  const amSel = document.getElementById('hybridRoleAuditModeSelect');
+  if (amSel) amSel.value = roles.audit_mode || 'conditional';
 }
 
 async function saveHybridRoles() {
@@ -5097,6 +5291,7 @@ async function saveHybridRoles() {
     builder_3d: '',
     critic_visual: document.getElementById('hybridRoleCriticSelect')?.value || '',
     critic_thinking: document.getElementById('hybridRoleCriticThinkingSelect')?.value || 'low',
+    audit_mode: document.getElementById('hybridRoleAuditModeSelect')?.value || 'conditional',
   };
   try {
     const r = await fetch('/api/providers/hybrid-roles', {

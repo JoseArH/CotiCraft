@@ -1,0 +1,67 @@
+{
+  "run_id": "deepseek_rosa_retry_low",
+  "piece": "rosa",
+  "input_file": "rosa.jpg",
+  "stage1_model": "deepseek_api_2:deepseek-flash",
+  "stage1_thinking": "low",
+  "stage3_model": "deepseek_api_2:deepseek-flash",
+  "stage3_thinking": "low",
+  "stage1_ok": true,
+  "compile_ok": true,
+  "audit_ok": false,
+  "failure_mode": null,
+  "totals": {
+    "prompt_tokens": 6180,
+    "completion_tokens": 8767,
+    "reasoning_tokens": 7367,
+    "total_tokens": 14947,
+    "cost_usd": 0.004517,
+    "elapsed_s": 45.88
+  },
+  "stage1_elapsed_s": 43.02,
+  "stage1_usage": {
+    "prompt_tokens": 6180,
+    "completion_tokens": 8767,
+    "reasoning_tokens": 7367,
+    "total_tokens": 14947,
+    "cost_usd": 0.004517
+  },
+  "compile_elapsed_s": 2.86,
+  "faces_s1": 27,
+  "size_mm_s1": [
+    40.0,
+    63.0,
+    15.0
+  ],
+  "warnings_s1": [
+    "wall_cutout WallCut_0_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "flange pared_lateral_izquierda near [[-20.0, 21.5, 1.0]] falló en ambas orientaciones",
+    "flange pared_lateral_derecha near [[20.0, 21.5, 1.0]] falló en ambas orientaciones"
+  ],
+  "audit_error": "reasoning_only_no_json: Reasoning-only output with no JSON object",
+  "compile_ok_final": true,
+  "faces_final": 27,
+  "size_mm_final": [
+    40.0,
+    63.0,
+    15.0
+  ],
+  "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\paid_ai_benchmark_lab\\runs\\deepseek_rosa_retry_low\\cad\\render_collage_2x2.png",
+  "warnings_final": [
+    "wall_cutout WallCut_0_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "flange pared_lateral_izquierda near [[-20.0, 21.5, 1.0]] falló en ambas orientaciones",
+    "flange pared_lateral_derecha near [[20.0, 21.5, 1.0]] falló en ambas orientaciones"
+  ],
+  "rubric": {
+    "total": 85.5,
+    "breakdown": {
+      "compile_success": 20.0,
+      "exports_valid": 5.0,
+      "thickness_radius": 10.0,
+      "bbox_accuracy": 16.5,
+      "trapezoidal_base": 10.0,
+      "base_cutouts_hex_hole": 15.0,
+      "three_walls_and_features": 9.0
+    }
+  }
+}

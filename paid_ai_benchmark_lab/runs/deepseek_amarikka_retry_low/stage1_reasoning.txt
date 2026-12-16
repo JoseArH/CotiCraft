@@ -1,0 +1,608 @@
+Let's analyze the drawing to build the SemanticCadSpec.
+Part is a sheet metal tray/bracket with multiple flanges.
+Material thickness: 5mm (Note 5 Thick, 5 Thick shown in front view). So T=5.
+Bend radius: R5 (from Bending table Inner Radius 5). So R=5.
+Relief: Detail J shows rectangular 5x5 relief. So relief_shape="rectangular", relief_width=5, relief_depth=5.
+Units: mm.
+
+Geometry analysis:
+The part is a base plate with 4 flanged walls (folded up). Wait, let's look at the flat pattern.
+The flat pattern shows a central rectangular base (fixed face) with 4 flanges.
+Actually, the base plate (top view) is 600x632mm (Top view shows 600 width, 632 length). Wait, Top view shows 632mm vertical and 600mm horizontal.
+Top view shows the base plate: width 600 (Y), length 632 (X). Actually, 632mm and 600mm are shown in the top view. Let's look at Front View: 800mm overall length? No, Front view shows 800mm overall length and 170mm height. Side view shows 600mm width and 350mm height.
+Let's check the flat pattern. The fixed face is the central rectangle. The base is 600 wide (Y) and... wait.
+Top view: overall length is 632mm? Wait, front view: 800mm overall length. The bent flanges take up some length and height.
+Actually, looking at the flat pattern:
+Central rectangle (fixed face) has width (Y) = 600mm, height (X) = 780mm? No, look at the flat pattern: 780mm is the length of the top/bottom flanges. The left/right flanges are 600mm long.
+Let's match front view and side view.
+Front view: 800mm overall length. Base plate part is 400mm? No, 800mm is the total length including the two side walls? The front view shows a horizontal base, with left and right walls folded UP.
+Side view shows 600mm width. Base has flanges folded UP.
+So the base polygon is a rectangle, but with complex flanges.
+Let's re-read the flat pattern.
+Central fixed face: 780 mm wide (horizontal, X) and 600 mm high (vertical, Y). Wait, 780 is the length of the top/bottom flange. The central face is 600 (Y) x 780 (X)? No, 780mm is the distance between the two side flanges.
+Looking at Top view: 600mm is Y dimension. 632mm is X dimension.
+Wait, in Top view: 632mm is the horizontal dimension? No, Top view shows 632mm vertically and 600mm horizontally. But wait, the top view shows a 600mm dimension on the right, and 632mm on the left.
+Let's look at Front View: 800mm overall, 400mm is the center distance? The flanges on the left and right are folded up. Wait, no. Front view shows left and right flanges folded UP, but they are bent from the SIDE view? No.
+Let's identify the base plate and flanges from the flat pattern and isometric.
+Isometric shows a rectangular tray with two long side walls (left and right) and two shorter end walls (front and back).
+Actually, the isometric shows:
+- A central yellow base.
+- Two tall side walls (with slots and holes) on the left and right.
+- Two shorter end walls on the front and back.
+Wait, looking at the flat pattern:
+- Central fixed face is 780mm by 600mm.
+- Top and bottom flanges (A and G? Let's check tags).
+The flat pattern shows:
+- Central fixed face.
+- Top flange (J): 780mm wide, height is 80? Let's check side view. Side view shows a flange of 120mm + 80mm? The side view shows a 350mm overall height. But the flange height is 350? No, side view shows 350mm overall height, 120mm is the top angled part.
+Let's look at the Side view:
+The side view is a view of one of the end walls. It shows an end wall with a large chamfer. 350mm total height. 120mm top straight, 20mm chamfer? No, dimensions are 120, 150, 300, 80, 70, 100.
+Wait, the side view shows the whole part from the side. The side view is looking at the long side (the 800mm side).
+Ah! The front view (800mm) is looking at the long side. The side view (600mm) is looking at the short side.
+Let's re-examine the flat pattern.
+The flat pattern has:
+- Central fixed face.
+- Left and right flanges (tags B and D, maybe?).
+- Top and bottom flanges (tags G and J).
+The long flanges are on the left and right? Or top and bottom?
+Look at the isometric: the tall walls with the slots (6 slots each) are on the left and right. These walls have a chamfered top corner.
+The front view shows the long side (800mm). The left and right ends of the front view correspond to the tall walls.
+Wait, front view shows dimensions: 800mm total. The inner base is 400mm? No, 800mm is the distance from outer face to outer face of the tall walls. The base is 800 - 2*(thickness), wait. If bend is outside, 800 is outer. 400mm is distance from left wall to the center of something?
+Let's look at the flat pattern dimensions:
+Central fixed face is 780mm wide and 600mm high? Wait, 780 is the dimension of the top and bottom edges of the fixed face. 600 is the height of the side flanges? No, 600 is Y dimension of the fixed face. But wait, side view shows 600mm.
+So fixed face is 780mm (X) by 600mm (Y).
+Wait, front view shows 800mm overall length. So fixed face is 780mm, and the two folds have thickness 5 and bend radius 5. If the flanges are bent UP with outside dimensions, the inner base would be 800 - 2*5 = 790. But 780mm is the flat pattern length.
+Let's check the flat pattern again. The central rectangle is labeled "Fixed Face". Its width is 780mm (indicated by dimension 780 at the top). Its height is 600mm (dimension 600 at the right).
+Left and right flanges: these correspond to the tall walls. The tall walls in the side view are 350mm high.
+Top and bottom flanges: these are the shorter end walls. The top flange has a 155mm wide cutout. The bottom flange is plain? Wait, look at the flat pattern. Top flange (J) has two 155mm wide parts? No, it's 780mm wide, with two tabs 155mm wide. Wait, J is the flange. H and C are corners? No, tags A, B, C, D, E, F, G, H, J, K are bend lines.
+Let's map the bends:
+- A: bottom right? (Right tall wall bottom edge?)
+- G: bottom edge of fixed face (long edge, 780mm).
+- J: top edge of fixed face (long edge, 780mm).
+- B: left short wall? (Left edge of fixed face, 600mm).
+- D: right edge of fixed face (600mm).
+Actually, let's look at the isometric. The tall walls with the slots are the LEFT and RIGHT walls. They are folded from the 600mm long edges. Wait, isometric shows the tall walls are on the long sides? Or short sides?
+The front view shows the long dimension 800mm, with the tall walls on the left and right. So the tall walls are 800mm apart, meaning they fold from the 780mm edges.
+The side view shows the short dimension 600mm, with the shorter end walls folded up. Wait, the side view shows 350mm height.
+Actually, the short end walls are on the left and right in the flat pattern? No, top and bottom in the flat pattern.
+Let's look at the flat pattern: The left and right flanges (attached to the 600mm edges) have the slots! The slots are visible on the left and right flanges in the flat pattern. They have 6 slots each, arranged in two groups of 3. They also have a U-shaped cutout (Detail E).
+So the left and right flanges in the flat pattern are the tall walls. Their length is 600mm? No, they fold from the 600mm edges. So the flat pattern is oriented with the tall walls on the left and right. Thus, the fixed face has height 600mm and width 780mm? Wait, if fixed face is 780 wide (X), the tall walls fold from the left and right edges (Y axis). Then the tall walls would have length 780? But the dimension says 780 is the top edge (J).
+Let's look at the flat pattern carefully.
+The central fixed face is a rectangle. The 780 dimension is horizontal (X). The 600 dimension is vertical (Y).
+So the fixed face is 780 (X) by 600 (Y).
+The top and bottom edges (780mm long) have flanges.
+The left and right edges (600mm long) have flanges.
+Which ones are the tall walls? Look at the isometric. The tall walls have the 6 slots. In the flat pattern, the left and right flanges have the slots. So the left and right flanges are the tall walls.
+Then their length is 600mm. Wait, if the fixed face is 780x600, and the left and right flanges attach to the 600mm edges, the flanges would be 780mm long. That contradicts.
+Let's re-read the flat pattern dimensions.
+Top edge dimension: 780. But is it the width of the fixed face or the length of the flange J? It spans between the two corner reliefs. So the fixed face is 780mm wide.
+Wait, left and right flanges have length 600? No, the vertical dimension 600 is for the right flange? The dimension line for 600 is on the right side, next to the right flange. It measures the length of the fixed face edge? Or the overall height?
+The 723.56 is the overall height of the flat pattern. The fixed face is 600 high.
+So fixed face is 780 x 600.
+Left flange and right flange are attached to the 600mm edges, so they are 600mm long? No, if they attach to the 600mm edges, they fold around the Y axis. Wait, standard rectangle: width 780, height 600. Left and right edges have length 600. The flanges attached there have length 600. But the tall walls in the isometric have length 780! Because they are the long sides.
+Let's look at the front view: 800mm overall. The tall walls are on the left and right. So the tall walls are 800mm apart. That means the tall walls fold from the 780mm edges.
+Let's check the flat pattern again. The left and right flanges in the flat pattern have the slots. The top and bottom flanges have the U-shaped cutouts.
+Wait! Isometric shows the tall walls (with slots) are on the LEFT and RIGHT of the base. The base is 600mm wide? In the front view, the overall length is 800mm. The base is 400mm? No.
+Look at the front view: the base is the horizontal bottom. The two tall walls are on the left and right. So the base width (distance between tall walls) is 800mm minus 2*t? No, 800mm is the overall width of the part. The base is 780mm.
+So the tall walls are folded from the 780mm edges.
+The front view shows the tall walls are on the left and right. The side view shows the shorter end walls on the left and right, with a distance of 600mm between them. So the end walls are folded from the 600mm edges.
+Therefore, the fixed face is 780mm (X) by 600mm (Y).
+The tall walls fold from the top and bottom edges? Let's check the flat pattern. The top and bottom edges are the 780mm edges.
+In the flat pattern, the flanges on the TOP and BOTTOM are the tall walls? No, the flanges on the TOP and BOTTOM have the U-shaped cutout (H and C in the flat pattern). Let's look at the isometric. The end walls have a U-shaped cutout!
+Look at the side view: the end wall has a U-shaped cutout in the middle, with a hole. That matches the left and right flanges in the flat pattern!
+Wait. Let's look at the flat pattern's left and right flanges. They have the U-shaped cutout and a hole. They also have a chamfered top edge and slots.
+Wait, the left and right flanges in the flat pattern have the slots AND the U-shaped cutout?
+Let's look closely at the flat pattern.
+Left flange (tag B): has a U-shaped cutout in the middle, and slots above and below it.
+Right flange (tag D): has a U-shaped cutout in the middle, and slots above and below it.
+Top flange (tag J): is a simple rectangle, with two small tabs on the sides (155mm wide).
+Bottom flange (tag G): is a simple rectangle, with two small tabs on the sides.
+Wait, let's look at the isometric.
+The tall wall (left side in isometric) has the slots. It also has a chamfer at the top front. It has the U-shaped cutout at the top edge!
+Wait, the U-shaped cutout is at the top edge of the tall wall.
+Let's match this with the flat pattern. The tall wall is the left flange B and right flange D. They have the U-shaped cutout at the free edge, and slots.
+But the top and bottom flanges in the flat pattern are simpler. They are the shorter end walls. The end walls in the isometric are shorter, and they have holes (4x Ø15).
+Let's verify with the side view. The side view shows the end wall. It has a large chamfer (cut corner) and 4x Ø15 holes, and a 300x150 cutout?
+Wait, the side view is looking at the long side (800mm). So the side view shows the tall wall!
+Let's re-read the side view dimensions: 600mm total width. 350mm total height. The wall has a chamfer at the top right: 120mm top, 80mm right, 300mm bottom, 150mm top horizontal, 70mm vertical.
+This matches the left/right flanges in the flat pattern! The left and right flanges are the tall walls. But in the flat pattern, their length is 600mm.
+Wait. If the side view shows the tall wall, and the side view width is 600mm, then the tall wall is 600mm long. This means the tall wall is folded from the 600mm edge. So the fixed face is 780mm (Y) by 600mm (X)? No, if the side view is looking at the tall wall, the tall wall has width 600mm.
+Let's check the front view. Front view shows overall length 800mm. If the tall walls are 600mm long, and they are folded from the 600mm edges, then the distance between them is 780mm. So the base is 780mm wide.
+So the fixed face is 780mm (Y) x 600mm (X)? Let's look at the flat pattern. The central face has width 780mm and height 600mm. The flanges on the left and right (tags B and D) have length 600mm. So they are attached to the 600mm edges.
+Wait, if the fixed face is 780 (horizontal) x 600 (vertical), the left and right edges have length 600. The left and right flanges attach to these edges, so their length is 600. This matches the side view! The side view shows the tall wall of length 600mm.
+The top and bottom edges of the fixed face have length 780. The top and bottom flanges attach to these edges. So their length is 780. The front view shows the overall length 800mm, which is the folded length of the top/bottom flanges? No, the front view shows the end walls.
+Let's verify the front view. The front view is looking at the 800mm side. So the front view shows the shorter end wall (length 780mm).
+The front view shows the base, and the two end walls folded up. The end walls are on the left and right.
+Wait, if the front view shows the 780mm side, and the side view shows the 600mm side, then the tall wall is the 600mm side.
+Isometric: the tall walls are on the left and right. The front view (looking from the bottom) shows the tall walls as the left and right edges. So the front view is looking at the 600mm side? No, the front view dimension is 800mm. The side view dimension is 600mm.
+In standard orthographic projection:
+- Front view shows width = 800, height = 170. (Looking at the long side)
+- Side view shows width = 600, height = 350. (Looking at the short side)
+So the tall walls are the short walls! They are 600mm long.
+The end walls are the long walls! They are 780mm long.
+So the isometric shows the tall walls (with slots) on the left and right. The end walls (with holes) are on the front and back.
+Let's check the flat pattern.
+Central fixed face: 780mm (X) by 600mm (Y).
+Top and bottom edges are 780mm long. Flanges attached here are the long walls (with holes).
+Left and right edges are 600mm long. Flanges attached here are the tall walls (with slots).
+Wait, look at the flat pattern. The left and right flanges have the slots. Their length is 600mm. This matches!
+The top and bottom flanges (tags J and G) have no slots. They are 780mm long. They are the long walls.
+Let's check the shape of the long walls (top/bottom flanges in the flat pattern).
+Top flange (J): 780mm long, slightly shorter because of corner reliefs. It has two tabs (155mm each) on the ends. Wait, the flat pattern shows tabs 155mm wide on the top and bottom flanges. But these are actually the corner tabs that fold. No, the flat pattern shows H and C are bend lines. The top flange has a central part and two side tabs.
+Let's re-examine the flat pattern. The top flange J is bounded by two lines. The two side tabs (with H and C) are actually part of the side flanges? No, the left and right flanges have tabs that extend to the top and bottom.
+Actually, look at the flat pattern: The left flange has a tab extending upwards and downwards. The tag H is the fold line for the top tab of the left flange.
+Yes! The isometric shows the side walls have a tab that wraps around the corner and attaches to the end wall.
+Look at the isometric: the tall side wall has a tab that folds around the corner. The end wall has a corresponding part.
+Let's look at the flat pattern carefully. The tall wall (left flange, tag B) has a top part with a chamfer, and a tab that extends to the left. Wait, no. The tall wall is the left flange. The central fixed face is in the middle.
+The tall wall has a main part and two side tabs. The side tabs have fold lines H and something else (maybe C for the top, F for the bottom?). The table says: A UP, B UP, C UP, D UP, E UP, F UP, G UP, H UP, J UP, K UP.
+So there are 10 bends.
+Let's trace the bends:
+Tall walls (left and right):
+- B: main bend (fold up 90°).
+- Right flange: D: main bend.
+- Left flange side tabs: H (top), F (bottom).
+- Right flange side tabs: C (top), A (bottom).
+Wait, table lists A, B, C, D, E, F, G, H, J, K.
+Let's look at the flat pattern.
+Tag J is the top bend line of the top flange.
+Tag G is the bottom bend line of the bottom flange.
+Tag K is the left bend line of the left flange!
+Tag E is the bend line for a tab? Wait, E is the bend line for the left tab of the left flange? No, look at the left flange. It has a tab on the left with a U-shaped cutout. Tag E is the bend line for that tab.
+Let's re-read the isometric. The isometric shows a tab folded inwards at the corner.
+Okay, let's build the base polygon.
+Fixed face is 780mm (X) x 600mm (Y).
+Center it: X from -390 to 390, Y from -300 to 300.
+The base has 4 main flanges:
+1. Left flange (tall wall): attached to X = -390. Length 600. Folds up.
+2. Right flange (tall wall): attached to X = 390. Length 600. Folds up.
+3. Top flange (end wall): attached to Y = 300. Length 780. Folds up.
+4. Bottom flange (end wall): attached to Y = -300. Length 780. Folds up.
+Wait, the flat pattern has cutouts and tabs.
+Let's look at the corner reliefs. Detail J shows a 5x5 rectangular relief. So relief_width=5, relief_depth=5.
+The base polygon (fixed face) is just a rectangle with corner reliefs. Actually, the base polygon describes the entire contiguous face. Does it include the flanges? No, the base is the central face.
+So base_polygon_xy = [(-390, -300), (390, -300), (390, 300), (-390, 300)].
+Wait, does it have rounded corners? The top view shows R5 all (R5 All). The top view is the base plate. The outer corners of the base plate (before folding) are rounded with R5. So the base_polygon_xy could have corner fillets R5.
+Wait, in the top view, the corners of the base plate are shown with R5.
+Let's check the flanges.
+Left flange (at X = -390):
+Height = 350mm (from side view). But wait, the side view shows 350mm from the bottom of the base. The flange height is 350mm.
+Wait, side view shows the tall wall has a U-shaped cutout at the top, and a chamfer.
+Let's detail the left flange.
+Origin of flange: edge at X = -390, Y from -300 to 300. Edge hints: [-390, 0, 0].
+It folds UP. Height = 350. position = "inside" (since 800 is overall, 780 is flat, so the 780 is the inside dimension? No, if the flat pattern is 780 wide, and it bends up, the outer dimension would be 780 + 2*5 = 790? But front view says 800. Wait. If the flat pattern is 780, and bend radius is 5, thickness is 5. The outer dimension of the folded part would be 780 + 2*(R+T) = 780 + 20 = 800. Yes! So the flat pattern 780 is the bend line to bend line distance. The outer dimension is 800. So the flange is folded with outside position. Wait, `position: "inside"` means the outer dimension includes the thickness. Here, the base is 780 wide. The flanges fold UP. The flat pattern is 780 wide for the fixed face. So the bend lines are at X = -390 and 390. The outer surface of the flanges would be at X = -395 and 395. So `position: "inside"` is correct.
+Wait, if the flat pattern is 780, then the bend lines are at 390. The outer dimension is 400. So the flange folds up, its outer face is at 400. So `position: "inside"` means the bend line is at the edge of the base. The material is added outside.
+Left flange shape:
+- Height: 350.
+- At the top, a chamfer. The side view shows a 350 height. The top edge has a chamfer. Dimensions: 120 top, 80 right, 300 bottom.
+Let's trace the side view profile. The tall wall is a pentagon.
+Left edge is vertical, height 350.
+Bottom edge is horizontal, length 600.
+Right edge is vertical, height 350 - 80 = 270? No.
+Let's look at the side view dimensions:
+- 600 bottom width.
+- 350 left height.
+- 120 top horizontal.
+- 300 bottom horizontal? No, the 300 is from the right edge to the start of the chamfer?
+- 80 vertical on the right.
+- 150 is the width of the U-shaped cutout.
+- 70 is the height of the U-shaped cutout.
+Wait, looking at the side view:
+The tall wall has a U-shaped cutout at the top. The cutout is 150 wide, 70 deep.
+And a chamfer on the right side: 300 from the left, then a chamfer going up-left? No, the chamfer goes down-right.
+Let's look at the side view (looking at the tall wall).
+Left side is a straight vertical line. Right side has a vertical part, then a chamfer, then a horizontal top part.
+Dimensions: 120 (top horizontal), 80 (right vertical? No, 80 is the vertical height of the chamfer). 300 is the horizontal distance from the left to the chamfer. 150 is the width of the U-cutout.
+Wait, if left height is 350, and there is a 120 horizontal top, then the chamfer must go from the right edge to the top edge.
+Let's assume the tall wall (length 600) is symmetric or asymmetric?
+The side view shows the 600 width. The U-cutout is at 150 from the left? The dimension 150 is shown between the left edge and the U-cutout. So the U-cutout starts at 150, width 150.
+The 300 dimension is from the left edge to the start of the chamfer? No, 300 is the width of the flat part of the fixed face?
+Let's check the side view again. The 300 dimension is horizontal, from the left edge of the U-cutout? No.
+The side view shows the 600 width. The left edge is the front of the part. The right edge is the back.
+The U-cutout is on the top edge. It has a width of 150. The distance from the left edge to the U-cutout is 150. So it's centered? 150 + 150 = 300, so it's at 75? No, 150 to the start, 150 wide, so it ends at 300. Then 300 to the right edge. Thus the U-cutout is centered!
+Let's check the chamfer: The right side has a chamfer. 300 from the U-cutout to the right edge. The chamfer starts at 300? No, the dimensions are: 120 top horizontal, 80 right vertical.
+If the total width is 600, and the U-cutout ends at 300, then the chamfer is on the right.
+The dimensions in side view:
+- 600 total width.
+- 350 left height.
+- U-cutout: 150 wide, 70 deep. Located from 150 to 300 from the left.
+- The right part has a chamfer. The top edge has a horizontal segment of 120, then a chamfer down to the right edge. The vertical drop of the chamfer is 80.
+So the right edge has a height of 350 - 80 = 270.
+Wait, the left edge is 350 high. The right edge is 270 high. The top edge goes from (0, 350) to (120, 350)? No, 120 is the top horizontal width.
+Let's look at the isometric. The tall wall has a chamfer at the top front corner. The U-cutout is at the top rear? No, the isometric shows the U-cutout in the middle of the top edge.
+Actually, the isometric shows the tall wall has a chamfer on the left side (front) and the U-cutout in the middle.
+Let's match the side view. The side view shows the tall wall. The U-cutout is in the middle. The left side has a chamfer? No, the right side has a chamfer.
+Wait, the isometric shows the left tall wall. The U-cutout is towards the front. The chamfer is towards the back.
+Let's look at the flat pattern. The left flange has a chamfer on the top-left and a tab on the bottom-left? No.
+The flat pattern shows the left flange has a chamfer at the top (towards Y = 300), and a U-cutout.
+Okay, let's carefully map the left flange (tag B):
+In the flat pattern, the left flange is attached to X = -390. Its Y goes from -300 to 300.
+At Y = 300 (top), there is a chamfer. The chamfer starts at Y = 300 - 80 = 220? And goes to X = -390 - 120 = -510?
+Wait, the flat pattern shows the left flange has a chamfer on the top right corner. The top edge is shorter than the bottom edge.
+Let's look at the side view again. The side view shows the tall wall. The 600 width is Y. The left side of the side view is Y = -300 (front). The right side is Y = 300 (back).
+The chamfer is on the right side (Y = 300).
+The U-cutout is at Y from -150 to 0? 150 from left (Y=-300), so starts at -150, width 150, ends at 0. Then 300 from 0 to 300 (the chamfer).
+Let's verify: 150 + 150 + 300 = 600. Yes!
+So the U-cutout is from Y = -150 to 0. The chamfer is from Y = 0 to 300? No, the chamfer is on the right. The right part has 120 top horizontal, then chamfer 80 down.
+So the top edge of the flange is at Z = 350.
+The profile in the unfolded state:
+The flange is a rectangle 600 (Y) x 350 (Z). But it has a chamfer at Y = 300.
+Wait, if it folds from X = -390, the flange extends in -X direction in the flat pattern. The Y axis is along the bend line.
+The top edge (Z = 350) is the free edge.
+The right edge (Y = 300) has a chamfer.
+Let's look at the flat pattern. The left flange has a chamfer at the top right (Y = 300, far from base).
+The flat pattern shows the flange extending leftwards. The top edge is Z=350. The right edge is Y=300.
+The chamfer is 80 in Y and 120 in Z? Or 120 in Y and 80 in Z?
+The side view shows 120 horizontal (Y direction), 80 vertical (Z direction).
+So the chamfer starts at Y = 180, Z = 350, and ends at Y = 300, Z = 270.
+Let's check the U-cutout. It's at the top edge, Z = 350. Width 150 in Y, depth 70 in Z.
+It starts at Y = -150, ends at Y = 0. Depth is Z = 350 - 70 = 280.
+But wait, the isometric shows the U-cutout on the top edge. It also shows a hole in the U-cutout! The side view shows 4x Ø15 holes. Two are near the U-cutout.
+The flat pattern shows the left flange has 4 holes. Two near the U-cutout, two near the bottom.
+Wait, the side view shows 4x Ø15. The flat pattern shows the left flange has a U-cutout, and 4 slots? No, the flat pattern has 6 slots on the left flange!
+Let's look at the flat pattern left flange:
+- 3 slots in the top half.
+- 3 slots in the bottom half.
+- A U-cutout in the middle.
+- A hole in the U-cutout.
+The slots are obround or rectangular with rounded ends. They look like rectangular slots (stadium shape). The side view shows them as slots.
+The dimensions: slot width 20? Side view shows 100 and 30, 20?
+Let's check the detail in the side view. The slots have dimensions. One slot is shown with width 100, and another 20? No, 100 is the distance between them.
+Actually, the slots in the tall wall are rectangular with semicircular ends. The flat pattern shows 6 slots arranged in 2 columns of 3.
+Let's estimate the slot positions. The flange is 600 long. Center is 0. The U-cutout is from -150 to 0.
+Wait, if the U-cutout is from -150 to 0, it's NOT centered. It's offset towards the front.
+The slots are arranged in two groups. Let's look at the flat pattern. The slots are on the left side of the flange. The U-cutout is at the right side? No, in the flat pattern, the left flange has the U-cutout at the top (towards Y=300). The slots are towards the bottom (Y=-300).
+Let's re-examine the side view (which is looking at the tall wall).
+The tall wall is shown with the U-cutout at the top center. The slots are to the left and right? No, the side view shows the slots (they are 6 slots, but in side view they look like 6 slots? Actually, side view shows a bunch of arcs).
+Wait, side view is the end wall? No, side view has 600 width.
+Let's carefully match flat pattern and side view.
+Flat pattern left flange:
+- Length 600.
+- Top edge has a chamfer.
+- U-cutout is near the top.
+- 6 slots are arranged in two vertical columns of 3, but they are horizontal slots.
+Actually, the flat pattern shows the left flange with the U-cutout in the middle of the top edge? No, the flat pattern shows the left flange has a tab extending leftwards (Tag E). The tab E has the U-cutout!
+Ah! Look at the flat pattern. The left flange is Tag B. It has a tab E extending to the left. The tab E has the U-shaped cutout.
+So the tall wall is actually folded from the side, and then a tab E is folded again?
+Let's read the table: E UP 90°. So E is a bend.
+Look at the isometric: The tall wall has a vertical bend line, then a tab folded 90° inwards. The tab has the U-shaped cutout and a hole.
+Yes! The left flange (tall wall) is folded up (B). Then the tab E is folded inwards (E).
+So the tall wall is composed of the main wall (B) and the tab (E).
+The main wall B has the 6 slots. The chamfer is on the main wall.
+The tab E is at the front (Y = -300).
+Let's check the flat pattern: The tab E is on the left of the left flange. The left flange is attached to X = -390. The tab E extends further left (to X = -390 - width_of_tab).
+Wait, the tall wall is folded from the 600mm edge. So the tall wall is folded around the Y axis. The tab E is at the front end of the tall wall (Y = -300). It folds around the Z axis (or X axis) to go inwards.
+In the flat pattern, the tab E is on the left. So the flat pattern's left direction is the -X direction. The tab E is folded around a line parallel to Y? No, if it folds inwards, the fold line is parallel to the wall (Z axis).
+Let's look at the flat pattern. The tab E is folded along a vertical line. The line is at X = -390 - L_wall. Wait, the tall wall is length 350. The fixed face is at X = 0 to 780? No, we centered at X = 0, so fixed face is -390 to 390.
+The left flange is attached at X = -390. It extends to -390 - 350 = -740.
+The tab E is attached to the front edge of the left flange (Y = -300). In the flat pattern, the tab E is on the left side of the left flange. Wait, the flat pattern is rotated!
+Let's look at the flat pattern orientation:
+"Fixed Face" is horizontal. The 780 dimension is horizontal. The 600 dimension is vertical.
+So X is horizontal, Y is vertical.
+Left flange B is attached to the left edge (X = -390). It extends leftwards to X = -740.
+The top and bottom edges of the left flange are at Y = 300 and Y = -300.
+The tab E is attached to the left flange at Y = -300. But in the flat pattern, it's drawn on the left side. This means the tab E is folded from the edge Y = -300, and it extends in the -X direction (further left).
+Let's check the isometric. The tab E is at the front of the tall wall. It is folded INWARDS (towards the center of the tray). So if the tall wall is at X = -390, the tab E is folded towards +X.
+The fold line for tab E is at Y = -300. The tab E extends from Y = -300 to Y = -300 - L_tab? No, it folds around the Y = -300 line.
+So the tab E is a flange of the left wall. Its length is along the wall (Z axis). It folds inwards.
+Let's verify the table: E UP 90. So it folds up.
+Wait, if the left wall is folded up (B UP 90), it is in the XZ plane. The tab E is attached to its front edge (Y = -300). The tab E folds 90° inwards, so it becomes a tab in the YZ plane? No, if it folds inwards, it becomes parallel to the YZ plane? Wait, the front edge is in the XZ plane. Folding inwards means it goes into the XY plane? No, the wall is in XZ plane. Folding along a vertical line (Z axis) means it stays in XZ plane? No, if it folds inwards, it goes into the YZ plane.
+Let's look at the flat pattern. The tab E is attached to the Y = -300 edge of the left flange. So the fold line is along Z at Y = -300.
+In the flat pattern, the tab E has a U-cutout. This matches the side view! The side view has the U-cutout on the front face.
+So the end wall (front wall) has the U-cutout.
+Let's check the isometric. The front wall has the U-cutout. But the tab E is folded inwards from the side wall! So the U-cutout is on the tab E, not the front wall.
+Actually, the isometric shows the U-cutout on a tab that is folded from the side wall, and the front wall has a cutout that allows this tab to pass through.
+Let's check the flat pattern. The bottom flange G (end wall) has a cutout.
+Yes, the front end wall (tag G? No, tag F? Table says F UP 90) has a cutout.
+Let's map the bends from the table and flat pattern:
+- A: Right wall bottom tab.
+- B: Left wall main bend.
+- C: Right wall top tab.
+- D: Right wall main bend.
+- E: Left wall front tab (the one with U-cutout).
+- F: Left wall ... wait. F is a bend on the bottom flange? Or on the left wall?
+Let's look at the flat pattern. F is the bottom-left tab of the left wall? No.
+Tags on flat pattern:
+- J: Top edge of top flange.
+- G: Bottom edge of bottom flange.
+- H: Left edge of top flange? No, H is the top edge of the left flange's top tab.
+- C: Top edge of the right flange's top tab.
+- K: Left edge of the left flange.
+- E: Left edge of the left flange's U-shaped tab.
+Let's re-examine the flat pattern.
+The central fixed face is surrounded by 4 flanges.
+Top flange (J): simple rectangle. Actually, it has two tabs on the left and right? Look at the flat pattern. The top flange has a line H and C. The line H is the fold line for the top tab of the left flange. The line C is the fold line for the top tab of the right flange.
+So the top flange is just a rectangle. It is folded up from the fixed face (J). The left and right flanges have tabs (H and C) that fold OVER the top flange!
+Yes! The isometric shows the side walls have tabs that fold over the end walls.
+So:
+- Left flange (B) is the tall wall. It has a top tab (fold line H) and a front tab (fold line E). Wait, the table says H UP 90. So H is a bend.
+- Right flange (D) is the other tall wall. It has a top tab (fold line C) and a front tab (fold line A).
+- Top flange (J) is an end wall.
+- Bottom flange (G) is an end wall. It has holes.
+Let's check the table again:
+A UP, B UP, C UP, D UP, E UP, F UP, G UP, H UP, J UP, K UP.
+All folds are 90° up.
+Let's find the position of K and F.
+In the flat pattern, K is the bend line between the left flange and the U-shaped tab. E is the bend line for the U-shaped tab? Wait, the flat pattern shows K is the edge of the left flange (the bend line with the fixed face). E is the bend line for the U-shaped tab.
+Let's look at the flat pattern carefully.
+The left flange is bounded by K (fold line with base) and the outer edge. The U-shaped tab is at the bottom of the left flange. It is bounded by E.
+Wait, if the left flange is on the left side of the fixed face, K is the vertical line. The U-shaped tab is at the bottom. The fold line is horizontal, labeled E.
+Let's check the isometric. The U-shaped tab is at the front of the tall wall. The tall wall is on the left. So the front of the tall wall is the bottom edge in the flat pattern.
+In the flat pattern, the left flange has a main rectangular part (with slots) and a tab extending downwards (towards Y = -300). This tab has the U-cutout. The fold line is E.
+The right flange (D) is on the right. It has a main part and a tab extending downwards. The fold line is A.
+The top flange (J) is on the top. It has two tabs on its left and right ends? No, the left and right flanges have top tabs that wrap over the top flange.
+Look at the flat pattern: The left flange has a tab extending upwards (towards Y = 300). The fold line is H.
+The right flange has a tab extending upwards. The fold line is C.
+The bottom flange (G) has a vertical tab on the left and right? No, the left and right flanges have bottom tabs.
+Let's trace the bends:
+Left flange (B):
+  - Main wall: folds up from K.
+  - Front tab (with U-cutout): folds inwards from E.
+  - Top tab: folds inwards from H.
+Right flange (D):
+  - Main wall: folds up from D.
+  - Front tab: folds inwards from A.
+  - Top tab: folds inwards from C.
+Top flange (J):
+  - Folds up from J.
+Bottom flange (G):
+  - Folds up from G.
+Wait, the table has 10 bends. We have: B, E, H (left wall), D, A, C (right wall), J (top wall), G (bottom wall). That's 8 bends. What are F and K?
+Ah, look at the flat pattern. The bottom flange (G) has two side tabs. The fold lines are F (left) and something else?
+Let's look at the flat pattern. The bottom flange is G. The left and right ends have cutouts, but the left and right flanges have bottom tabs.
+Wait, look at the flat pattern's bottom-right. The line A is the fold line for the right wall's bottom tab. The line F is the fold line for the bottom wall's left tab? No, the bottom wall is just a rectangle. It has no side tabs. The left and right walls have tabs that wrap over it.
+Let's check the isometric. The end walls (top and bottom flanges) have holes. The side walls (left and right flanges) have tabs that fold OVER the end walls. So the end walls are inside.
+The flat pattern: The left flange has a tab (H) that extends over the top flange (J). The right flange has a tab (C) over the top flange. The left flange has a tab (E) that extends over the front flange? No, E has the U-cutout. The U-cutout is for a hole. The front flange (G) has a cutout that the tab E fits into.
+Wait, the front flange (G) is the bottom one. The tab E is the bottom tab of the left flange. So it folds over the bottom flange G.
+And the right flange has a bottom tab (A) that folds over the bottom flange G.
+What about F and K?
+Let's look at the flat pattern. The top flange (J) has a tab on the left and right. The fold lines are H and C? No, H and C are the fold lines on the left and right flanges.
+The labels on the flat pattern:
+- J is the top edge of the top flange.
+- G is the bottom edge of the bottom flange.
+- K is the left edge of the left flange.
+- D is the right edge of the right flange.
+- B is the bend line for the left flange? No, B is the left wall.
+Let's match tags to flat pattern:
+- Left flange: bend line is B. The outer edge is K.
+- Right flange: bend line is D. The outer edge is...
+- Top flange: bend line is J. The outer edge is... wait, J is the outer edge? No, J is the top edge of the top flange. The bend line is not labeled?
+Actually, the table says "Tag A UP 90" etc. These are the bend lines.
+Let's look at the flat pattern labels.
+The left flange has a bend line B. The top tab of the left flange has bend line H. The bottom tab of the left flange has bend line E.
+The right flange has bend line D. The top tab has bend line C. The bottom tab has bend line A.
+The top flange has bend line J? No, J is the top edge. The bend line is the line separating it from the fixed face.
+Let's look at the flat pattern. The top flange is bounded by a line. The label J is on the top edge.
+Wait, the table has 10 tags. So there are 10 bends.
+Bends:
+B (left wall), D (right wall), E (left front tab), H (left top tab), A (right front tab), C (right top tab). That's 6.
+What about G, F, K, J?
+Look at the flat pattern. The bottom flange has a bend line G. The top flange has a bend line J? Or maybe J is the bend line.
+The flat pattern shows the labels:
+A is the bend line of the right wall's bottom tab.
+B is the bend line of the left wall.
+C is the bend line of the right wall's top tab.
+D is the bend line of the right wall.
+E is the bend line of the left wall's bottom tab.
+F is the bend line of the bottom flange's left tab? No. Look at the flat pattern. F is on the left side of the bottom flange. It's a tab on the bottom flange! So the bottom flange has a left tab and a right tab. The right tab is not shown.
+Wait, F is the bend line of the bottom flange's left tab? Let's look at the flat pattern. The bottom flange (G) has a cutout at the left and right. The label F is near a tab.
+Actually, the flat pattern shows the bottom flange is just a rectangle with two small tabs on the left and right. The left tab folds up (bend F). The right tab folds up (bend ?).
+But the isometric shows the side walls wrap around the outside of the end walls. So the end walls (top and bottom flanges) are inside the side walls. Their tabs wrap around the side walls!
+Let's look at the isometric. The side walls (tall walls) are on the outside. The end walls are inside. The end walls have tabs that fold OVER the side walls? No, the side walls have tabs that fold OVER the end walls.
+Let's check the flat pattern again. The side walls (left and right flanges) have tabs H and C that extend over the top flange. So the top flange is inside. The side walls' tabs are on the outside.
+The bottom flange (G) has tabs F and K? No. The label K is the left edge of the left flange.
+Let's look at the tags in the flat pattern:
+- H: top tab of left flange.
+- C: top tab of right flange.
+- E: bottom tab of left flange (with U-cutout).
+- A: bottom tab of right flange.
+- B: left flange main bend.
+- D: right flange main bend.
+- J: top flange main bend.
+- G: bottom flange main bend.
+- F: a tab on the bottom flange? Let's look at the flat pattern. The bottom flange has a tab on the left. The label F is near it.
+- K: a tab on the left flange? The label K is on the outer edge.
+Wait, look at the bottom-left of the flat pattern. The bottom flange has a small tab extending left. The bend line is F. The left flange has a small tab extending down. The bend line is E.
+So the bottom flange has a left tab (folds up via F) and a right tab. The left flange has a front tab (folds in via E).
+Let's look at the isometric. The side walls have a front tab (with U-cutout) and a top tab. The end walls have a left/right tab.
+Actually, the isometric shows the end wall (front) is between the side walls. The side wall has a tab that folds over the end wall.
+Let's assume the standard construction: the side walls wrap around the end walls.
+So the end walls (top and bottom flanges) have tabs that fold over the side walls? No, the flat pattern shows the side walls have tabs (H, C, E, A) that extend over the end walls. So the side walls wrap the end walls.
+Let's list all flanges from the base:
+- Top flange (J): Folds up. It's an end wall.
+- Bottom flange (G): Folds up. It's an end wall.
+- Left flange (B): Folds up. It's a side wall. It has two additional bends: H (top tab) and E (bottom tab).
+- Right flange (D): Folds up. It's a side wall. It has two additional bends: C (top tab) and A (bottom tab).
+Wait, the table has bends F and K. Where are they?
+Ah! Look at the flat pattern. The bottom flange (G) has a left tab and a right tab. The left tab folds up (F). The right tab folds up (K).
+And the left flange (B) has a top tab (H) and a front tab (E). The right flange (D) has a top tab (C) and a front tab (A).
+So the end walls also have tabs that fold over the side walls!
+Let's check the isometric. The front end wall has a tab on the left and right that wrap around the side walls.
+Yes, the isometric shows the front wall has a tab wrapped around the corner, and the side wall has a tab wrapped over the front wall.
+Okay, I need to define the base polygon and the flanges.
+
+The base plate is the central fixed face.
+It's a rectangle 780 (X) by 600 (Y).
+Corner fillets: R5. So base_corner_fillets at [(-390, -300), (390, -300), (390, 300), (-390, 300)] with R5.
+Actually, the top view shows R5 at the outer corners of the base. So the base polygon has rounded corners.
+
+Let's define the flanges:
+1. Left flange (B): Tall wall.
+   - edge_hints_xyz: [[-390, 0, 0]]
+   - direction_goal: "up"
+   - height_mm: 350
+   - position: "inside"
+   - The wall has a chamfer at the top-back (Y=300) and a U-cutout at the front (Y=-300).
+   - wall_cutouts:
+     - The U-cutout is on the bottom tab E. We'll handle it when we define the tab E.
+     - Slots: 6 slots. In the side view, they are horizontal? No, side view shows them as vertical slots. The flat pattern shows 6 slots, arranged in 2 columns of 3. They are horizontal slots. Let's say each slot is a stadium shape, width (X) = 100, height (Y) = 20. They are located at Z = 100, 200, 300? And X = -200, -300? Let's estimate their positions.
+     - Side view shows the slots. They are horizontal slots. Width = 100. Height = 20.
+     - Wait, the side view shows them as vertical? No, side view of the tall wall: the slots are in the plane of the wall. They are horizontal.
+     - Let's look at the flat pattern. The slots are on the left flange. They are horizontal (along Y axis). Width is 100, height is 20. They are arranged in 2 columns (towards top and bottom of flange) and 3 rows.
+     - Positions: Y = -100, 0, 100? Let's say Y = -150, 0, 150. Z = 100, 200, 300? But the U-cutout is at Y = -150, Z = 350. The top chamfer is at Y = 300.
+     - Let's refine the slot positions. The side view shows 6 slots. Two columns of 3. The flat pattern confirms.
+     - We'll add them as wall_cutouts on the left flange (B).
+   - corner_chamfers:
+     - near_xyz: [-390, 300, 350] (top-back corner).
+     - The chamfer is 120 in Y and 80 in Z. So distance1 = 120, distance2 = 80? Or is it a chamfer of 120 on the top edge and 80 on the side edge? Let's specify value_mm = 120, distance2_mm = 80.
+   - corner_fillets: R5 all. So near_xyz: [-390, -300, 350] etc. Actually, the corners of the wall might have fillets.
+   - tabs:
+     - The wall has a top tab (H) and a front tab (E). These will be handled as chained flanges or interior folds.
+     - Let's use `flanges` for the main walls and their tabs.
+
+2. Right flange (D): Tall wall.
+   - edge_hints_xyz: [[390, 0, 0]]
+   - direction_goal: "up"
+   - height_mm: 350
+   - position: "inside"
+   - Similar to left flange. Chamfer at top-back (Y=300), U-cutout at front (Y=-300).
+   - corner_chamfers: near_xyz: [390, 300, 350], value_mm: 120, distance2_mm: 80.
+
+3. Top flange (J): End wall.
+   - edge_hints_xyz: [[0, 300, 0]]
+   - direction_goal: "up"
+   - height_mm: 170 (from front view? Let's check side view. The end wall is shorter. Front view shows the end wall. Front view height is 170. Yes! The front view shows 170 height for the end wall. Wait, the front view shows the base and the two side walls. The end wall is the one with the 170 height? No, the front view shows the end wall in the middle, height 170. But there are also side walls (tall) on the left and right, height 350. The front view shows the tall walls as the left and right edges.
+   - So the end wall (top flange J) is height 170.
+   - Wait, the bottom flange G is also an end wall. Front view shows 170 for the end wall. So height = 170.
+   - position: "inside".
+   - It has two tabs on the left and right? We'll add them as corner tabs.
+
+4. Bottom flange (G): End wall.
+   - edge_hints_xyz: [[0, -300, 0]]
+   - direction_goal: "up"
+   - height_mm: 170
+   - position: "inside"
+   - It has a cutout for the tab E. We'll add a wall_cutout for it.
+   - wall_cutouts: A rectangular cutout or slot for the U-shaped tab.
+
+These are the main flanges. What about the chained flanges (tabs)?
+The user schema allows `interior_folds` or adding them as `flanges` with chained edge_hints.
+
+Let's use `flanges` for everything, including the tabs.
+Left flange top tab (H):
+- edge_hints_xyz: [[-390, 300, 170]] (top edge of the end wall? No, the tab H folds from the top of the left wall. The left wall is height 350. So the tab H is at Z = 350? No, the tab H is a separate bend. Wait, the left wall has a top tab that wraps over the end wall. The end wall is height 170. So the tab H is at Z = 170? No, the tall wall is 350 high. The top tab H folds inwards at Z = 350? Let's check the isometric.
+The top tab H is at the top of the tall wall. It folds 90° inwards and covers the top edge of the end wall. But the end wall is only 170 high. The tall wall is 350 high. So the tab H is at Z = 170!
+Look at the side view. The tall wall has a step? No, the side view shows the tall wall has a 350 height. The end wall (front view) has 170 height.
+The flat pattern shows the left flange has a tab H. Where is it? It's at the top edge of the left flange. But the left flange has a chamfer. The tab H is attached to the top edge. The top edge of the left flange is at Z = 350.
+But the isometric shows the tab H is at Z = 170? No, the isometric shows the tall wall is 350 high and the end wall is 170 high. The tab H is at the top of the tall wall, so Z = 350, and it bends over. But wait, if it bends over at Z = 350, it would be above the end wall. The isometric shows the tab H is a small tab at the top of the tall wall, folding over nothing? No, look at the isometric. The tab H is at the top of the tall wall, and it is folded inwards. It doesn't reach the end wall.
+So tab H is at Z = 350.
+Height of tab H is small (e.g., 30mm).
+Similarly, tab C is at Z = 350 on the right wall.
+What about the front tabs E and A? They are at the front edge of the tall walls (Y = -300). They fold inwards at Y = -300. The end wall (bottom flange G) is at Y = -300. So the tabs E and A fold over the end wall G. The end wall G is height 170. The tabs E and A are height 170? No, the tab E has the U-cutout. The U-cutout is at the top. So the tabs E and A fold over the end wall and are attached to it (or just cover it).
+Let's define the tab E:
+- It's a flange on the left wall, folding inwards.
+- edge_hints_xyz: [[-390, -300, 170]] (it's attached to the front edge of the tall wall, and its height is 170, same as the end wall). Wait, the U-cutout is at the top of the tab. The tab E height is 170.
+- position: "inside".
+- direction_goal: "inward" (towards +X).
+- height_mm: 170.
+- wall_cutouts: The U-shaped cutout. It's at the top of the tab. We can model it as a rect cutout extending from the top edge. width = 150, height = 70. Center at Z = 170 - 35 = 135. Center X = -390 + 170/2? No, the tab E folds inwards, so it lies along X. The cutout is in the tab.
+Let's use a `wall_cutout` of kind "rect" for the U-cutout, and a "circle" for the hole.
+
+Wait, let's look at the flat pattern again. The tab E has the U-cutout. The tab E is attached to the left flange. The left flange folds up. The tab E folds inwards. So the tab E is parallel to the end wall. It has a U-cutout and a hole.
+The hole is 15mm.
+The U-cutout is 150 wide, 70 deep.
+
+Let's refine the base flanges.
+- Left wall (B): X = -390, Y = -300 to 300.
+  - The flat pattern shows the left wall has a tab E at the bottom (Y=-300) and a tab H at the top (Y=300).
+  - But wait, the left wall also has a chamfer at the top (Y=300). The tab H is attached to the chamfered edge? No, the flat pattern shows the left wall has a rectangular tab H extending upwards. The chamfer is on the left wall itself. The tab H is extending from the top edge.
+  - Let's look at the flat pattern. The left wall has a chamfer on the left edge (which corresponds to the top edge of the folded wall). The tab H is on the top edge. So the tab H is on the chamfered edge? No, the tab H is a separate extension.
+  - We will define the left wall with its chamfer und wall cutouts, and then add the tab as a chained flange.
+  - Left wall corner_chamfers: near_xyz: [-390, 300, 350], value_mm=120, distance2_mm=80.
+  - Left wall wall_cutouts: 6 slots (stadium shape, 100x20). 2 columns, 3 rows.
+    - Column 1 (Y = -150): Z = 100, 200, 300? But wait, the U-cutout is at Y = -150, Z = 350. So the slots are at Y = -100 and Y = 100?
+    - Let's look at the side view. The slots are on the tall wall. They are arranged in 2 columns. The U-cutout is at the front. The chamfer is at the back.
+    - So slots are in the middle. Let's put them at Y = -50 and Y = 50? Or Y = 0 and Y = 100?
+    - Let's use 6 slots: Y = -50 and Y = 100. Z = 100, 200, 300.
+    - Wait, the U-cutout is at Y = -150. So the slots are towards the back. Y = 50 and Y = 150.
+    - Let's check the flat pattern. The slots are in the lower half of the left flange (towards Y=-300)? No, the flat pattern shows the slots are in the main body of the left flange. The U-cutout is on the tab E. The slots are adjacent to the tab E.
+    - Let's place the slots at Y = -100 and Y = 50. Z = 100, 200, 300.
+    - Let's use `wall_cutouts` with kind "slot". `slot_length_cc_mm` = 80, `slot_width_mm` = 20.
+
+- Right wall (D): mirror of left wall.
+
+- Top end wall (J): Y = 300, X = -390 to 390.
+  - height = 170.
+  - corner_chamfers: R5? The front view shows R5 all. So the corners of the end walls are rounded.
+  - It has two tabs on the left and right? The flat pattern shows the end wall has tabs F and K. These tabs fold up and wrap around the side walls.
+  - So the end wall has tabs at X = -390 and X = 390. These are chained flanges.
+  - The top end wall (J) has tabs that fold outwards? No, the side walls are on the outside. So the end wall tabs fold inwards? Wait, if the side walls are on the outside, the end wall tabs must fold outwards to wrap around the side walls.
+  - Let's check the isometric. The side walls have tabs that fold OVER the end walls. So the end walls are INSIDE. The side walls are OUTSIDE.
+  - The end walls also have tabs (F and K) that fold OVER the side walls? That would be a double wrap.
+  - Look at the flat pattern. The bottom flange (G) has tabs F and K. They fold up. The side walls have tabs E and A that fold over the end wall. The end wall tabs F and K are on the outside of the side walls.
+  - So end wall tabs fold OUTWARDS.
+
+- Bottom end wall (G): Y = -300, X = -390 to 390.
+  - height = 170.
+  - It has a cutout for the U-shaped tab E. The U-shaped tab E is folded inwards from the left wall. So it lies against the bottom end wall. The bottom end wall must have a cutout to receive it.
+  - The cutout in the bottom end wall is 150 wide, 70 high. Center at X = -390 + 15 (half thickness) + 150/2 = -300? The tab E is on the left wall, so it folds from X = -390 inwards. Its width is 150. So the cutout is from X = -390 to X = -240. Center X = -315.
+  - But wait, the flat pattern shows the bottom flange G has a rectangular cutout at the left side. Yes, this is for the tab E.
+  - Also, the bottom end wall has 4 holes (4x Ø15). Let's add them.
+  - corner_chamfers: R5.
+
+Let's check the detailed geometry of tab E.
+Tab E folds inwards from the left wall. Edge: Y = -300, Z = 0 to 170. (Actually, the tab E is part of the left wall, so it starts at Z=0? No, the left wall is folded up. The tab E is at the front edge. So it folds along a vertical line at Y = -300, Z = 0 to 170.
+But the left wall is not full height at Y = -300. The side view shows the left wall height is 350. The tab E is a tab on the left wall. It doesn't go all the way up to 350. It is 170 high.
+So the left wall has a cutout to separate the tab E from the top part?
+Look at the flat pattern. The left flange has a tab E extending downwards. The bend line is E. This means in the flat pattern, the tab E is a separate rectangle. When the left wall folds up, the tab E folds inwards.
+The tab E height is 170.
+Wait, if the left wall is 350 high, and the tab E is a separate tab, the left wall must have a cutout above the tab E. The flat pattern shows the left wall has a slot or cutout above the tab E? Yes, the line E is the fold line. The tab E is a rectangle 170 high and 150 wide?
+Let's estimate the tab E size from the side view. The U-cutout is 150 wide, 70 deep. The tab E must be slightly larger, e.g., 170 wide.
+Let's model the left wall as a polygon in the flat pattern, but we're using `sheet_metal_composable`, so we describe the 3D flanges.
+
+Let's build the `SemanticCadSpec`:
+`part_name`: "Sheet metal bracket"
+`thickness_mm`: 5.0
+`bend_radius_mm`: 5.0
+`relief_shape`: "rectangular"
+`relief_width_mm`: 5.0
+`relief_depth_mm`: 5.0
+
+`base_polygon_xy`:
+The fixed face is 780x600. Centered at origin.
+[[-390, -300], [390, -300], [390, 300], [-390, 300]]
+`base_corner_fillets`:
+[{"near_xy": [-390, -300], "radius_mm": 5.0},
+ {"near_xy": [390, -300], "radius_mm": 5.0},
+ {"near_xy": [390, 300], "radius_mm": 5.0},
+ {"near_xy": [-390, 300], "radius_mm": 5.0}]
+
+`base_cutouts`: None in the fixed face? The top view shows 4 holes in the base! The top view shows 4 holes, 2 on the left, 2 on the right. They are Ø15. And a large cutout in the middle? The top view shows a large rectangle in the middle. Oh, the yellow area is the fixed face. The top view shows the base plate. It has no large cutouts. The middle is solid.
+Wait, the isometric shows the base plate is solid yellow. The top view shows 4x Ø15 holes? No, the top view shows a dashed line?
+Look at the top view. There is a square hole in the middle? No, that's the outline of the part. The title says "Sheet metal".
+Top view: 632mm, 600mm, R40, Ø25, 60.
+Ah! The top view shows the base plate from the top. It has a large rectangular hole? No, it's a solid plate with 4 holes? Let's check the front view.
+Front view: the base plate has holes. 8x Ø15. They are on the left and right sides of the base.
+So `base_cutouts`: 8 holes of Ø15.
+Positions: 4 on the left, 4 on the right.
+Let's look at the front view. The holes are at X = 400? The distance is 400mm. So X = ±200. Y = ±50, ±150?
+Actually, the front view shows the holes are on the flanges? No, the front view shows the base plate is horizontal. The holes are in the base plate, next to the tall walls.
+So in the base plate, X = ±300, Y = ±100, ±200?
+Let's use 8 holes at X = ±300, Y = -150, -50, 50, 150. Diameter 15.
+
+Let's add the flanges:
+5. Left flange:
+   - `name`: "left_wall"
+   - `edge_hints_xyz`: [[-390, 0, 0]]
+   - `direction_goal`: "up"
+   - `height_mm`: 350
+   - `position`: "inside"
+   - `corner_chamfers`: [{"near_xyz": [-390, 300, 350], "value_mm": 120.0, "distance2_mm": 80.0}]
+   - `corner_fillets`: [{"near_xyz": [-390, -300, 350], "radius_mm": 5.0}]
+   - `wall_cutouts`: 6 slots.
+     - center_xyz: [-390, -50, 100], [-390, -50, 200], [-390, -50, 300], [-390, 100, 100], [-390, 100, 200], [-390, 100, 300]
+     - kind: "slot", slot_dir_xyz: [0, 1, 0], slot_length_cc_mm: 80, slot_width_mm: 20.
+   - It has a tab E and tab H. We'll add them as `flanges` on the left wall.
+
+6. Right flange:
+   - Similar. `name`: "right_wall"
+   - `edge_hints_xyz`: [[390, 0, 0]]
+   - `corner_chamfers`: [{"near_xyz": [390, 300, 350], "value_mm": 120.0, "distance2_mm": 80.0}]
+   - `wall_cutouts`: 6 slots at [390, -50, 100], etc.
+
+7. Top end wall (J):
+   - `name`: "top_end_wall"
+   - `edge_hints_xyz`: [[0, 300, 0]]
+   - `direction_goal`: "up"
+   - `height_mm`: 170
+   - `position`: "inside"
+   - `corner_fillets`: [{"near

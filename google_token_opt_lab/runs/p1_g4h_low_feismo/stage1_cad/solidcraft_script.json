@@ -1,0 +1,388 @@
+[
+  {
+    "command": "sheet.manage_rules",
+    "params": {
+      "name": "Rule1",
+      "thickness": 2.0,
+      "bend_radius": 1.0,
+      "k_factor": 0.4,
+      "bend_relief_shape": "rectangular",
+      "relief_width": 2.0,
+      "relief_depth": 2.0,
+      "active": true
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "BasePoly"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          -20.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          20.0,
+          77.0
+        ],
+        [
+          -20.0,
+          77.0
+        ]
+      ],
+      "closed": true
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "base",
+      "sketch": "BasePoly",
+      "rule": "Rule1"
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          0.0,
+          77.0,
+          2.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 20.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          -20.0,
+          37.0,
+          2.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 20.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "solid.chamfer",
+    "params": {
+      "edges": [
+        [
+          -19.0,
+          0.0,
+          20.0
+        ]
+      ],
+      "distance": 6.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          20.0,
+          37.0,
+          2.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 20.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "solid.chamfer",
+    "params": {
+      "edges": [
+        [
+          19.0,
+          0.0,
+          20.0
+        ]
+      ],
+      "distance": 6.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          -20.0,
+          39.7929,
+          20.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 10.0,
+      "height_from": "outer",
+      "position": "outside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.unfold",
+    "params": {
+      "fixed": [
+        0.0,
+        7.4659,
+        0.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "TabsCut_3"
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        -48.655,
+        10.0
+      ],
+      "p1": [
+        -36.877,
+        30.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        -48.655,
+        43.0
+      ],
+      "p1": [
+        -36.877,
+        63.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        -48.655,
+        73.0
+      ],
+      "p1": [
+        -36.877,
+        94.827433388
+      ]
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        -43.155,
+        5.0
+      ],
+      "diameter": 4.0
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        -43.155,
+        36.5
+      ],
+      "diameter": 4.0
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        -43.155,
+        68.0
+      ],
+      "diameter": 4.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "TabsCut_3",
+      "profiles": "all",
+      "through_all": true,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.refold",
+    "params": {}
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          20.0,
+          39.7929,
+          20.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 10.0,
+      "height_from": "outer",
+      "position": "outside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.unfold",
+    "params": {
+      "fixed": [
+        0.0,
+        7.4659,
+        0.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "TabsCut_4"
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        36.877,
+        10.0
+      ],
+      "p1": [
+        48.655,
+        30.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        36.877,
+        43.0
+      ],
+      "p1": [
+        48.655,
+        63.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        36.877,
+        73.0
+      ],
+      "p1": [
+        48.655,
+        94.827433388
+      ]
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        43.155,
+        5.0
+      ],
+      "diameter": 4.0
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        43.155,
+        36.5
+      ],
+      "diameter": 4.0
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        43.155,
+        68.0
+      ],
+      "diameter": 4.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "TabsCut_4",
+      "profiles": "all",
+      "through_all": true,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.refold",
+    "params": {}
+  },
+  {
+    "command": "sheet.flat_pattern",
+    "params": {}
+  }
+]

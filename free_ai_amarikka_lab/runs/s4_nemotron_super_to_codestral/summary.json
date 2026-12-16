@@ -1,0 +1,99 @@
+{
+  "run_id": "s4_nemotron_super_to_codestral",
+  "mode": "hybrid_decoupled",
+  "vision_reader_model": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+  "vision_thinking": "low",
+  "structurer_model": "mistral:codestral-latest",
+  "structurer_thinking": "low",
+  "critic_model": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+  "critic_thinking": "none",
+  "stage1a_ok": true,
+  "stage1b_ok": true,
+  "compile_ok": true,
+  "audit_passes": [
+    {
+      "pass": 1,
+      "model": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+      "thinking": "none",
+      "ok": true,
+      "elapsed_s": 66.75,
+      "approved": false,
+      "discrepancies": [],
+      "has_updated_spec": true,
+      "recompile_accepted": true
+    }
+  ],
+  "failure_mode": null,
+  "stage1a_elapsed_s": 99.45,
+  "stage1a_usage": {
+    "prompt_tokens": 1571,
+    "completion_tokens": 8192,
+    "total_tokens": 9763
+  },
+  "stage1b_elapsed_s": 17.47,
+  "stage1b_usage": {
+    "prompt_tokens": 11928,
+    "completion_tokens": 3601,
+    "total_tokens": 15529
+  },
+  "compile_elapsed_s": 5.5,
+  "faces_s1": 47,
+  "size_mm_s1": [
+    610.0,
+    370.0,
+    170.0
+  ],
+  "warnings_s1": [
+    "wall_cutout WallCut_0_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_0_1 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_0_2 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_0_3 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_0_4 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_0_5 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_0_6 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_0_7 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "flange pared_trasera near [[-300.0, 175.0, 0.0], [300.0, 175.0, 0.0]] falló en ambas orientaciones",
+    "flange pared_lateral_izquierda near [[-300.0, -175.0, 0.0], [-300.0, 175.0, 0.0]] falló en ambas orientaciones",
+    "flange pared_lateral_derecha near [[300.0, -175.0, 0.0], [300.0, 175.0, 0.0]] falló en ambas orientaciones",
+    "fillet on pestaña_superior_izquierda near [-300.0, 175.0, 185.0] falló: {'command': 'solid.fillet', 'error': 'invalid input: the edge at (-300.000, 172.500, 170.000) is smooth: its faces meet tangentially, so there is nothing to round', 'index': 0}",
+    "wall_cutout WallCut_4_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "fillet on pestaña_superior_derecha near [300.0, 175.0, 185.0] falló: {'command': 'solid.fillet', 'error': 'SMLib fillet: operation: the blend failed (status 1001): failed: a step of the fillet executive failed (the error info says which): SmFilletEdge::CalcFilletIntSideFace(): failure to calculate intersection of fillet surface with side face', 'index': 0}",
+    "wall_cutout WallCut_5_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}"
+  ],
+  "compile_ok_final": true,
+  "faces_final": 67,
+  "size_mm_final": [
+    820.0,
+    370.0,
+    180.0
+  ],
+  "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\free_ai_amarikka_lab\\runs\\s4_nemotron_super_to_codestral\\cad\\render_collage_2x2.png",
+  "warnings_final": [
+    "base fillet near [340.0, 115.0] falló: {'command': 'solid.fillet', 'error': 'invalid parameters for `solid.fillet`: [400, 175, 2.5] is where 2 edges meet: give a point along one edge, such as its midpoint', 'index': 0}",
+    "base fillet near [340.0, 175.0] falló: {'command': 'solid.fillet', 'error': 'invalid parameters for `solid.fillet`: [400, 175, 2.5] is where 2 edges meet: give a point along one edge, such as its midpoint', 'index': 0}",
+    "base fillet near [-340.0, 115.0] falló: {'command': 'solid.fillet', 'error': 'invalid parameters for `solid.fillet`: [-400, 175, 2.5] is where 2 edges meet: give a point along one edge, such as its midpoint', 'index': 0}",
+    "base fillet near [-400.0, 115.0] falló: {'command': 'solid.fillet', 'error': 'invalid parameters for `solid.fillet`: [-400, 175, 2.5] is where 2 edges meet: give a point along one edge, such as its midpoint', 'index': 0}",
+    "flange pared_lateral_izquierda near [[-400.0, -175.0, 0.0], [-400.0, 175.0, 0.0]] falló en ambas orientaciones",
+    "flange pared_lateral_derecha near [[400.0, -175.0, 0.0], [400.0, 175.0, 0.0]] falló en ambas orientaciones",
+    "fillet on pestaña_trasera_izquierda near [-400.0, 175.0, 185.0] falló: {'command': 'solid.fillet', 'error': 'SMLib fillet: operation: the blend failed (status 1001): corner_edges_not_computed: the fillet executive could not compute the edges of a corner (the error info says which): Fillet Corner Error: Corner Edge Computation Failure (a picked edge continues tangentially into the edge at (-407.071, 171.464, 177.071), which is not blended with it, and the blend cannot end there: with tangent propagation on, tangent_chain: true, its tangent chain is blended as one)', 'index': 0}",
+    "wall_cutout WallCut_4_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "fillet on pestaña_trasera_derecha near [400.0, 175.0, 185.0] falló: {'command': 'solid.fillet', 'error': 'SMLib fillet: operation: the blend failed (status 1001): corner_edges_not_computed: the fillet executive could not compute the edges of a corner (the error info says which): Fillet Corner Error: Corner Edge Computation Failure (a picked edge continues tangentially into the edge at (407.071, 171.464, 177.071), which is not blended with it, and the blend cannot end there: with tangent propagation on, tangent_chain: true, its tangent chain is blended as one)', 'index': 0}",
+    "wall_cutout WallCut_5_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}"
+  ],
+  "rubric": {
+    "total": 49.5,
+    "breakdown": {
+      "compile_success": 20.0,
+      "exports_valid": 5.0,
+      "thickness_radius": 10.0,
+      "bbox_accuracy": 7.0,
+      "four_primary_walls": 7.5,
+      "tall_wall_chamfers": 0.0,
+      "top_inward_tabs": 0.0,
+      "wall_holes_phi15": 0.0
+    },
+    "notes": [
+      "BBox=[820.0, 370.0, 180.0]"
+    ]
+  }
+}

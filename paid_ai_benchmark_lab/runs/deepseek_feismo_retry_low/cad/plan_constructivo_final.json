@@ -1,0 +1,299 @@
+{
+  "part_name": "Guarda de seguridad para micros",
+  "material_name": "Acero laminado en frío",
+  "familia_pieza": "chapa_metalica",
+  "que_estoy_viendo": "",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 2.0,
+  "bend_radius_mm": 1.5,
+  "k_factor": 0.4,
+  "relief_shape": "rectangular",
+  "relief_width_mm": null,
+  "relief_depth_mm": null,
+  "base_polygon_xy": [
+    [
+      -18.0,
+      -39.0
+    ],
+    [
+      18.0,
+      -39.0
+    ],
+    [
+      18.0,
+      39.0
+    ],
+    [
+      -18.0,
+      39.0
+    ]
+  ],
+  "base_corner_fillets": [],
+  "base_cutouts": [],
+  "flanges": [
+    {
+      "name": "wall_left",
+      "edge_hints_xyz": [
+        [
+          -18.0,
+          0.0,
+          2.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "wall_right",
+      "edge_hints_xyz": [
+        [
+          18.0,
+          0.0,
+          2.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "flange_left_bottom_ear",
+      "edge_hints_xyz": [
+        [
+          -20.0,
+          -34.0,
+          20.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 10.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": 0.0,
+      "end_setback_mm": 68.0,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            -25.0,
+            -34.0,
+            20.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 4.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    },
+    {
+      "name": "flange_left_middle",
+      "edge_hints_xyz": [
+        [
+          -20.0,
+          0.0,
+          20.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 6.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": 10.0,
+      "end_setback_mm": 10.0,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "flange_left_top_ear",
+      "edge_hints_xyz": [
+        [
+          -20.0,
+          34.0,
+          20.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 10.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": 68.0,
+      "end_setback_mm": 0.0,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            -25.0,
+            34.0,
+            20.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 4.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    },
+    {
+      "name": "flange_right_bottom_ear",
+      "edge_hints_xyz": [
+        [
+          20.0,
+          -34.0,
+          20.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 10.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": 0.0,
+      "end_setback_mm": 68.0,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            25.0,
+            -34.0,
+            20.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 4.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    },
+    {
+      "name": "flange_right_middle",
+      "edge_hints_xyz": [
+        [
+          20.0,
+          0.0,
+          20.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 6.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": 10.0,
+      "end_setback_mm": 10.0,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "flange_right_top_ear",
+      "edge_hints_xyz": [
+        [
+          20.0,
+          34.0,
+          20.0
+        ]
+      ],
+      "direction_goal": "outward",
+      "height_mm": 10.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": 68.0,
+      "end_setback_mm": 0.0,
+      "corner_chamfers": [],
+      "corner_fillets": [],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            25.0,
+            34.0,
+            20.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 4.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    }
+  ],
+  "interior_folds": [],
+  "jogs": [],
+  "freeform_commands": [],
+  "notes": []
+}

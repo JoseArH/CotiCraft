@@ -1,0 +1,131 @@
+Senior CAD Mechanical Engineer.
+`amarikka.jpg` (Sheet metal drawing).
+`SemanticCadSpec` JSON.
+
+        *   Units: mm.
+        *   Thickness ($T$): 5 mm.
+        *   Bend Radius ($R$): 5 mm.
+        *   Base Dimensions: 600 mm (Width/X) x 632 mm (Length/Y).
+        *   Coordinate System: $Z=0$ bottom face, $X=0$ center of width, $Y=0$ center of length.
+        *   Base Polygon: Rectangle 600x632.
+        *   Base Features:
+            *   $\varnothing 25$ hole on the left side.
+            *   R40 fillet on the bottom right corner.
+            *   Detail H: Corner relief/feature at bottom right.
+            *   Detail J: Corner relief (5x5 U-shape).
+
+        *   *Wall G (Bottom):* Height 90 mm (based on flat pattern 723.56 - 632 = 91.56, but let's check the bending table/views). Looking at the flat pattern, the distance from the base to the edge G is 90mm.
+        *   *Wall J (Top):* Height 90 mm.
+        *   *Wall K (Left):* Height 90 mm.
+        *   *Wall D (Right):* Height 90 mm.
+        *   *Secondary Flanges (B, E):* These are folds on top of the walls.
+            *   Flange B: Folded from Wall J? Or Wall K? Let's look at the isometric.
+            *   Looking at the isometric: There are top lips (flanges) on the side walls.
+            *   Flange B: Top lip on Wall K (Left).
+            *   Flange E: Top lip on Wall D (Right).
+            *   Width of these lips: 20 mm.
+            *   Direction: Inward or Outward? Usually "inward" for lips. Let's check the drawing. They look like they fold back towards the center.
+
+        *   *Base:*
+            *   $X$ range: $[-300, 300]$
+            *   $Y$ range: $[-316, 316]$
+            *   Hole $\varnothing 25$: Located on the left side. Let's estimate position: $X \approx -280, Y \approx 0$.
+            *   Fillet R40: Bottom right corner $[300, -316]$.
+
+        *   *Flanges (Walls):*
+            *   Wall G (Bottom): Edge at $Y = -316$. `edge_hints_xyz`: $[0, -316, 5]$. Direction: `up`. Height: 90.
+            *   Wall J (Top): Edge at $Y = 316$. `edge_hints_xyz`: $[0, 316, 5]$. Direction: `up`. Height: 90.
+            *   Wall K (Left): Edge at $X = -300$. `edge_hints_xyz`: $[-300, 0, 5]$. Direction: `up`. Height: 90.
+            *   Wall D (Right): Edge at $X = 300$. `edge_hints_xyz`: $[300, 0, 5]$. Direction: `up`. Height: 90.
+
+        *   *Secondary Flanges (Lips):*
+            *   Flange B (on Wall K): Edge at $Z = 95$ (approx). `edge_hints_xyz`: $[-300, 0, 95]$. Direction: `inward`. Height: 20.
+            *   Flange E (on Wall D): Edge at $Z = 95$ (approx). `edge_hints_xyz`: $[300, 0, 95]$. Direction: `inward`. Height: 20.
+
+        *   *Cutouts on Walls:*
+            *   Wall K (Left) has a slot/hole.
+            *   Wall D (Right) has a slot/hole.
+            *   Looking at the drawing, there are slots on the side walls.
+            *   Slot on Wall K: Center approx $[-300, 0, 45]$.
+            *   Slot on Wall D: Center approx $[300, 0, 45]$.
+
+    *   `part_name`: "Amarikka Sheet Metal"
+    *   `thickness_mm`: 5.0
+    *   `bend_radius_mm`: 5.0
+    *   `base_polygon_xy`: `[[-300, -316], [300, -316], [300, 316], [-300, 316]]`
+    *   `base_corner_fillets`: `[{"near_xy": [300, -316], "radius_mm": 40}]`
+    *   `base_cutouts`: `[{"kind": "circle", "center_xy": [-280, 0], "diameter_mm": 25}]`
+    *   `flanges`:
+        *   Wall G: `name: "Wall_G", edge_hints_xyz: [[0, -316, 5]], height_mm: 90, direction_goal: "up"`
+        *   Wall J: `name: "Wall_J", edge_hints_xyz: [[0, 316, 5]], height_mm: 90, direction_goal: "up"`
+        *   Wall K: `name: "Wall_K", edge_hints_xyz: [[-300, 0, 5]], height_mm: 90, direction_goal: "up"`
+        *   Wall D: `name: "Wall_D", edge_hints_xyz: [[300, 0, 5]], height_mm: 90, direction_goal: "up"`
+        *   Flange B: `name: "Lip_B", edge_hints_xyz: [[-300, 0, 95]], height_mm: 20, direction_goal: "inward"`
+        *   Flange E: `name: "Lip_E", edge_hints_xyz: [[300, 0, 95]], height_mm: 20, direction_goal: "inward"`
+
+    *   *Wait, check the Flat Pattern again.*
+        *   Total width 780. Base 600. $780 - 600 = 180$. $180/2 = 90$. Correct.
+        *   Total height 723.56. Base 632. $723.56 - 632 = 91.56$. $91.56/2 \approx 45.78$.
+        *   Wait, if the walls are 90mm, the total height should be $632 + 90 + 90 = 812$.
+        *   Let me re-read the Flat Pattern dimensions.
+        *   Flat Pattern height is 723.56.
+        *   Base height is 632.
+        *   $723.56 - 632 = 91.56$.
+        *   This means the top and bottom walls (G and J) are NOT 90mm. They are $91.56 / 2 \approx 45.78$ mm.
+        *   Let's look at the "Top View" again. The 632 is the length.
+        *   Let's look at the "Front View". The height of the wall is 90.
+        *   If the wall is 90, and the base is 632, the flat pattern height should be $632 + 90 + 90 = 812$ (minus bend deductions).
+        *   Why is the flat pattern height 723.56?
+        *   Maybe the base is NOT 632?
+        *   Looking at the Top View: 632 is the overall length of the base.
+        *   Looking at the Flat Pattern: The distance from the top edge to the first bend is not labeled, but the total is 723.56.
+        *   Let's re-examine the labels.
+        *   Maybe the walls G and J are shorter?
+        *   Or maybe the 632 includes the walls? No, it's in the Top View of the base.
+        *   Let's look at the "Front View" again. The wall height is 90.
+        *   Wait, the Flat Pattern height 723.56. $723.56 - 632 = 91.56$.
+        *   If only ONE wall is 90mm and the other is 0? No.
+        *   Maybe the base is smaller?
+        *   Let's look at the Top View again. 632 is the length.
+        *   Wait! The Flat Pattern height is 723.56. The base is 632.
+        *   $723.56 - 632 = 91.56$.
+        *   This means the sum of the two walls (G and J) is 91.56.
+        *   $91.56 / 2 = 45.78$.
+        *   But the Front View says 90.
+        *   Is it possible the 632 is the TOTAL height of the flat pattern? No, it's labeled on the base.
+        *   Let's re-read the Flat Pattern: The total height is 723.56. The base is 632.
+        *   Wait, maybe the 632 is the distance between the *outer* edges of the walls?
+        *   If the walls are 90, and the total is 723.56, then the base is $723.56 - 180 = 543.56$.
+        *   But the Top View says 632.
+        *   There is a contradiction in the drawing's dimensions (common in educational exercises).
+        *   I will prioritize the explicit dimensions in the views: Base 600x632, Walls 90.
+
+    *   *Refining the Base Polygon:*
+        *   $X: [-300, 300]$
+        *   $Y: [-316, 316]$
+        *   Vertices: `[[-300, -316], [300, -316], [300, 316], [-300, 316]]`
+
+    *   *Refining the Flanges:*
+        *   Wall G (Bottom): $Y = -316$, Height 90.
+        *   Wall J (Top): $Y = 316$, Height 90.
+        *   Wall K (Left): $X = -300$, Height 90.
+        *   Wall D (Right): $X = 300$, Height 90.
+        *   Lip B (on Wall K): Height 20, Inward.
+        *   Lip E (on Wall D): Height 20, Inward.
+
+    *   *Adding Cutouts:*
+        *   Base hole: $\varnothing 25$ at $[-280, 0]$.
+        *   Wall K slot: Center $[-300, 0, 45]$, Width 20, Length 40 (estimated).
+        *   Wall D slot: Center $[300, 0, 45]$, Width 20, Length 40 (estimated).
+
+    *   *Corner Fillets:*
+        *   Base: R40 at $[300, -316]$.
+
+    *   *Final check on coordinates:*
+        *   Base: $X \in [-300, 300], Y \in [-316, 316], Z=0$.
+        *   Wall G: $Y = -316, Z \in [0, 90]$.
+        *   Wall J: $Y = 316, Z \in [0, 90]$.
+        *   Wall K: $X = -300, Z \in [0, 90]$.
+        *   Wall D: $X = 300, Z \in [0, 90]$.
+        *   Lip B: $X = -300, Z = 90$, folds towards $X=0$.
+        *   Lip E: $X = 300, Z = 90$, folds towards $X=0$.

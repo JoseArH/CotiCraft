@@ -1,0 +1,13 @@
+{
+  "run_id": "s3_sensenova_68_flash_med",
+  "mode": "v4_direct",
+  "stage1_model": "sensenova:sensenova-6.8-flash",
+  "stage1_thinking": "medium",
+  "stage3_model": "sensenova:sensenova-6.8-flash",
+  "stage3_thinking": "low",
+  "stage1_ok": false,
+  "compile_ok": false,
+  "audit_passes": [],
+  "failure_mode": "stage1:timeout",
+  "stage1_error": "APITimeoutError: Request timed out."
+}

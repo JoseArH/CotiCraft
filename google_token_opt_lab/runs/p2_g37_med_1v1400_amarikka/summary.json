@@ -1,0 +1,75 @@
+{
+  "run_id": "p2_g37_med_1v1400_amarikka",
+  "piece": "amarikka",
+  "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\amarikka.jpg",
+  "view_mode": "1view_1400",
+  "stage1_model": "gemini-3.7-flash",
+  "stage1_thinking": "MEDIUM",
+  "stage1_thinking_budget": null,
+  "audit_model": null,
+  "audit_thinking": null,
+  "audit_views": null,
+  "status": "completed",
+  "error": null,
+  "stage1": {
+    "model": "gemini-3.7-flash",
+    "elapsed_s": 55.18,
+    "finish_reason": "STOP",
+    "effective_thinking_cfg": {
+      "thinkingLevel": "MEDIUM"
+    },
+    "used_response_schema": false,
+    "cost_usd": 0.03687,
+    "prompt_tokens": 5860,
+    "candidates_tokens": 4083,
+    "thoughts_tokens": 4577,
+    "billed_out_tokens": 8660,
+    "total_tokens": 14520
+  },
+  "stage2_compile": {
+    "success": true,
+    "size_mm": [
+      780.0,
+      600.0,
+      350.0
+    ],
+    "faces": 146,
+    "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g37_med_1v1400_amarikka\\stage1_cad\\render_collage_2x2.png",
+    "failed": null,
+    "warnings": [
+      "fillet on tab_top_left_E near [-330.0, -75.0, 350.0] falló: {'command': 'solid.fillet', 'error': '`Body1`: what Fillet5 cut reaches the edge of F80/F31/F2/side.l4/far along a bore lying in it: not supported yet', 'index': 0}",
+      "fillet on tab_top_right_B near [330.0, -75.0, 350.0] falló: {'command': 'solid.fillet', 'error': '`Body1`: what Fillet6 cut reaches the edge of F85/F56/F2/side.l2/far along a bore lying in it: not supported yet', 'index': 0}"
+    ],
+    "score": {
+      "total": 97.5,
+      "breakdown": {
+        "compile_success": 20.0,
+        "exports_valid": 5.0,
+        "thickness_radius": 10.0,
+        "bbox_accuracy": 20.0,
+        "four_primary_walls": 15.0,
+        "tall_wall_chamfers": 10.0,
+        "top_inward_tabs": 10.0,
+        "wall_holes_phi15": 7.5
+      }
+    }
+  },
+  "stage3_audit": null,
+  "final_score": 97.5,
+  "final_compile_success": true,
+  "final_bbox_mm": [
+    780.0,
+    600.0,
+    350.0
+  ],
+  "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g37_med_1v1400_amarikka\\stage1_cad\\render_collage_2x2.png",
+  "totals": {
+    "elapsed_s": 55.18,
+    "prompt_tokens": 5860,
+    "candidates_tokens": 4083,
+    "thoughts_tokens": 4577,
+    "billed_out_tokens": 8660,
+    "total_tokens": 14520,
+    "cost_usd": 0.03687
+  }
+}

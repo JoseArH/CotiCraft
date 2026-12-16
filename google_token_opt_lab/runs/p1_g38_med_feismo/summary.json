@@ -1,0 +1,30 @@
+{
+  "run_id": "p1_g38_med_feismo",
+  "piece": "feismo",
+  "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+  "view_mode": "5views_1400",
+  "stage1_model": "gemini-3.8-flash",
+  "stage1_thinking": "MEDIUM",
+  "stage1_thinking_budget": null,
+  "audit_model": null,
+  "audit_thinking": null,
+  "audit_views": null,
+  "status": "failed",
+  "error": "ValidationError: 1 validation error for SemanticCadSpec\n  Invalid JSON: EOF while parsing a list at line 33 column 5 [type=json_invalid, input_value='{\\n  \"$defs\": {},\\n  \"pa...ition\": \"inside\"\\n    }', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+  "stage1": null,
+  "stage2_compile": null,
+  "stage3_audit": null,
+  "final_score": 0.0,
+  "final_compile_success": false,
+  "final_bbox_mm": null,
+  "final_collage_path": null,
+  "totals": {
+    "elapsed_s": 0.0,
+    "prompt_tokens": 0,
+    "candidates_tokens": 0,
+    "thoughts_tokens": 0,
+    "billed_out_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0.0
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "audit_run_id": "p2b_g4h_low_feismo_aud37low_2v",
+  "base_run_id": "p1_g4h_low_feismo",
+  "piece": "feismo",
+  "base_model": "gemini-4-hydrogen",
+  "base_thinking": "LOW",
+  "audit_model": "gemini-3.7-flash",
+  "audit_thinking": "LOW",
+  "audit_views": "2views",
+  "status": "completed",
+  "base_score": 95.0,
+  "final_score": 95.0,
+  "score_delta": 0.0,
+  "final_compile_success": true,
+  "final_bbox_mm": [
+    56.0,
+    77.0,
+    23.0
+  ],
+  "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2b_g4h_low_feismo_aud37low_2v\\stage3_cad\\render_collage_2x2.png",
+  "approved": false,
+  "discrepancies": [
+    "La orientación longitudinal del chaflán y la pared trasera está invertida o las pestañas están desalineadas: según la vista en planta del plano técnico, el extremo abierto con el chaflán a 135° está en la parte inferior (cerca de la cota 10), mientras que la pared trasera cerrada está en la parte superior (cerca de la cota 10 superior). La longitud total es 77 mm en base y 78 mm total.",
+    "En el render actual, las pestañas no nacen desde los extremos correctos relativos a la pared cerrada/abierta: en el plano, la primera pestaña está en el extremo de la pared trasera (y=78 a 68) y la última pestaña termina en el extremo frontal recortado.",
+    "El chaflán a 135° (que reduce la altura de 20 mm a 14 mm en un tramo horizontal de 6 mm ya que tan(45°)=1) se encuentra en el extremo frontal opuesto a la pared trasera cerrada."
+  ],
+  "recompiled": true,
+  "rollback": false,
+  "score_after": {
+    "total": 95.0,
+    "breakdown": {
+      "compile_success": 20.0,
+      "exports_valid": 5.0,
+      "thickness_radius": 5.0,
+      "bbox_accuracy": 20.0,
+      "three_primary_walls": 15.0,
+      "front_bevel_chamfer": 10.0,
+      "outward_flange_tabs_holes": 20.0
+    }
+  },
+  "stage3": {
+    "model": "gemini-3.7-flash",
+    "elapsed_s": 16.02,
+    "finish_reason": "STOP",
+    "effective_thinking_cfg": {
+      "thinkingLevel": "LOW"
+    },
+    "used_response_schema": false,
+    "cost_usd": 0.015988,
+    "prompt_tokens": 9222,
+    "candidates_tokens": 2419,
+    "thoughts_tokens": 0,
+    "billed_out_tokens": 2419,
+    "total_tokens": 11641
+  },
+  "combined_total_tokens": 25067,
+  "combined_cost_usd": 0.055603
+}

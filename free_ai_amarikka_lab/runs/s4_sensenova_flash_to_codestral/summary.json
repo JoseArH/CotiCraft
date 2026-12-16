@@ -1,0 +1,16 @@
+{
+  "run_id": "s4_sensenova_flash_to_codestral",
+  "mode": "hybrid_decoupled",
+  "vision_reader_model": "sensenova:sensenova-6.8-flash",
+  "vision_thinking": "low",
+  "structurer_model": "mistral:codestral-latest",
+  "structurer_thinking": "low",
+  "critic_model": "sensenova:sensenova-6.8-flash",
+  "critic_thinking": "low",
+  "stage1a_ok": false,
+  "stage1b_ok": false,
+  "compile_ok": false,
+  "audit_passes": [],
+  "failure_mode": "stage1a:quota",
+  "stage1a_error": "RateLimitError: Error code: 429 - inference exceeds tpm/rpm limit"
+}

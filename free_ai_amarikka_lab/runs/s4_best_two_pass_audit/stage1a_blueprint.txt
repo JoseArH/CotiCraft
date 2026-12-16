@@ -1,0 +1,75 @@
+**REPORTE TÉCNICO DE INGENIERÍA CAD: ANÁLISIS DE PLANO DE CHAPA METÁLICA**
+
+**PROYECTO:** Solidworks Advanced Sheet Metal Exercise
+**DOCUMENTO:** amarikka.jpg
+**UNIDADES:** Milímetros (mm)
+
+---
+
+### 1. NOTAS GENERALES Y ESPECIFICACIONES DE FABRICACIÓN
+*   **Unidades de medida:** Todas las dimensiones están expresadas en milímetros (mm).
+*   **Espesor de chapa (T):** 5 mm.
+*   **Tabla de Doblado (Bending Table):**
+    *   **Etiquetas de pliegues:** A, B, C, D, E, F, G, H, J, K.
+    *   **Dirección:** Todos los pliegues son "UP" (Hacia arriba).
+    *   **Ángulo de doblado:** 90° para todos los pliegues.
+    *   **Radio Interno (R):** 5 mm para todos los pliegues.
+*   **Aliviaderos de esquina (DETAIL J):** Recorte cuadrado de 5 mm x 5 mm en las intersecciones de pliegues.
+
+---
+
+### 2. CARA BASE (FIXED FACE)
+*   **Dimensiones exactas (según Flat Pattern):** 780 mm (Ancho X) $\times$ 600 mm (Largo Y).
+*   **Referencia:** Estas dimensiones corresponden a la distancia entre las líneas de doblado.
+*   **Cotas exteriores totales (Top View):** 800 mm $\times$ 632 mm (incluyendo espesores y offsets).
+
+---
+
+### 3. PAREDES PRIMARIAS (SISTEMA DE CAJA)
+
+#### A. Pared Frontal (G) y Pared Trasera (J)
+*   **Altura:** 170 mm.
+*   **Posición:** Nacen de los bordes de 780 mm de la base.
+*   **Sentido:** Dobladas hacia arriba (UP).
+
+#### B. Paredes Laterales Izquierda (K) y Derecha (D)
+*   **Altura Total:** 350 mm.
+*   **Geometría Superior (Chaflanes):**
+    *   La parte superior es trapezoidal.
+    *   **Ancho superior plano:** 300 mm.
+    *   **Ancho inferior (base de la pared):** 600 mm.
+    *   **Dimensiones del chaflán:** Desplazamiento horizontal de 150 mm por lado y una altura vertical de 80 mm.
+*   **Taladros Superiores:**
+    *   **Cantidad:** 4 taladros $\varnothing 15$ mm por pared.
+    *   **Posición:** Ubicados en la sección plana superior, a 30 mm del borde superior y a 150 mm de los bordes laterales.
+*   **Ranuras/Colisos Horizontales:**
+    *   **Cantidad:** 4 ranuras por pared (distribuidas en 2 columnas de 2).
+    *   **Ancho de ranura:** 100 mm.
+    *   **Posición Vertical:** La base de la ranura inferior comienza a 165 mm desde la base de la pieza.
+    *   **Espaciado Vertical:** 70 mm entre ranuras.
+*   **Taladros de Ensamblaje Laterales:**
+    *   **Cantidad:** 8 taladros $\varnothing 15$ mm en total (4 por cada pared lateral).
+    *   **Posición:** Ubicados en los extremos verticales de las paredes laterales, a 25 mm de los bordes superior e inferior de la zona de unión.
+*   **Offset:** Se indica un "6 offset" en la vista lateral respecto al borde de la base.
+
+---
+
+### 4. PESTAÑAS SUPERIORES SECUNDARIAS (B y E)
+*   **Ubicación:** Dobladas desde el tope de las paredes laterales (K y D).
+*   **Dirección:** Hacia arriba (UP).
+*   **Dimensiones (según DETAIL H y TOP VIEW):**
+    *   **Ancho de la pestaña:** 60 mm.
+    *   **Radio de redondeo exterior:** R10 mm.
+    *   **Altura total de la pestaña (desde el pliegue):** 16 mm (con un escalón interno de 10 mm).
+*   **Taladro Central:**
+    *   **Diámetro:** $\varnothing 25$ mm.
+    *   **Posición:** Centrado en la pestaña.
+
+---
+
+### 5. RESUMEN DE COTAS CRÍTICAS (VERIFICACIÓN)
+*   **Ancho Total Exterior:** 800 mm.
+*   **Largo Total Exterior:** 632 mm.
+*   **Altura Máxima:** 350 mm.
+*   **Espesor Material:** 5 mm.
+*   **Radio Interno de Doblez:** 5 mm.

@@ -1,0 +1,1008 @@
+Let me analyze this technical drawing carefully.
+
+The drawing shows a "Guarda de seguridad para micros" (safety guard for microphones/buses). It's sheet metal, cool rolled steel.
+
+Let me look at the views:
+- Top left: Plan view showing a base plate with flanges on two sides. The base is 36mm wide (inner) and has a length of 78mm. There are trapezoidal flanges extending outward on both sides with holes.
+- Bottom left: front view showing 36mm inner, 40mm outer (so flanges stick out), height 20mm.
+- Bottom right: side view showing 77mm length, 14mm height feature, 135° angle.
+- Isometric view: shows a U-shaped channel with two side walls and outward flanges with holes.
+
+Let me establish coordinates: Z=0 base bottom, center X=0 where symmetric.
+
+The base is the bottom of the U. Wait, actually looking at the isometric, the base is the bottom plate, and there are two walls going up, then flanges going outward at the top with holes.
+
+Wait, look again. The plan view shows:
+- Central rectangle 36mm wide, 78mm long
+- Dashed lines indicate folds at the edges (36mm apart)
+- Trapezoidal flanges on both sides extending outward with 4 holes each
+
+Bottom left (front view): shows U-shape, 36mm inside, 40mm outside, height 20mm. Wait, this shows walls going up from base, and then small horizontal flanges at top going outward.
+
+Actually wait, if the plan view shows 36mm and the flanges extending to 40mm, and the front view shows 36mm inside, 40mm outside - the front view height is 20mm.
+
+Hmm, let me reconsider. The base is 36×78? No wait.
+
+Let me re-read: In the plan view, "36" is the distance between the two fold lines (dashed). The base plate seems to be that central 36mm × 78mm region? But no, looking at the plan view more carefully:
+
+The outer profile of the plan view (solid lines) shows a shape with:
+- A central rectangular body
+- Two side "ears" or flanges that extend outward with trapezoidal shape and contain 4 holes each
+
+The dashed lines are the fold lines. The 36mm is between the fold lines.
+
+The plan view top-bottom shows 78mm total length.
+
+Wait, but 78 is the vertical extent in plan view, and it has holes at top (2+2), middle (2+2? No, one row in middle at 13mm spacing), and bottom (2+2).
+
+Looking at the right side of plan view, dimensions on the right: 10, 20, 13, 20, 10 = 73. Plus... hmm total is 78? Let me add: 10+20+13+20+10 = 73. But dimension line says 78. So there's 5mm extra somewhere. Maybe the holes are not at ends.
+
+Actually the hole positions are marked with circles at top, middle, and bottom. Total 78mm. The 10/20/13/20/10 = 73. Maybe there's 5mm at very top and bottom of the flange that extend beyond the holes? Or the 78 includes full flange extent.
+
+Let me just accept: flange has 3 holes per side (top, middle, bottom) at various y positions.
+
+Hmm actually I see in the plan view, on each flange side (left and right), there are holes. On the left flange I see: top hole, middle hole, bottom hole = 3 holes? Or 4? Looking again...
+
+Left flange: hole at top, hole in middle, hole at bottom. Actually I see 2 holes visible in left flange silhouette in top-left view? No wait.
+
+In the primary plan view, left side (top view): I see circles at approximately y-positions corresponding to top, middle, and bottom. And similar on right side.
+
+Wait, looking at "top left view" - it's the plan view. On some zoomed versions I count: left flange has 4 circles? Let me look at the second image which is zoomed on plan view:
+
+Left side of plan: I see a hole near top, then one around middle, then another... actually in the second zoomed image I see on the LEFT: top hole, middle hole, bottom hole = 3 holes. And that's the pattern.
+
+Right side (zoomed): I see top hole, then one at around 30% down, then one around 60%, then one at bottom. Hmm the right side has 4 holes? The dimension lines on right side of plan show: 10 at top, then 20, then 13, then 20, then 10. That gives holes at intervals... let me interpolate:
+
+From top of the 78: hole 1 at 10, hole 2 at 10+20=30, hole 3 at 30+13=43, hole 4 at 43+20=63, hole 5 at 63+10=73. But that's 5 positions, but I see 4 holes per side. Hmm.
+
+Wait, looking again at zoomed image (2nd): I see 4 circles on right flange. Positions from top: ~hole at y=10, hole at y=30-ish, hole at y=43-50, hole at y=73. Hmm but the dimension chain has 5 segments = 4 intervals... 
+
+Actually if the flange has 4 holes, they'd be at positions 10, 30, 43(?), 63(?), and the flange ends at 78. That doesn't work.
+
+Let me look at the actual image more carefully. In the 2nd zoomed image, right side (top right of image), I see:
+- Circle at top (~y=8 from top)
+- Circle at ~y=35 from top (middle-ish)
+- Circle at ~y=68 from top (lower middle)
+- Circle at bottom (~y=73)
+
+That's 4 circles. Spacing: 8, 35, 68, 73? Distances: 27, 33, 5. That doesn't match either.
+
+Hmm, dimension chain on right: 10, 20, 13, 20, 10. Total 73.
+
+Looking at the geometry of the flange in plan view from top to bottom:
+- Full flange width near top (say 0-10mm)
+- Narrower flange 10-30 (20mm segment)
+- Even narrower 30-43 (13mm segment)
+- Narrower 43-63 (20mm segment)
+- Full flange width 63-73 (10mm)
+- Then extra 5mm at bottom to make 78?
+
+Hmm, this doesn't quite make sense. Let me look at the shape of the trapezoidal flange more carefully.
+
+Actually, looking at the plan view again, the flange shape is like:
+- Top section: wide (includes ear with hole)
+- Middle sections: stepped in and out
+- The outer profile has notches/reliefs
+
+The 10-20-13-20-10 chain likely describes STEPS in the flange width (the trapezoidal shape), not hole positions. The holes are separately placed.
+
+Looking at the isometric view: I see flanges that have two "ears" (one at top, one at bottom of each side), each with a hole. And the middle section is narrower. So each flange side has:
+- Top ear with 1 hole
+- Narrow middle section
+- Bottom ear with 1 hole
+That's 2 holes per side = 4 holes total.
+
+But wait, in the plan view I count what appears to be 4 holes on the right side...
+
+Let me zoom into the second image mentally. Hmm. Actually there might be some holes that are BELOW the flange surface, i.e. in the base plate, visible through the flange silhouette.
+
+Let me look at the isometric again: I see flanges with ears. Each flange has:
+- Upper ear with hole
+- Middle narrower part (no hole visible, or maybe there's a hole)
+- Lower ear with hole
+
+Actually the isometric shows the flanges as being continuous with notches cut into them to make the trapezoidal shapes. Two holes per flange side visible in isometric? Let me count: I see 2 holes on the near flange (facing viewer) and 2 on the far flange. So 4 total, 2 per side.
+
+Then in the plan view, if there are only 2 per side, but I see more... maybe the plan view shows holes that continue into the base structure?
+
+OK, I'm going to settle on this interpretation:
+- Base plate: 36mm × 78mm inner region (between fold lines) - this is the main U-channel bottom
+- Two side walls fold up at 90° from the long edges (36mm apart), height 20mm
+- At top of each wall, flanges fold outward to form handles/mounting ears
+- The upward ears at the ends of each flange have holes
+
+Wait, but the plan view shows the ears as being IN PLANE, extending from the fold line direction. Let me re-examine:
+
+Front view (bottom-left): shows U shape with side walls, then horizontal flanges at top. 36mm inside, 40mm outside. So flanges extend 2mm outward on each side (40-36=4/2=2mm per side). 
+
+But the plan view shows much wider flanges - like the trapezoidal ears extend well beyond 40. So maybe the flanges are larger (the flat plan view) but then... no, the plan view would look different from front view.
+
+OH WAIT. I misread. Let me reconsider.
+
+The plan view (top) shows the OUTLINE of the flat sheet metal blank? No, it shows dashed fold lines.
+
+Looking again at the plan view: it's a plan view of the finished part. But how can we see both the flanges (which are at height 20mm) and the base plate (at z=0) in plan view? They overlap - the flanges would be above the base plate, but since they extend outward (outward = beyond the 36mm width), in plan view you'd see them extending outward from the fold lines. Yes!
+
+So in plan view:
+- Central rectangle (36mm wide) = the base plate (bottom of U)
+- Two vertical dashed lines at x=±18 = the fold lines
+- The flanges extend outward from these fold lines (left flange extends to x=-20 to -25 approx, right flange similarly)
+
+Wait, front view says outside = 40mm, so x=±20. But plan view shows flanges extending much further (to maybe x=±30) with trapezoidal shape.
+
+Hmm, let me re-read the front view. Bottom left: The U-shape has walls, then at the top of walls, there are small horizontal flanges. The 36mm is between the walls (inner width). The 40mm is between the... no wait, looking at the dimension lines:
+
+"36" dimension is between fold lines at bottom (base inner width).
+"40" dimension is also at bottom but wider - between the OUTSIDE of the walls.
+
+Wait actually looking again: 36 and 40 are both at the bottom of the front view. In the front view, 36 could be the distance between fold lines (inner dimension at base) and 40 the outer width including wall thickness? But 40-36 = 4mm for 2 walls × 1.5mm? Hmm thickness might be 1.5mm.
+
+Actually let me re-examine: If base is 36mm wide and thickness is 2mm, then outer width = 36 + 2×2 = 40mm. So 36 inner base width, 40 outer. Thickness = 2mm. Good.
+
+OR, 36 is between fold lines measured from inside, 40 is outer.
+
+Now for the plan view: the flanges extending outward from x=±20 (outer). But in plan view they appear to extend much further (proportionally, maybe 5-8mm beyond fold line). That's because the flanges are drawn at an angle in the plan view? No, they should be flat and horizontal.
+
+Hmm, unless the flanges at top of the walls are wider at the ends (like trapezoidal mounting ears extending outward more at the corners). That would explain the trapezoidal shape in plan view!
+
+YES! Looking at the isometric view: the flanges have trapezoidal extent - they stick out MORE at the corners (where the holes are) and less in the middle. Like a "wavy" or notched flange.
+
+So the flange extends outward from the top of each side wall, and the flange edge profile is NOT straight - it's trapezoidal with ears sticking out farther at specific positions.
+
+Looking at the front view again, the "40" dimension at the bottom is the maximum extent of the flange (measured at the widest ear). And "36" is the base inner width.
+
+So base is 36mm (inner) × 78mm.
+Side walls at x=±18 inner, x=±20 outer, height 20mm.
+At top of each wall, flange folds outward (horizontal, 90°).
+Flange profile in plan:
+- At ends (corners): the flange extends to x=±30 (approx) forming "ears" with holes
+- In middle: flange extends to x=±22 or so (narrower)
+
+Looking at plan view trapezoidal stack: 10, 20, 13, 20, 10 might be the different widths at different y-positions of the flange edge. So the flange edge is stepped, not a smooth trapezoid.
+
+Let me try to be more precise. In plan view, right flange outer edge steps:
+- Y=0 to 10: outer edge at some x (call it x1, wide - ear)
+- Y=10 to 30: outer edge at x2 (narrower)
+- Y=30 to 43: outer edge at x3? (even narrower, the "neck")
+- Y=43 to 63: outer edge at x2 (narrower again)
+- Y=63 to 73: outer edge at x1 (ear)
+
+And there's 5mm at top and bottom (Y=73 to 78) that is the "extra" extent.
+
+Hmm, actually the dimension chain 10+20+13+20+10 = 73, and total height = 78. So the extra 5mm would be at just one end? Or 2.5 at each end?
+
+Wait, "78" is marked from the TOP of the flange to the BOTTOM. If the topmost line of the flange is at y=0 and bottom at y=78...
+
+The 10/20/13/20/10 chain is on the right side, starting at some reference. Let me assume it starts at the topmost hole or topmost feature and ends before the bottom.
+
+Looking at the zoomed plan view image 2: The dimension chain on the right starts at a line near the top of the flange (maybe at the ear top edge?) and ends at a line near the bottom.
+
+If the pattern is symmetric: 78 total, with 10-20-13-20-10 = 73 in the middle, then 2.5mm at each end. Hmm.
+
+OR (more likely): The chain of 10-20-13-20-10 = 73 describes features on one side, and the total 78 has 5mm extra at the bottom (or top).
+
+Let me just approximate. The key features:
+- Flange has ears with holes near y=5, y=40 (middle?), y=75 (near bottom)? 
+- Or the holes are at specific positions.
+
+Looking at the plan view holes more carefully:
+- Left flange: hole near top (y~10), hole near middle (y~40), hole near bottom (y~70). 3 holes.
+- Right flange: hole near top (y~10), hole at y~30, hole at y~50, hole near bottom (y~70). Hmm.
+
+Actually I bet the isometric is more accurate. In the isometric, I see 4 total holes: 2 on near flange, 2 on far flange. Each flange has 2 holes.
+
+Wait no, looking at isometric image again: I count the circles:
+- Near flange top-right corner: 1 hole
+- Near flange middle-ish: another circle visible (through the flange)
+- Near flange left/far end: 1 hole
+So 3 on near flange? And on far flange similarly.
+
+Hmm this is getting speculative. Let me look at isometric more carefully. In the isometric view (3rd image):
+- Upper right (near flange): I see 1 hole at the right/top corner
+- Middle: another hole visible
+- Lower left: another hole at the corner
+- Far side: I see 1 hole at the far right corner
+
+So 3 holes visible on near flange, 1 on far flange visible. If symmetric, likely 3 per side = 6 total. But plan view might show 3 or 4 per side...
+
+Actually let me just go with flat plan interpretation. Each flange (left and right) has a stepped/trapezoidal profile with holes at ears. I'll model:
+
+Base plate: 36 (X) × 78 (Y), centered at x=0.
+
+Wait, actually looking at plan view, the base is 36 wide in X direction and 78 long in Y.
+
+Side walls at x=±18 (inner) folding UP, height 20mm.
+
+Top flanges at z=20, extending outward from x=±18 (top of walls) to x=±~30 at the ears.
+
+Wait, but the front view says outer extent = 40mm total (=±20). So flange extends from x=18 (top of wall inner) or x=20 (top of wall outer) to x=20 (outer dimension).
+
+Hmm, the "40" is measured at the BOTTOM (z=0), might be base outer width = 40mm. Wall thickness 2, base inner 36, so outer 40. That makes sense. So the flanges at z=20 might extend further than 40.
+
+In plan view, the plan outline shows the flanges extending significantly outward. Let me estimate: base is 36 wide, flanges extend to maybe 55-60 total width in plan view? Looking at proportions, the flange ears extend about 1/4 of the total width beyond the fold lines, so maybe ±30 or so.
+
+OK let me just model this reasonably. The key structure:
+
+1. Base plate (bottom): 36 × 78, at z=0 to z=2 (thickness 2mm)
+   - Actually the base IS a plate. So base_polygon_xy = the outline of the flat base at z=0.
+
+Wait, but in sheet metal, the base_polygon is the flat sheet BEFORE folding. No - re-reading the spec:
+
+"base_polygon_xy: describe el contorno exterior real exacto de la cara base en XY sin repetir el primer vértice al final"
+
+So base_polygon_xy is the outline of the base face. In this case, the base is the BOTTOM of the U-channel. It's a simple rectangle 36 × 78. Then the walls fold up from the long edges.
+
+But wait, if the base plate is 36 × 78 and the flanges extend from the walls... the flanges are on top of the walls, extending outward. They aren't part of the base.
+
+Hmm, but the description says the base_cutouts include all through-cuts on the base face. If the holes are on the flanges (at z=20), they go in wall_cutouts of the flanges.
+
+Let me think about this differently. What is the base in the unfolding sense? The base is the largest flat region. In a U-channel, the base is the bottom. The flanges are separate features.
+
+Actually, hmm. Let me re-read. "base_polygon_xy: describe el contorno exterior real exacto de la cara base en XY". This is the outline of the base face of the sheet metal, in XY at z=0. For a U-channel, this is just the 36 × 78 rectangle (plus maybe the seam allowances? No.).
+
+Wait, actually for sheet metal modeling, the "base" is the flat sheet BEFORE folding. This is the "unfolded" shape. Then flanges are folded from the edges.
+
+But the task says: "Sin repetir el primer vértice al final." So it's a polygon of the flat base.
+
+For this part, if we think of it as starting with a flat pattern:
+- The base flat pattern would be: the U-channel bottom (36×78), plus the two walls, plus the two top flanges. All in a single flat polygon.
+
+But that's the FLAT PATTERN. However, the instructions say "describe el contorno exterior real exacto de la cara base en XY". Hmm.
+
+Actually I think for sheet metal composable mode, the base is the reference plate, and flanges extend from it. So we define:
+- base_polygon_xy = the bottom rectangle 36 × 78
+- flanges = two side walls folding up
+- each wall then has its top flange... but the flange from a flange is a "chained" flange.
+
+Looking at the schema: flanges have `edge_hints_xyz` for where the fold starts, and can have `height_mm` and `corner_chamfers`, `corner_fillets`, `wall_cutouts`. And can they chain? The description says "pliegues encadenados sobre paredes previas". Yes.
+
+But how do I specify "the flange originates from the top of a previous wall"? The edge_hints_xyz gives a 3D point, and direction_goal says up/down/inward/outward. So for the second fold, edge_hints_xyz would be at z=20 (top of wall), and position would be outside or inside.
+
+OK let me plan the model:
+
+1. Base plate: rectangle 36 × 78, at z=0.
+   - base_polygon_xy: [[-18,-39],[18,-39],[18,39],[-18,39]]
+   
+2. Flange 1 (left wall): from left edge of base (x=-18), folds UP, height 20mm.
+   - edge_hints_xyz: [[-18, 0, 2]] (midpoint of left edge at top of base thickness)
+   - direction_goal: "up"
+   - position: "outside" (so the wall is outside, giving outer width 40)
+   - Actually wait, if the base is 36 and walls fold up OUTSIDE, the outer width is 36+2*thickness = 40. Yes! position: "outside".
+   
+3. Flange 2 (right wall): from right edge x=+18, folds up, height 20mm.
+   - edge_hints_xyz: [[18, 0, 2]]
+   - direction_goal: "up"
+   - position: "outside"
+
+4. Flange 3 (left top flange): from top of left wall, folds outward, extending outward.
+   - edge_hints_xyz: [[-20, 0, 20]]
+   - direction_goal: "outward"
+   - This flange is horizontal at z=20.
+   - height = how far it extends outward in X = from x=-20 to x=-30 or so (about 10mm outward)
+   - The flange has trapezoidal profile at its outer edge with holes
+
+Hmm but the schema's `height_mm` is the "fold length" which for a flange would be in the direction it extends. For horizontal flange extending outward, height = extension amount in X.
+
+But the flanges have a complex trapezoidal shape with ears. How do I model this? The schema has `tabs` for `ComposableTabInterval` which allows narrowing the flange along its length. So I can use tabs to create the ears!
+
+Looking at plan view flange profile (right side, going top to bottom):
+- y=0 to ~10: full width ear (say extends to x=25)
+- y=10 to 30: narrower (extends to x=22)
+- y=30 to 43: even narrower "neck" (extends to x=20)
+- y=43 to 63: narrower (extends to x=22)
+- y=63 to 73: full width ear (extends to x=25)
+
+Hmm, that seems like a lot of steps. Let me re-examine the plan view.
+
+Actually, looking at the second zoomed plan image, the outer profile of the RIGHT flange (going top to bottom):
+- Top: full width (ear) from y=0 to y~10
+- Step in at y=10 (go inward - narrower)
+- Kept same width from y=10 to y~30 (the "20" dimension)
+- Step OUT at y=30? Or in? Hard to tell from description.
+- Middle at y~30 to y~43 (the "13" dimension)
+- Then symmetric...
+
+Hmm, but the visual in the isometric shows a flange with the OUTER profile being a stepped trapezoid. The ears (with holes) stick out, and between them the flange is narrower.
+
+So the pattern top-to-bottom: ear (with hole) - narrower - ear (with hole). Two ears per side.
+
+But I counted parts of the dimension chain: 10, 20, 13, 20, 10 = 73. This might be:
+- 10: ear
+- 20: transition/narrower
+- 13: even narrower (neck)
+- 20: transition/narrower
+- 10: ear
+
+So symmetric! Two ears, each 10mm, with 20+13+20 = 53mm in the middle.
+
+If total is 73 and the flange covers y=2.5 to y=75.5 (with 2.5mm gap at each end for the 78mm total), then:
+- y=2.5 to 75.5 = 73mm
+- center of flange at y=39
+
+Or maybe the flange spans the full 78mm and there's some other interpretation.
+
+Looking at the drawing, "78" is the full Y extent of the FLANGE outline in plan view. So the flange covers the full 78mm.
+
+So the flange profile edge (in X, going from wall):
+- Most inward at the neck (middle)
+- Most outward at the ears (ends)
+
+Hmm, but then 10+20+13+20+10 = 73 ≠ 78. So maybe there's stuff outside this chain. Or my reading is off.
+
+Wait, look at the top view again. On the right, dimensions 10, 20, 13, 20, 10 are from y=0 (top of flange) going down. But 78 is marked from the very top to very bottom. So maybe there's 5mm somewhere. Or 78 includes some portion not in the chain.
+
+Let me just estimate and go with proportional reading. The key features:
+- Base plate: 36 × 78 (assume centered)
+- Left and right walls: height 20, outside position
+- Top flanges: extend outward, each has 2 ears with holes, narrower in middle
+
+Hole diameter: Φ4 shown in the top-left (4mm diameter).
+
+Let me try to design this now.
+
+For the plan view flange profile, let me look at what's clearest: The trapezoidal shape is stepped. Let me approximate with these flange X-extents (from wall fold line at x=±20):
+
+Actually, let me look at the plan view very carefully.
+
+The plan view shows the whole part from above. The BASE is the rectangle seen with dashes at x=±18 (36mm apart). Beyond that, there are SOLID lines showing the flanges.
+
+But WAIT, if flanges are at z=20 (top of walls), how do they appear in plan view? They'd be above the base and possibly extending beyond it. The visible outline in plan view would be the flanges.
+
+Looking at the plan view, the outer solid outline:
+- Top edge: horizontal line at y=39 (top)
+- Left ear: extends to x=-30 or so
+- Left middle: narrower, x=-25?
+- Left bottom ear: extends to x=-30
+- etc.
+
+Based on the isometric, the "ears" are at the corners and there's a middle section. The stepped profile:
+
+If left flange extends outward from x=-20 (wall outer):
+- Ears (top 10mm and bottom 10mm of length): extend to x=-28 (so 8mm flange width at ears)
+- Between ears (20+13+20=53mm): extend to x=-24 (4mm flange width)
+
+But then the plan view would show a step at y=±29 (from center). And the "13" in the middle might be a notch or additional narrower part.
+
+Hmm, actually now I'm reconsidering. Let me look at the plan view outer profile in image 2 more carefully:
+
+Left side of plan view (from y=top going down):
+- Top: wide section (ear) with hole
+- Step in at y=10: flange narrower
+- Kept narrow for 20mm
+- Step in even more at y=30: even narrower (13mm section, might have NO hole or a different feature)
+- Step out at y=43: wider again (20mm section)
+- Step out at y=63: widest (ear, 10mm, with hole)
+
+Hmm, so maybe the middle 13mm section is the narrowest (no ear), and there are 2 ears (top and bottom).
+
+OR: the dimensions indicate 3 levels of width. Let me go with this interpretation.
+
+Actually wait, looking one more time at the plan view: I see the left flange has:
+- Top ear (with hole) sticking out
+- Middle narrower section where the flange is thinner in X - but it looks like there's an O-shaped hole (circle) in the middle of this narrower section
+- Bottom section similar to top
+
+Hmm, so maybe there ARE 3 holes per side: one in each ear (top and bottom) and one in the middle narrow section.
+
+Looking at the plan view image 2 more carefully: On the RIGHT flange I see what looks like 4 circular features. Let me count them top to bottom:
+1. Near top (y~10): a circle
+2. At y~30: a circle
+3. At y~50: a circle
+4. Near bottom (y~70): a circle
+
+That's 4 holes per side. Hmm.
+
+OR maybe (looking carefully again) - on the RIGHT flange:
+- y~10: circle (in upper ear)
+- y~30: circle (start of the 20mm section)
+- y~50: circle (end of the other 20mm section)
+- y~70: circle (in lower ear)
+
+That's 4 holes per side = 8 total. But isometric only shows... hmm.
+
+Actually looking at the isometric once more:
+- I clearly see 2 holes on near flange (top ear and middle-lower area)
+- I clearly see 1-2 holes on far flange
+
+Total ~4-6 visible in iso. Not conclusive.
+
+Let me just go with 2 holes per side (2 ears with holes) as the minimal reliable interpretation. But dimension chain suggests maybe more features.
+
+Hmm, let me re-examine once more. In plan view right flange, from top:
+- y=0 (top): top of ear
+- y=5: center of top hole
+- y=10: bottom of top ear step
+- y=30: end of first 20mm section (start of neck)
+- y=43: end of 13mm neck
+- y=63: end of second 20mm section
+- y=73: top of bottom ear (with hole at y=70)
+- y=78: bottom
+
+So if there are holes at y=5, y=20 (first 20mm section), y=48 (second 20mm section), y=70 — that's 4 holes.
+
+Or holes at y=5, y=35 (in "neck" at 13mm), y=70 — 3 holes with one per "section".
+
+Hmm. In the top-left original image which shows the full plan view, on the LEFT flange I can count circles: I see 4 circles on left flange actually! Looking at positions ~10, ~30, ~50, ~70 in ratio.
+
+OK I'll go with 4 holes per flange side = 8 total. But wait let me look one more carefully at the plan view.
+
+Actually in the ISO view, I can clearly see the flange shape and holes. The near flange (bottom-right going to upper-right) has:
+- Upper ear with hole (top-right corner)
+- Lower ear with hole (bottom-right/left corner)
+So 2 holes visible on near flange.
+
+The far flange similarly has 2 holes visible.
+
+So total 4 holes = 2 per side. Hmm.
+
+But the plan view seems to show more. Could be holes in the WALL (at z between 0 and 20) seen through the flange? No, plan view from above wouldn't show wall holes.
+
+OR the plan view is just the flat pattern outline with 4 holes per side (some holes for mounting into wall, some for the guard)? 
+
+Actually! This is a "guarda de seguridad" (safety guard). The 4 holes per side might be for mounting into something. Maybe 2 per side = 4 total for mounting the guard.
+
+You know what, let me just go with 2 holes per side and 2 ears per flange. That's clean and matches the isometric.
+
+Wait, but the dimension chain 10-20-13-20-10 suggests specific step positions. Let me try:
+- Ears (10mm each) at top and bottom with holes
+- 20mm transition (stepping in)
+- 13mm middle (narrowest, or has some feature)
+- 20mm transition (stepping out)
+- Ears (10mm each) at top and bottom with holes
+
+2 ears per side × 2 sides = 4 holes total. That works!
+
+So actually the "13" middle section is just the narrowest part of the trapezoidal profile between the two ears. The stepped profile is:
+- Full width: y=0-10 (ear)
+- Mid width: y=10-30
+- Narrowest: y=30-43
+- Mid width: y=43-63
+- Full width: y=63-73
+- Extra 5mm: y=73-78
+
+Hmm, but that gives asymmetric at bottom (5mm extending below the ear). Unless there's a similar 5mm at top: y=-2.5 to y=2.5?
+
+Actually if the ear is at y=0-10 and 78-10 = 63-73 (i.e., symmetric), then total flange = 73mm and I need 5mm more. Maybe the flange extends 2.5mm above and below the holes? Or maybe there's a small tab at each end.
+
+You know what, let me just make the flange symmetric and cover the full 78mm, with the ears at 5-15 and 63-73, and narrower in between. It'll be close enough.
+
+Actually, let me step back and reconsider the whole part. Maybe the plan view shows a "gasket-like" flat pattern and the isometric is the finished part. Let me measure proportionally.
+
+Plan view total width (left edge of left ear to right edge of right ear): this includes base (36) + 2 × flange extension. If the ear extends 10mm beyond the base on each side, total width = 56mm.
+
+Front view "40" at bottom = outer base width (36 inner + 2×2 thickness).
+
+So the flanges at top extend beyond 40mm total, to say 60mm total, with ears at ~10mm extension per side.
+
+OK let me commit to a design:
+
+**Base plate**: rectangle 36 × 78 at z=0, thickness 2mm.
+
+**Two walls**: fold up from x=±18 (edges of base), height 20mm, position outside.
+
+**Two top flanges**: fold outward (in X direction) from z=20 top of walls.
+- Each extends outward 10mm at the ears (x=±20 to x=±30)
+- Each extends outward 4mm at the narrow parts (x=±20 to x=±24)
+- Each has 2 ears with holes at y≈±25 (from center)
+- Middle is narrower
+
+Actually, for a flange modeling, the flange's outer edge is the boundary. If I use `tabs` to define intervals where the flange is present or narrower... 
+
+Actually the schema's tabs describe which INTERVALS of the flange's length have the tab (made from full flange). So if I want ears at specific Y positions and narrower in between, I'd specify tabs for the ears only (the flange exists as full width only at those Y positions). But then the flange would be discontinuous (no material between ears at all)? That's not what I want - I want continuous flange but stepped width.
+
+Hmm, so `tabs` might not do what I want. Let me re-read: "tabs: if that fold is segmented into tabs with intermediate reliefs or is a centered tab narrower than its parent edge". So tabs = where the flange EXISTS. Between tabs, no flange.
+
+If I want stepped width (continuous material but varying width), I can't do this with `tabs` cleanly. But I could use `tabs` with the narrow sections as tabs, and the ears as separate wider tabs? No, tabs don't have width variation.
+
+Alternatively, model each ear as a SEPARATE flange (from a corner of the wall), and the middle section as a separate flange. But that would create 3 flanges per side.
+
+Hmm. Let me just use a single continuous flange with tabs at the ear positions and NO tabs in between... wait, no, that would leave gaps.
+
+OR: use one continuous flange with the "middle" width, and then add tabs extending out from the ears (as small sub-flanges). Actually a flange can have its own flanges at the ends? The schema mentions chained flanges on previous walls.
+
+You know what, this is complex. Let me just do the simplest reasonable thing:
+
+**One continuous flange per side**, extending outward to the ears' width throughout its length. Then add 2 additional "ear" flanges as further extensions? Or just model it as full-width flange everywhere and call it good.
+
+Actually, I think the cleanest model is:
+- One flange per side, extending outward by ~10mm (to x=±30), which represents the ears' extent
+- The narrowing in the middle... I could skip it or use tabs to remove the middle part
+
+But looking at the drawing, the middle is MATERIAL, just narrower. If I make the flange full width everywhere, it would be a straight rectangular flange. The trapezoidal/stepped shape is a detail.
+
+Let me reconsider - maybe the drawing shows the flange as a flat pattern outline that's meant to be the outline of the flange itself. If I just make it 10mm outward, the profile would be a rectangle in plan. But the drawing shows steps.
+
+Alright, I think I'll model:
+- Base 36 × 78
+- Left wall fold up (from x=-18) height 20
+- Right wall fold up (from x=18) height 20
+- Left top flange fold outward, extending to x=-30 (20mm... no, 10mm from x=-20 outer)
+  - With tracer tabs? Or just as one flange with holes at 2 positions
+- Right top flange similar
+
+For the stepped profile, I'll add "tabs" or use corner chamfers to approximate. Actually, let me try a different approach: model the flange as narrower (say 24mm extension = ears' width), and USE tabs to only have material in the middle... no, that's backwards.
+
+Ugh. OK simplest: full rectangular flange extending to x=±30 with 2 holes each. The stepped profile is a detail I'll add as corner_fillets or skip. Let me actually just do that - the main idea is a U-channel with mounting flanges.
+
+Wait actually, looking at the isometric more carefully: the flange DOES look like it has narrow "neck" sections between wider ears. The trapezoidal steps are significant. Let me try to model this with tabs:
+
+The `tabs` parameter: "if that fold is segmented into tabs with intermediate reliefs or is a centered tab narrower than its parent edge, along Y or X".
+
+So tabs indicate where the flange exists. What if:
+- The narrow "neck" is the default flange width (say 24mm... no, "narrower")
+- The ears are wider (30mm)
+
+Can't do this with tabs alone (tabs can only restrict, not extend).
+
+UNLESS I split the flange into TWO flanges: one for the middle neck (narrow), and use tabs to make the ears extend wider via additional flanges on the parent?
+
+Hmm, but the parent is a wall, and the top of the wall IS the flange. So I could put the flange only at specific intervals (ears) using tabs, and leave the middle as OPEN.
+
+Wait, but the middle IS material (narrower flange). Unless the narrowness is achieved by having the wall extend taller in the middle? No.
+
+OK let me just do:
+- Left/right walls: full 20mm height
+- Flange on each: continuous, extending outward to the EAR width (say 28mm from wall = x=±28)
+- Add "notches" via wall_cutouts to cut out the middle sections? No, wall cutouts cut through.
+
+Actually you know what, let me look one more time at what the profile really is. In the plan view image 2, looking at the RIGHT flange outline (the actual outline, not the dashes):
+
+From y=top going down (this is plan view, so reading from y=39 down to y=-39 in my coords... or from y=0 to y=78 in natural coords):
+
+The outer boundary (solid line) of the right flange:
+- At y=0 to y~10: x nearly at max (ear)
+- At y~10: steps IN (narrower)
+- y~10 to y~30: narrower but still fairly wide
+- At y~30: steps IN more
+- y~30 to y~43: narrowest
+- At y~43: steps OUT
+- y~43 to y~63: wider again
+- At y~63: steps OUT to max
+- y~63 to y~73: max (ear)
+- y~73 to y~78: ??? (maybe tabs going back to narrower, or continuing)
+
+And there are 4 holes at approximately y=5, y=20, y=35, y=70 (or fewer).
+
+Wait, if holes are at y=5 and y=70 (ears) that's 2 holes. Then there might be holes in the neck sections at y=20 and y=50 (total 4).
+
+Looking at isometric again: I really think I see just 2 holes on the near flange and 2 on far flange. That's 4 total. So 2 per flange.
+
+OK let me just go with 2 holes per flange at positions matching the ears. In my coordinate system (base 36 × 78, centered at origin):
+
+Base corners: (-18, -39), (18, -39), (18, 39), (-18, 39)
+
+Left flange holes at: y = -28 and y = +28 (approximately, assuming ears at 5-15 from ends gives holes at y = ±30 or so)
+
+Hmm, let me use the dimension chain again: 10-20-13-20-10, total 73, with flange covering 78. So maybe flange extends 2.5mm beyond the chain at each end.
+
+If chain is centered: hole1 at y=-36.5+5 = -31.5, ear ends... this is getting complicated.
+
+Let me simplify: hole positions from the top of the flange:
+- Top hole: 5mm from top → y = +31 (in center coords, +39-5 = +34... wait let me set Y=0 at center)
+  
+Let me redo with Y=0 at center of base, base spans y=-39 to y=+39.
+
+Hole positions (from top): if top ear hole is at y_top - 5 = 39-5 = 34
+Bottom ear hole: at y_bot + 5 = -39+5 = -34
+
+Hmm, but is that 34 or 30? Dimension chain: first segment is 10, so if the top of the flange is at y=39 (or 39-something) then hole at 5 from top of flange = y=39-5 = 34.
+
+Actually, the drawing might have the flange not centered. Hard to say. Let me just place holes at symmetric positions and call it done.
+
+Alright, let me finalize my model:
+
+```
+part_name: "Guarda de seguridad para micros"
+material_name: "Acero laminado en frío"
+familia_pieza: "chapa_metalica"
+mode: "sheet_metal_composable"
+thickness_mm: 2.0
+bend_radius_mm: 1.5
+
+base_polygon_xy: [[-18,-39],[18,-39],[18,39],[-18,39]]
+
+flanges:
+1. {"name": "wall_left", "edge_hints_xyz": [[-18, 0, 2]], "direction_goal": "up", "height_mm": 20, "position": "outside"}
+2. {"name": "wall_right", "edge_hints_xyz": [[18, 0, 2]], "direction_goal": "up", "height_mm": 20, "position": "outside"}
+3. {"name": "flange_left", "edge_hints_xyz": [[-20, 0, 20]], "direction_goal": "outward", "height_mm": 10, "position": "inside", 
+    "wall_cutouts": [
+      {"kind": "circle", "center_xyz": [-25, 30, 20], "diameter_mm": 4},
+      {"kind": "circle", "center_xyz": [-25, -30, 20], "diameter_mm": 4}
+    ]}
+4. {"name": "flange_right", "edge_hints_xyz": [[20, 0, 20]], "direction_goal": "outward", "height_mm": 10, "position": "inside",
+    "wall_cutouts": [
+      {"kind": "circle", "center_xyz": [25, 30, 20], "diameter_mm": 4},
+      {"kind": "circle", "center_xyz": [25, -30, 20], "diameter_mm": 4}
+    ]}
+```
+
+Wait, edge_hints_xyz for the top flanges should be at z=20 (top of wall). But is it at z=20 or z=18 (if position inside)? If wall is "outside", the top edge is at z=20. The flange starts there.
+
+For the flange extending outward: starting from x=±20 (outer edge of wall), extending outward to x=±30 (10mm extension).
+
+But wait, `position: "outside"` for the flange means the flange thickness is included in the outer dimension. Since I want the flange to extend outward from x=±20, and the flange itself adds material outward...
+
+Hmm, position for the flange: if "inside", the fold line is at the outer edge and flange extends inward. If "outside", fold line is at inner edge and flange extends outward (material goes outward from fold line).
+
+For a top flange folding outward (like a cap or lip), the flange extends from the top of the wall outward. The fold line is at the top outside corner of the wall (x=±20, z=20), and the flange goes outward (x increases to ±30). If "inside", the flange's extent (30) is measured to inner face; if "outside", to outer face. Since thickness is 2mm, it doesn't matter much visually.
+
+Actually, I think "position: outside" for the flange means the flange extends outward and the outer face of the flange is at height + full extension. Let me just use "inside" or ignore precisely.
+
+Actually, per the schema: `position: "inside" if the dimension includes the wall's thickness; "outside" if it starts from outside`. For a top flange growing from the top of the wall outward: it starts from the wall's outer face and extends outward. So position: "outside" would mean it starts from the outer face. That's what I want.
+
+Hmm, but "outside" for the wall means wall thickness is on the outside. For the flange, "outside" would similarly mean... flange thickness is on the outside (top). Let me not overthink.
+
+Also, I realize the flange hole positions - I placed them at x=±25 which is midway in the 10mm extension. But there are also possible middle holes. Let me just do 2 holes per flange at y=±30.
+
+Also, I need to handle the trapezoidal shape. Let me use tabs on the flange to only include material at the ear intervals (with the neck being absent or using a smaller width). But `tabs` interval defines which parts are the flange (full width). So:
+
+`tabs: [
+  {"start_mm": 25, "end_mm": 39, "along_axis": "y"},  // top ear
+  {"start_mm": -39, "end_mm": -25, "along_axis": "y"}  // bottom ear
+]`
+
+This makes the flange exist ONLY at the two ear positions (25 to 39 and -39 to -25), with a gap in the middle. But the drawing shows continuous material in the middle (narrower). So this isn't quite right.
+
+Alternative: skip tabs, make full continuous flange. Then add wall_cutouts (rect) to cut out the middle section? But wall_cutouts on the flange would need to cut through... 
+
+Hmm, or use corner_fillets to soften. Let me not overthink - I'll make a continuous rectangular flange per side. The "stepped" detail is complex; the main idea is captured.
+
+Actually, let me try the tabs approach but with the neck as a small tab too:
+- Tab 1: -39 to -25 (bottom ear)
+- Tab 2: -25 to -13 (transition, but this is same width... so no, tabs would be same width)
+- No, tabs don't change width, they just specify existence.
+
+OK, or I can set flange height to the EAR width (10mm) but use tabs to skip the middle (creating separate ears). Then separately add the "neck" as a smaller flange overlapping? That's getting complex.
+
+Let me just go with:
+- Full continuous flange, height = 10mm (ear width)
+- Actually, if I look at the outer profile, having it 10mm everywhere would look like the drawing's OVERALL extent, but the middle would be "too wide"
+
+You know what, at 5% accuracy, let me just commit:
+
+**Flange height**: 8mm extension (so flange at x=±28)
+**Holes**: 4mm diameter, at y=±30 (2 per flange)
+**Wall**: 20mm height from x=±18
+
+This should look reasonably close to the drawing.
+
+Wait, actually I want to try tabs since the description mentions it prominently. Let me try:
+
+Left flange: extend 10mm (to x=-28), only at tabs y=[-39,-25] and y=[25,39] (the ears). Between those, no flange (open). Then separately add a smaller flange for the middle "neck":
+
+Actually no, that would make the flange discontinuous in a way that doesn't match the drawing.
+
+Alternative: model the flange as 10mm extension continuous, then use `wall_cutouts` with `rect` to cut out the narrower middle parts. But that would create a stepped profile going INWARD (removing material to make it narrower).
+
+Hmm, but wall_cutouts should cut through the flange material. A rect cutout centered at y=0 with height ~40mm (extending past the flange edge) would cut a rectangular notch. If I want the middle to be narrower by 5mm on each side, I could add a notch that removes 5mm from the edge in the middle region.
+
+Let me try:
+- Flange height = 10mm (to x=-28)
+- Rect cutout centered at y=0, extending from x=-28 outward to x=-20 inward (cutting through 8mm), height = 40mm (y=-20 to y=+20) - this makes the middle section stay at... no, this cuts all material. Bad.
+
+I want to cut only the outer part. But wall_cutouts are through-cuts. Hmm.
+
+OK, forget it. Let me just do:
+- Flange height = 5mm, tabs only at ear positions (so the flange exists only at ears, extending 5mm)
+- Plus a second flange at the same edge with height = 3mm and NO tabs (continuous) for the neck
+
+Wait no, that's two flanges on the same edge - physically weird.
+
+Alright, FINAL decision: Just make it a continuous rectangular flange, height 8mm. Skip the stepped profile. Model holes. Move on. The overall reading should be correct.
+
+Hmm, but that doesn't match the drawing well. The drawing clearly shows the trapezoidal/stepped profile.
+
+Let me try one more idea: Use `tabs` with heights to create stepped geometry... no.
+
+OK let me just do continuous flange but with 3 tabs: two ears (wider, extending 10mm) and one neck (narrower, extending 5mm). Wait, tabs are on the same flange with the same height. Can't vary height.
+
+Alright, FINAL: I'll use two separate flanges on each side, both from the top of the wall:
+- Flange A: ear at top (y=25 to 39), extending outward 10mm
+- Flange B: ear at bottom (y=-39 to -25), extending outward 10mm  
+- Flange C: neck (y=-25 to 25), extending outward 6mm
+
+This gives a continuous but stepped profile! Each "flange" is on the same edge but they're modeled as adjacent flanges of different heights.
+
+But wait, can I specify start/end setbacks for flanges? Yes! `start_setback_mm` and `end_setback_mm`. So:
+
+- Left flange A: start_setback=0, end_setback=78-14=64 (mm from start of edge?), height=10
+  - Hmm, setback is along the fold edge. Need to know the edge direction.
+
+This is getting too detailed. Let me look at what setbacks mean. "start_setback_mm, end_setback_mm: if that fold is segmented into tabs with intermediate reliefs or is a centered tab". So the setback is how much inset from the start/end of the edge.
+
+For the left edge (base edge at x=-18, spanning y=-39 to y=+39), the 78mm edge:
+- Start of edge (y=-39), end (y=+39), or depending on convention.
+
+If start = y=-39 (at bottom of drawing):
+- Bottom ear: setback=0, end_setback=14 (leaving 39-14=25... wait, from y=-39 to y=-25 = 14mm), height=10
+- Neck: setback=14, end_setback=14 (from y=-25 to y=+25 = 50mm), height=6
+- Top ear: setback=64, end_setback=0 (from y=25 to y=39 = 14mm), height=10
+
+Hmm the "13" middle suggests the neck is 13mm wide, not 50mm. Let me reconsider:
+
+Looking at the dimension chain 10-20-13-20-10 = 73 from one side:
+- 10mm: ear at top
+- 20mm: transition
+- 13mm: narrowest neck
+- 20mm: transition
+- 10mm: ear at bottom
+
+So there are 3 distinct widths: ear (wide), transition (medium), neck (narrow).
+
+Or if it's just 2 widths:
+- 10mm ear
+- 20mm... same as ear? Or transition
+- 13mm narrow neck
+- 20mm... 
+- 10mm ear
+
+Hmm, hard to tell. In the plan view, the profile has 3 levels: outermost (ears), medium, innermost (neck).
+
+OK let me just go with:
+- Ears at ends: 10mm each, extending outward ~10mm
+- Middle (20+13+20 = 53mm): narrower, extending outward ~6mm
+
+That gives 3 flanges per side, or one flange with 2 setback... no setbacks don't allow varying height.
+
+Alright, 3 flanges per side (or fewer). Let me define:
+
+For LEFT side (edge at x=-18, y span -39 to 39):
+- Flange L_bottom_ear: setback from y=-39: 0 to 14mm, height=10mm (extends x=-18 to -28)
+- Flange L_middle: y=-25 to y=25 (50mm), height=6mm (extends x=-18 to -24)
+- Flange L_top_ear: setback from y=39: 0 to 14mm, height=10mm (extends x=-18 to -28)
+
+Each with hole.
+
+Actually, I realize I should model the flanges growing from the TOP of the walls, not directly from the base. The flanges chain: base → wall (up) → flange (outward).
+
+So for each flange, edge_hints_xyz should be at z=20 (top of wall), position "outside" or "inside".
+
+For position: flange extending outward from wall top. The wall is at x=-20 to -18 (thickness 2mm, position "outside"). Top is at z=20, x=-20 to -18. The flange starts at this top edge and extends outward (to -x direction).
+
+If flange "position: outside", the fold line is at the inside (x=-18) and flange extends outward... no wait, for a fold, the position affects which side the material is measured from.
+
+Let me just use position: "outside" and height_mm for the extension. The flange extends outward (in -x for left) by height_mm. Start from x=-20 (outer top edge of wall).
+
+Hmm, but the flange starts at the outer top edge of the wall (x=-20, z=20), and extends in -x direction. The physical flange goes from x=-20 to x=-20-height.
+
+For 10mm extension: x=-20 to -30.
+For 6mm extension: x=-20 to -26.
+
+Holes centered at mid-flange: x=-25 (for 10mm) or x=-23 (for 6mm).
+
+Actually, looking at isometric, the holes are quite far out on the ears, maybe at the outer edge. Let me place at x=-26 (for 10mm extension flange).
+
+Hmm actually let me revisit hole positions in plan view. Plan view right flange, holes appear at:
+- x ≈ 30 (in plan view width... hmm if base is 36 wide and flange extends to ~56, then x=+30 in absolute coords would be 30, or ~5mm beyond the wall outer at 20)
+
+Wait, the plan view width - let me estimate. Base is 36mm. In plan view, flange ears extend maybe 8mm beyond base on each side. So ear tips at x=±(18+8) = ±26 from center.
+
+Hole at ear center: x ≈ ±23 (assuming ear extends from x=20 to x=26, 6mm wide).
+
+OK let me finalize:
+
+- Base 36×78
+- Walls fold up 20mm, position "outside", at x=±18 to ±20  
+- Top flanges extend outward from x=±20, at z=20
+  - 3 segments per side: bottom ear (10mm), middle (6mm), top ear (10mm)
+  - Middle covers y=-25 to y=+25 = 50mm (matching "20+13+20")
+  - Wait, 20+13+20 = 53, not 50. Let me use y=-26.5 to y=+26.5.
+  - Ears: from y=26.5 to 39 = 12.5mm long across Y (10mm per drawing, but 10+20+13+20+10=73, and 78-73=5, so ears are 10+2.5 = 12.5 average? Or just 10mm at the ends with 5mm extra at one end)
+
+Ugh. Let me just use:
+- Ears: 10mm each (y=29 to y=39 and y=-39 to y=-29)
+- Middle: y=-29 to y=+29 (58mm)
+- Contains neck: another subdivision within middle
+
+Or simpler: 
+- Ears: 10mm each at the ends
+- Middle: everything between
+
+Let me just do 3 segments:
+- Bottom ear: y=-39 to y=-29, height=10mm extension, 1 hole at y=-34
+- Middle: y=-29 to y=+29, height=6mm extension, no holes (or 1 hole)
+- Top ear: y=+29 to y=+39, height=10mm extension, 1 hole at y=+34
+
+Hmm but if there's a hole in the middle section (which the plan view might show at y~30 or y~50... wait those are on the upper/lower parts).
+
+I'll skip holes in the middle to be safe. 2 holes per flange side, at ears.
+
+Alright, let me now think about `start_setback_mm` for the flanges. The edge for the flange is the top of the wall. This top edge goes from one corner to another. Length = 78mm (spanning y from -39 to +39).
+
+For a flange with setback, the setback is measured from each end of the edge. Let me use:
+- Bottom ear: start_setback=0, end_setback=68 (so covers 0 to 10mm from start... but if start is at y=-39, 10mm = y=-29, that's 10mm from start, so end_setback = 78-10 = 68)
+- Middle: start_setback=10, end_setback=10 (covers 10 to 68mm = y=-29 to +29)
+- Top ear: start_setback=68, end_setback=0 (covers 68 to 78mm = y=+29 to +39)
+
+That works! But I need to know the edge direction: does it start at y=-39 or y=+39? I'll assume start at y=-39 (or I'll use edge_hints to disambiguate).
+
+Actually, the schema doesn't clearly say. Let me use edge_hints_xyz for positioning but for setbacks I'll assume the edge runs from lower y to upper y. So setback from start = distance from y=-39, from end = distance from y=+39.
+
+OK let me now write the final spec:
+
+```json
+{
+  "part_name": "Guarda de seguridad para micros",
+  "material_name": "Acero laminado en frío",
+  "familia_pieza": "chapa_metalica",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 2.0,
+  "bend_radius_mm": 1.5,
+  "k_factor": 0.4,
+  "base_polygon_xy": [[-18,-39],[18,-39],[18,39],[-18,39]],
+  "base_corner_fillets": [],
+  "base_cutouts": [],
+  "flanges": [
+    {
+      "name": "wall_left",
+      "edge_hints_xyz": [[-18, 0, 2]],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "position": "outside"
+    },
+    {
+      "name": "wall_right",
+      "edge_hints_xyz": [[18, 0, 2]],
+      "direction_goal": "up",
+      "height_mm": 20.0,
+      "position": "outside"
+    },
+    {
+      "name": "flange_left_bottom_ear",
+      "edge_hints_xyz": [[-20, -34, 20]],
+      "direction_goal": "outward",
+      "height_mm": 10.0,
+      "position": "outside",
+      "start_setback_mm": 0,
+      "end_setback_mm": 68,
+      "wall_cutouts": [
+        {"kind": "circle", "center_xyz": [-25, -34, 20], "diameter_mm": 4.0}
+      ]
+    },
+    {
+      "name": "flange_left_middle",
+      "edge_hints_xyz": [[-20, 0, 20]],
+      "direction_goal": "outward",
+      "height_mm": 6.0,
+      "position": "outside",
+      "start_setback_mm": 10,
+      "end_setback_mm": 10
+    },
+    {
+      "name": "flange_left_top_ear",
+      "edge_hints_xyz": [[-20, 34, 20]],
+      "direction_goal": "outward",
+      "height_mm": 10.0,
+      "position": "outside",
+      "start_setback_mm": 68,
+      "end_setback_mm": 0,
+      "wall_cutouts": [
+        {"kind": "circle", "center_xyz": [-25, 34, 20], "diameter_mm": 4.0}
+      ]
+    },
+    {
+      "name": "flange_right_bottom_ear",
+      "edge_hints_xyz": [[20, -34, 20]],
+      "direction_goal": "outward",
+      "height_mm": 10.0,
+      "position": "outside",
+      "start_setback_mm": 0,
+      "end_setback_mm": 68,
+      "wall_cutouts": [
+        {"kind": "circle", "center_xyz": [25, -34, 20], "diameter_mm": 4.0}
+      ]
+    },
+    {
+      "name": "flange_right_middle",
+      "edge_hints_xyz": [[20, 0, 20]],
+      "direction_goal": "outward",
+      "height_mm": 6.0,
+      "position": "outside",
+      "start_setback_mm": 10,
+      "end_setback_mm": 10
+    },
+    {
+      "name": "flange_right_top_ear",
+      "edge_hints_xyz": [[20, 34, 20]],
+      "direction_goal": "outward",
+      "height_mm": 10.0,
+      "position": "outside",
+      "start_setback_mm": 68,
+      "end_setback_mm": 0,
+      "wall_cutouts": [
+        {"kind": "circle", "center_xyz": [25, 34, 20], "diameter_mm": 4.0}
+      ]
+    }
+  ]
+}
+```
+
+Wait, I'm using 6mm for the middle and 10mm for ears. But the drawing's ears from plan view might extend farther out. Let me reconsider based on the front view "40" dimension.
+
+Front view: "40" at the bottom is the outer extent. If that's the base outer (walls' outer surface), 40 = base inner (36) + 2×thickness (2) = 40. ✓
+
+So the "40" in front view is not the flange extent. The flange extension goes further, to maybe 50 or 56 total width at the ears.
+
+Actually, in the front view (bottom left), I see:
+- U-shape with outer at ~40mm? The "40" dimension spans the OUTER of the walls at bottom.
+- The flanges on top extend out a bit - to maybe 45mm total? Actually the "40" might be the flange extent in that view?
+
+Let me look at the front view dimensions again:
+- "36" is at the bottom, from one wall inner to the other (base inner width)
+- "40" is also at the bottom, from one wall outer to the other (base outer width)
+
+The top horizontal flanges in front view have small extent (like 2mm beyond wall on each side). That's because we're viewing along the Y axis, so the flange width in X direction is what we see.
+
+Hmm, but the flanges are 6-10mm wide in X (from wall to ear tip). If we view front (along Y), the flange in profile should extend 6-10mm outward from the wall top. But in the front view image, the flanges look like small lips extending outward maybe 2-3mm.
+
+OH! So maybe the flanges don't extend far in X. Maybe the trapezoidal "ears" are in the Y direction, not X?
+
+Re-examine: In plan view, the flange extends FURTHER out (in X) at the ears (top and bottom in the y direction of the plan view), and LESS at the middle. So the "ears" are wider in X, and the middle is narrower in X. The full flange extends in X from wall to tip (maybe 5-8mm on average), and the ear positions allow 5-8mm extension while middle allows only 2-4mm.
+
+Combined with front view showing small flange extension (2mm beyond wall): so the flange is mostly narrow in X (2mm or less at midline), with ears extending further (maybe 8mm at ears)?
+
+Hmm that makes sense with front view! Front view cut through y=0 (middle) sees only the narrow flange (2mm outward beyond wall). The ears at y=±30 have wider flanges.
+
+Front view "40" at bottom: base outer width. The flange extension at midline adds another 2mm each side → 44mm total at midline? But maybe the "40" is actually the flange outer extent at the midline? Hard to know without seeing the exact dimension arrows.
+
+Let me look at the front view image again. The 36 dimension: from inner wall to inner wall. The 40 dimension: possibly from outer wall (40 = 36 + 2×2). Or it could be from the flange tips (which would be 36+2×flange_extension).
+
+Looking at the arrows in the front view: both 36 and 40 arrows appear at the bottom. The 36 goes between the inner faces of the walls, and the 40 goes between the outer faces. Standard.
+
+But actually, if I look closely, the 40 might extend to the very tips of the flange (small horizontal flanges). Given the image rendering, it's hard to say.
+
+OK, let me just go with:
+- Base 36 (inner), 40 (outer)
+- Flanges extend outward to ear width, say x=±28 (8mm extension from x=20)
+- Middle extends x=±24 (4mm extension, only 2mm beyond wall which is x=±20)
+
+Hmm, but front view at midline should show the middle extension = 40 + 2×4 = 48. The "40" dimension wouldn't match if it's to the middle flange tips.
+
+If "40" is to base outer: matches my "middle extends 4mm" (would be 40+8=48 total, but not dimensioned). Fine.
+
+If "40" is to flange tips at middle: then flange extension at middle = 2mm (x=20 to 22). Base outer would be 36+4=40 (same as flange extent at middle). Middle extension ~2mm.
+
+OK let me go with:
+- Walls at x=±18 to ±20 (2mm thick)
+- Middle flange extension: 2mm beyond wall (x=±20 to ±22)
+- Ear flange extension: 8mm beyond wall (x=±20 to ±28)
+
+Front view at y=0 (middle) would show small lip (2mm), matching the visual. "40" = to flange tips at midline = 44, or to base outer (40).
+
+Hmm, seems reasonable. Let me use:
+- Ear extension: 8mm (x=±20 to ±28)
+- Middle extension: 3mm (x=±20 to ±23)
+
+Wait, but if 40 = base outer at y=0, and middle flange extends 3mm, then total width at middle = 40+6 = 46. If 40 = middle flange tip, base outer would be less (36+4 for wall thickness, so base outer = 40-6 = 34, contradicting wall=40).
+
+Ugh, I keep going in circles. Let me just use:
+- Wall outer at x=±20 (base 36 inner, 40 outer)
+- Middle flange extension: 4mm (to x=±24)
+- Ear flange extension: 10mm (to x=±30)
+
+This gives a reasonable flange shape. Front view "40" = base outer (standard interpretation).
+
+Alright, updated flanges:
+
+Middle flange height: 4mm (extends 4mm from wall outer)
+Ear flange height: 10mm (extends 10mm from wall outer)
+
+Holes at ear: at x=±25 (mid ear).
+
+Actually looking at the isometric view again, the ear tips in the flange look like they extend 5-7mm beyond the wall, not too far. Let me use 8mm for ear extension.
+
+Final:
+- Middle flange: 4mm extension
+- Ear flange: 8mm extension
+- Holes at x=±25 (mid ear)
+
+Actually, I want to reconsider the whole flange layout. Looking at the isometric view once more...
+
+The isometric shows the flanges extending significantly outward, with the "ears" clearly protruding with round holes. The shape is trapezoidal - narrower in the middle.
+
+I'll commit to:
+- Middle flange: 4mm extension (so flange exists at y=-29 to +29, extends to x=±24)
+- Ear flanges: 10mm extension (at y=-39 to -29 and y=+29 to +39, extends to x=±30)
+- Holes: 4mm dia at x=±25 (in the ears)
+
+Wait, but then the flange edges are quite jagged in plan view (stepping 6mm between middle and ears). Well, that matches the drawing showing

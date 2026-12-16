@@ -1,0 +1,234 @@
+[
+  {
+    "command": "sheet.manage_rules",
+    "params": {
+      "name": "Rule1",
+      "thickness": 5.0,
+      "bend_radius": 5.0,
+      "k_factor": 0.4,
+      "bend_relief_shape": "rectangular",
+      "relief_width": 6.0,
+      "relief_depth": 5.0,
+      "active": true
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "BasePoly"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          -400.0,
+          -361.78
+        ],
+        [
+          400.0,
+          -361.78
+        ],
+        [
+          400.0,
+          361.78
+        ],
+        [
+          -400.0,
+          361.78
+        ]
+      ],
+      "closed": true
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        -397.0,
+        -364.28
+      ],
+      "p1": [
+        -391.0,
+        -359.28
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        391.0,
+        -364.28
+      ],
+      "p1": [
+        397.0,
+        -359.28
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        391.0,
+        359.28
+      ],
+      "p1": [
+        397.0,
+        364.28
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        -397.0,
+        359.28
+      ],
+      "p1": [
+        -391.0,
+        364.28
+      ]
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "base",
+      "sketch": "BasePoly",
+      "rule": "Rule1"
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          0.0,
+          -361.78,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 350.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          0.0,
+          361.78,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 350.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          -400.0,
+          0.0,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 723.56,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "solid.chamfer",
+    "params": {
+      "edges": [
+        [
+          -397.5,
+          353.2445,
+          723.56
+        ]
+      ],
+      "distance": 155.0,
+      "tangent_chain": false,
+      "angle": 45.0
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          400.0,
+          -0.0,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 723.56,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "solid.chamfer",
+    "params": {
+      "edges": [
+        [
+          397.5,
+          353.2445,
+          723.56
+        ]
+      ],
+      "distance": 155.0,
+      "tangent_chain": false,
+      "angle": 45.0
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          0.0,
+          361.78,
+          350.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 155.0,
+      "height_from": "outer",
+      "position": "outside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.flat_pattern",
+    "params": {}
+  }
+]

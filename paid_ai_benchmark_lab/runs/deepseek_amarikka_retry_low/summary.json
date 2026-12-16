@@ -1,0 +1,30 @@
+{
+  "run_id": "deepseek_amarikka_retry_low",
+  "piece": "amarikka",
+  "input_file": "amarikka.jpg",
+  "stage1_model": "deepseek_api_2:deepseek-flash",
+  "stage1_thinking": "low",
+  "stage3_model": "deepseek_api_2:deepseek-flash",
+  "stage3_thinking": "low",
+  "stage1_ok": true,
+  "compile_ok": false,
+  "audit_ok": false,
+  "failure_mode": "stage2_compile:ValueError",
+  "totals": {
+    "prompt_tokens": 7485,
+    "completion_tokens": 16384,
+    "reasoning_tokens": 16384,
+    "total_tokens": 23869,
+    "cost_usd": 0.008239,
+    "elapsed_s": 68.8
+  },
+  "stage1_elapsed_s": 68.8,
+  "stage1_usage": {
+    "prompt_tokens": 7485,
+    "completion_tokens": 16384,
+    "reasoning_tokens": 16384,
+    "total_tokens": 23869,
+    "cost_usd": 0.008239
+  },
+  "compile_error": "SemanticCadSpec requiere >= 3 vértices en base_polygon_xy o mode='solid_freeform' con freeform_commands."
+}

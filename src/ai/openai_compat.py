@@ -284,11 +284,25 @@ class OpenAICompatibleProvider(BaseAIProvider):
                         p_tok = int(getattr(usage, "prompt_tokens", 0) or 0) if usage else 0
                         c_tok = int(getattr(usage, "completion_tokens", 0) or 0) if usage else 0
                         t_tok = int(getattr(usage, "total_tokens", 0) or 0) if usage else 0
+                        cached_tok = 0
+                        if usage:
+                            pt_details = getattr(usage, "prompt_tokens_details", None)
+                            if isinstance(pt_details, dict):
+                                raw_cached = pt_details.get("cached_tokens", 0)
+                            else:
+                                raw_cached = getattr(pt_details, "cached_tokens", 0) if pt_details is not None else 0
+                            cached_tok = int(
+                                getattr(usage, "prompt_cache_hit_tokens", 0)
+                                or (usage.get("prompt_cache_hit_tokens", 0) if isinstance(usage, dict) else 0)
+                                or raw_cached
+                                or 0
+                            )
                         quota_tracker.record_success(
                             track_key,
                             prompt_tokens=p_tok,
                             completion_tokens=c_tok,
                             total_tokens=t_tok,
+                            cached_tokens=cached_tok,
                         )
                         return content
                     if reasoning_only_no_json and attempt == 0:

@@ -1,0 +1,228 @@
+{
+  "approved": false,
+  "discrepancies": [
+    "La orientación longitudinal del corte biselado de 135° está invertida respecto a la posición de las pestañas superiores: en el plano, el extremo con el chaflán/inclinación de 135° y altura de 14 mm coincide con el extremo donde está la primera pestaña de 10 mm (cota 10 desde el borde biselado), mientras que en el render 3D el chaflán y la pared trasera están al revés respecto a la distribución de las pestañas.",
+    "El plano muestra claramente en la vista en planta e isométrica que la pieza NO tiene pared trasera doblada en el fondo (ambos extremos del canal en U son abiertos longitudinalmente, uno recto y el otro biselado a 135°). El modelo 3D incluye erróneamente una 'pared_trasera' que cierra el canal.",
+    "La longitud total del fondo es 77 mm y la longitud total superior con el bisel extendido es 78 mm según las cotas del alzado y planta."
+  ],
+  "updated_spec": {
+    "part_name": "Guarda de seguridad para micros",
+    "material_name": "Cool Rolled Steel",
+    "familia_pieza": "chapa_metalica",
+    "que_estoy_viendo": "Canal en U de chapa abierta por ambos extremos de 2 mm de espesor (40 mm exterior, 36 mm interior, altura 20 mm). Un extremo es recto y el otro extremo tiene corte biselado a 135° (45°) bajando desde 20 mm hasta 14 mm. A lo largo de los bordes superiores cuenta con alas dobladas hacia afuera de 10 mm de ancho, troqueladas en 3 orejetas de fijación a cada lado (10, 13 y 10 mm) con taladros pasantes de Ø4 mm.",
+    "mode": "sheet_metal_composable",
+    "thickness_mm": 2.0,
+    "bend_radius_mm": 2.0,
+    "k_factor": 0.4,
+    "relief_shape": "rectangular",
+    "relief_width_mm": 2.0,
+    "relief_depth_mm": 2.0,
+    "base_polygon_xy": [
+      [
+        -18.0,
+        0.0
+      ],
+      [
+        18.0,
+        0.0
+      ],
+      [
+        18.0,
+        77.0
+      ],
+      [
+        -18.0,
+        77.0
+      ]
+    ],
+    "base_corner_fillets": [],
+    "base_cutouts": [],
+    "flanges": [
+      {
+        "name": "pared_lateral_derecha",
+        "edge_hints_xyz": [
+          [
+            18.0,
+            38.5,
+            2.0
+          ]
+        ],
+        "direction_goal": "up",
+        "height_mm": 20.0,
+        "angle_deg": 90.0,
+        "height_from": "outer",
+        "position": "inside",
+        "offset_mm": null,
+        "is_hem": false,
+        "hem_length_mm": 3.0,
+        "hem_gap_mm": 1.0,
+        "start_setback_mm": null,
+        "end_setback_mm": null,
+        "start_extension_mm": null,
+        "end_extension_mm": null,
+        "corner_chamfers": [
+          {
+            "near_xyz": [
+              20.0,
+              76.0,
+              18.0
+            ],
+            "value_mm": 6.0,
+            "distance2_mm": null,
+            "angle_deg": 45.0,
+            "flip": false
+          }
+        ],
+        "corner_fillets": [],
+        "wall_cutouts": [],
+        "tabs": []
+      },
+      {
+        "name": "pared_lateral_izquierda",
+        "edge_hints_xyz": [
+          [
+            -18.0,
+            38.5,
+            2.0
+          ]
+        ],
+        "direction_goal": "up",
+        "height_mm": 20.0,
+        "angle_deg": 90.0,
+        "height_from": "outer",
+        "position": "inside",
+        "offset_mm": null,
+        "is_hem": false,
+        "hem_length_mm": 3.0,
+        "hem_gap_mm": 1.0,
+        "start_setback_mm": null,
+        "end_setback_mm": null,
+        "start_extension_mm": null,
+        "end_extension_mm": null,
+        "corner_chamfers": [
+          {
+            "near_xyz": [
+              -20.0,
+              76.0,
+              18.0
+            ],
+            "value_mm": 6.0,
+            "distance2_mm": null,
+            "angle_deg": 45.0,
+            "flip": false
+          }
+        ],
+        "corner_fillets": [],
+        "wall_cutouts": [],
+        "tabs": []
+      },
+      {
+        "name": "ala_superior_derecha",
+        "edge_hints_xyz": [
+          [
+            20.0,
+            38.5,
+            20.0
+          ]
+        ],
+        "direction_goal": "outward",
+        "height_mm": 10.0,
+        "angle_deg": 90.0,
+        "height_from": "outer",
+        "position": "outside",
+        "offset_mm": null,
+        "is_hem": false,
+        "hem_length_mm": 3.0,
+        "hem_gap_mm": 1.0,
+        "start_setback_mm": null,
+        "end_setback_mm": null,
+        "start_extension_mm": null,
+        "end_extension_mm": null,
+        "corner_chamfers": [],
+        "corner_fillets": [],
+        "wall_cutouts": [],
+        "tabs": [
+          {
+            "start_mm": 0.0,
+            "end_mm": 10.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 5.0
+          },
+          {
+            "start_mm": 30.0,
+            "end_mm": 43.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 36.5
+          },
+          {
+            "start_mm": 63.0,
+            "end_mm": 73.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 68.0
+          }
+        ]
+      },
+      {
+        "name": "ala_superior_izquierda",
+        "edge_hints_xyz": [
+          [
+            -20.0,
+            38.5,
+            20.0
+          ]
+        ],
+        "direction_goal": "outward",
+        "height_mm": 10.0,
+        "angle_deg": 90.0,
+        "height_from": "outer",
+        "position": "outside",
+        "offset_mm": null,
+        "is_hem": false,
+        "hem_length_mm": 3.0,
+        "hem_gap_mm": 1.0,
+        "start_setback_mm": null,
+        "end_setback_mm": null,
+        "start_extension_mm": null,
+        "end_extension_mm": null,
+        "corner_chamfers": [],
+        "corner_fillets": [],
+        "wall_cutouts": [],
+        "tabs": [
+          {
+            "start_mm": 0.0,
+            "end_mm": 10.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 5.0
+          },
+          {
+            "start_mm": 30.0,
+            "end_mm": 43.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 36.5
+          },
+          {
+            "start_mm": 63.0,
+            "end_mm": 73.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 68.0
+          }
+        ]
+      }
+    ],
+    "interior_folds": [],
+    "jogs": [],
+    "freeform_commands": [],
+    "notes": [
+      "Espesor de chapa T = 2.0 mm (40 mm exterior, 36 mm interior, altura exterior 20 mm)",
+      "Canal en U pasante abierto en ambos extremos (sin pared trasera)",
+      "Bisel en un extremo a 135° (45° x 6 mm) desde 20 mm hasta 14 mm",
+      "Pestañas de montaje en alas exteriores con taladros de Ø4 mm distribuidas según cotas 10 - 20 - 13 - 20 - 10 mm"
+    ]
+  }
+}

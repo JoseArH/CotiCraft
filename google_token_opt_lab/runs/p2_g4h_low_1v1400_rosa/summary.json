@@ -1,0 +1,74 @@
+{
+  "run_id": "p2_g4h_low_1v1400_rosa",
+  "piece": "rosa",
+  "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\rosa.jpg",
+  "view_mode": "1view_1400",
+  "stage1_model": "gemini-4-hydrogen",
+  "stage1_thinking": "LOW",
+  "stage1_thinking_budget": null,
+  "audit_model": null,
+  "audit_thinking": null,
+  "audit_views": null,
+  "status": "completed",
+  "error": null,
+  "stage1": {
+    "model": "gemini-4-hydrogen",
+    "elapsed_s": 14.33,
+    "finish_reason": "STOP",
+    "effective_thinking_cfg": {
+      "thinkingLevel": "LOW"
+    },
+    "used_response_schema": false,
+    "cost_usd": 0.034792,
+    "prompt_tokens": 5770,
+    "candidates_tokens": 1441,
+    "thoughts_tokens": 2044,
+    "billed_out_tokens": 3485,
+    "total_tokens": 9255
+  },
+  "stage2_compile": {
+    "success": true,
+    "size_mm": [
+      40.0,
+      63.0,
+      20.0
+    ],
+    "faces": 31,
+    "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_1v1400_rosa\\stage1_cad\\render_collage_2x2.png",
+    "failed": null,
+    "warnings": [
+      "flange left_flange near [[-20.0, 17.5, 1.0]] falló en ambas orientaciones",
+      "flange right_flange near [[20.0, 17.5, 1.0]] falló en ambas orientaciones"
+    ],
+    "score": {
+      "total": 100.0,
+      "breakdown": {
+        "compile_success": 20.0,
+        "exports_valid": 5.0,
+        "thickness_radius": 10.0,
+        "bbox_accuracy": 20.0,
+        "trapezoidal_base": 10.0,
+        "base_cutouts_hex_hole": 15.0,
+        "three_walls_and_features": 20.0
+      }
+    }
+  },
+  "stage3_audit": null,
+  "final_score": 100.0,
+  "final_compile_success": true,
+  "final_bbox_mm": [
+    40.0,
+    63.0,
+    20.0
+  ],
+  "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_1v1400_rosa\\stage1_cad\\render_collage_2x2.png",
+  "totals": {
+    "elapsed_s": 14.33,
+    "prompt_tokens": 5770,
+    "candidates_tokens": 1441,
+    "thoughts_tokens": 2044,
+    "billed_out_tokens": 3485,
+    "total_tokens": 9255,
+    "cost_usd": 0.034792
+  }
+}

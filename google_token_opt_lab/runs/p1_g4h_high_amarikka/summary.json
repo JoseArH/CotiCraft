@@ -1,0 +1,30 @@
+{
+  "run_id": "p1_g4h_high_amarikka",
+  "piece": "amarikka",
+  "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\amarikka.jpg",
+  "view_mode": "5views_1400",
+  "stage1_model": "gemini-4-hydrogen",
+  "stage1_thinking": "HIGH",
+  "stage1_thinking_budget": null,
+  "audit_model": null,
+  "audit_thinking": null,
+  "audit_views": null,
+  "status": "failed",
+  "error": "ValueError: Empty output text (finishReason=MAX_TOKENS, thoughts=16384)",
+  "stage1": null,
+  "stage2_compile": null,
+  "stage3_audit": null,
+  "final_score": 0.0,
+  "final_compile_success": false,
+  "final_bbox_mm": null,
+  "final_collage_path": null,
+  "totals": {
+    "elapsed_s": 0.0,
+    "prompt_tokens": 0,
+    "candidates_tokens": 0,
+    "thoughts_tokens": 0,
+    "billed_out_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0.0
+  }
+}

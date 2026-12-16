@@ -1,0 +1,190 @@
+[
+  {
+    "command": "sheet.manage_rules",
+    "params": {
+      "name": "Rule1",
+      "thickness": 5.0,
+      "bend_radius": 5.0,
+      "k_factor": 0.4,
+      "bend_relief_shape": "rectangular",
+      "relief_width": 5.0,
+      "relief_depth": 5.0,
+      "active": true
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "BasePoly"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          -400.0,
+          -300.0
+        ],
+        [
+          400.0,
+          -300.0
+        ],
+        [
+          400.0,
+          300.0
+        ],
+        [
+          -400.0,
+          300.0
+        ]
+      ],
+      "closed": true
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "base",
+      "sketch": "BasePoly",
+      "rule": "Rule1"
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          -400.0,
+          -300.0,
+          2.5
+        ]
+      ],
+      "radius": 5.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          400.0,
+          -300.0,
+          2.5
+        ]
+      ],
+      "radius": 5.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          400.0,
+          300.0,
+          2.5
+        ]
+      ],
+      "radius": 5.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          -400.0,
+          300.0,
+          2.5
+        ]
+      ],
+      "radius": 5.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          -0.0,
+          -300.0,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 350.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          -2.5,
+          300.0,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 350.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          -400.0,
+          0.0,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 350.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          400.0,
+          0.0,
+          5.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 350.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.flat_pattern",
+    "params": {}
+  }
+]

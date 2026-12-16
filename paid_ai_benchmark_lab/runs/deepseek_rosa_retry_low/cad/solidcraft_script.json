@@ -1,0 +1,234 @@
+[
+  {
+    "command": "sheet.manage_rules",
+    "params": {
+      "name": "Rule1",
+      "thickness": 1.0,
+      "bend_radius": 2.0,
+      "k_factor": 0.4,
+      "bend_relief_shape": "rectangular",
+      "relief_width": 1.0,
+      "relief_depth": 1.0,
+      "active": true
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "BasePoly"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          -20.0,
+          31.5
+        ],
+        [
+          20.0,
+          31.5
+        ],
+        [
+          20.0,
+          11.5
+        ],
+        [
+          20.0,
+          -3.5
+        ],
+        [
+          7.5,
+          -31.5
+        ],
+        [
+          -7.5,
+          -31.5
+        ],
+        [
+          -20.0,
+          -3.5
+        ],
+        [
+          -20.0,
+          11.5
+        ]
+      ],
+      "closed": true
+    }
+  },
+  {
+    "command": "sketch.polygon.circumscribed",
+    "params": {
+      "center": [
+        0.0,
+        6.0
+      ],
+      "radius": 9.2376,
+      "sides": 6
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        -25.0
+      ],
+      "diameter": 8.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "base",
+      "sketch": "BasePoly",
+      "rule": "Rule1"
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          7.5,
+          -31.5,
+          0.5
+        ]
+      ],
+      "radius": 5.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          -7.5,
+          -31.5,
+          0.5
+        ]
+      ],
+      "radius": 5.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          0.0,
+          31.5,
+          1.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 15.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.unfold",
+    "params": {
+      "fixed": [
+        15.7135,
+        6.9793,
+        0.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "TabsCut_0"
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        -21.0,
+        28.55
+      ],
+      "p1": [
+        -12.0,
+        46.27
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        12.0,
+        28.55
+      ],
+      "p1": [
+        21.0,
+        46.27
+      ]
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "TabsCut_0",
+      "profiles": "all",
+      "extent": "through_all",
+      "direction": "one_side",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.refold",
+    "params": {}
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          -12.0,
+          31.0,
+          15.0
+        ]
+      ],
+      "radius": 9.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          12.0,
+          31.0,
+          15.0
+        ]
+      ],
+      "radius": 9.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "sheet.flat_pattern",
+    "params": {}
+  }
+]

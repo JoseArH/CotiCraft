@@ -1,0 +1,284 @@
+{
+  "results": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "requested_thinking": "budget:1024",
+      "effective_thinking_cfg": {
+        "thinkingBudget": 1024
+      },
+      "ok": true,
+      "elapsed_s": 3.17,
+      "prompt_tokens": 1143,
+      "candidates_tokens": 97,
+      "thoughts_tokens": 407,
+      "billed_out_tokens": 504,
+      "total_tokens": 1647,
+      "cost_usd": 0.001603,
+      "parsed": {
+        "part_title": "SHEET METAL STEEL BRACKET EXERCISE 213",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1.All Dimensions are in Millimeters. 2.Thickness=1mm. 3.Banding radius=2mm. 4.Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-3.5-flash",
+      "requested_thinking": "LOW",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "LOW"
+      },
+      "ok": true,
+      "elapsed_s": 2.67,
+      "prompt_tokens": 1143,
+      "candidates_tokens": 97,
+      "thoughts_tokens": 0,
+      "billed_out_tokens": 97,
+      "total_tokens": 1240,
+      "cost_usd": 0.002587,
+      "parsed": {
+        "part_title": "SOLIDWORKS SHEET METAL STEEL BRACKET EXERCISE 213",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1. All Dimensions are in Millimeters.\n2. Thickness=1mm.\n3. Bending radius=2mm.\n4. Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-3.5-flash",
+      "requested_thinking": "MEDIUM",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "MEDIUM"
+      },
+      "ok": true,
+      "elapsed_s": 4.2,
+      "prompt_tokens": 1143,
+      "candidates_tokens": 75,
+      "thoughts_tokens": 380,
+      "billed_out_tokens": 455,
+      "total_tokens": 1598,
+      "cost_usd": 0.00581,
+      "parsed": {
+        "part_title": "SOLIDWORKS SHEET METAL STEEL BRACKET",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1.All Dimensions are in Millimeters. 2.Thickness=1mm. 3.Bending radius=2mm. 4.Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-3.6-flash",
+      "requested_thinking": "LOW",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "LOW"
+      },
+      "ok": true,
+      "elapsed_s": 3.5,
+      "prompt_tokens": 1143,
+      "candidates_tokens": 98,
+      "thoughts_tokens": 209,
+      "billed_out_tokens": 307,
+      "total_tokens": 1450,
+      "cost_usd": 0.002008,
+      "parsed": {
+        "part_title": "SOLIDWORKS SHEET METAL STEEL BRACKET EXERCISE 213",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1.All Dimensions are in Millimeters. 2.Thickness=1mm. 3.Bending radius=2mm. 4.Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-3.6-flash",
+      "requested_thinking": "MEDIUM",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "MEDIUM"
+      },
+      "ok": true,
+      "elapsed_s": 4.82,
+      "prompt_tokens": 1143,
+      "candidates_tokens": 81,
+      "thoughts_tokens": 410,
+      "billed_out_tokens": 491,
+      "total_tokens": 1634,
+      "cost_usd": 0.002698,
+      "parsed": {
+        "part_title": "SOLIDWORKS SHEET METAL STEEL BRACKET EXERCISE 213",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1.All Dimensions are in Millimeters. 2.Thickness=1mm. 3.Bending radius=2mm. 4.Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-3.7-flash",
+      "requested_thinking": "LOW",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "LOW"
+      },
+      "ok": true,
+      "elapsed_s": 22.09,
+      "prompt_tokens": 1143,
+      "candidates_tokens": 97,
+      "thoughts_tokens": 0,
+      "billed_out_tokens": 97,
+      "total_tokens": 1240,
+      "cost_usd": 0.001221,
+      "parsed": {
+        "part_title": "SOLIDWORKS SHEET METAL STEEL BRACKET EXERCISE 213",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1. All Dimensions are in Millimeters. 2. Thickness=1mm. 3. Bending radius=2mm. 4. Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-3.7-flash",
+      "requested_thinking": "MEDIUM",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "MEDIUM"
+      },
+      "ok": true,
+      "elapsed_s": 3.58,
+      "prompt_tokens": 1143,
+      "candidates_tokens": 51,
+      "thoughts_tokens": 242,
+      "billed_out_tokens": 293,
+      "total_tokens": 1436,
+      "cost_usd": 0.001956,
+      "parsed": {
+        "part_title": "SOLIDWORKS SHEET METAL STEEL BRACKET",
+        "thickness_mm": 1.05e-16,
+        "bend_radius_mm": 0.0,
+        "notes": ""
+      }
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "requested_thinking": "LOW",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "LOW"
+      },
+      "ok": true,
+      "elapsed_s": 12.38,
+      "prompt_tokens": 1143,
+      "candidates_tokens": 98,
+      "thoughts_tokens": 205,
+      "billed_out_tokens": 303,
+      "total_tokens": 1446,
+      "cost_usd": 0.002193,
+      "parsed": {
+        "part_title": "SOLIDWORKS SHEET METAL STEEL BRACKET EXERCISE 213",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1.All Dimensions are in Millimeters. 2.Thickness=1mm. 3.Bending radius=2mm. 4.Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "requested_thinking": "MEDIUM",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "MEDIUM"
+      },
+      "ok": true,
+      "elapsed_s": 5.01,
+      "prompt_tokens": 1143,
+      "candidates_tokens": 74,
+      "thoughts_tokens": 367,
+      "billed_out_tokens": 441,
+      "total_tokens": 1584,
+      "cost_usd": 0.002762,
+      "parsed": {
+        "part_title": "SHEET METAL STEEL BRACKET",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1.All Dimensions are in Millimeters. 2.Thickness=1mm. 3.Bending radius=2mm. 4.Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "requested_thinking": "LOW",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "LOW"
+      },
+      "ok": true,
+      "elapsed_s": 4.16,
+      "prompt_tokens": 1385,
+      "candidates_tokens": 91,
+      "thoughts_tokens": 285,
+      "billed_out_tokens": 376,
+      "total_tokens": 1761,
+      "cost_usd": 0.004897,
+      "parsed": {
+        "part_title": "SHEET METAL STEEL BRACKET",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1. All Dimensions are in Millimeters. 2. Thickness=1mm. 3. Banding radius=2mm. 4. Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "requested_thinking": "MEDIUM",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "MEDIUM"
+      },
+      "ok": true,
+      "elapsed_s": 4.02,
+      "prompt_tokens": 1385,
+      "candidates_tokens": 103,
+      "thoughts_tokens": 315,
+      "billed_out_tokens": 418,
+      "total_tokens": 1803,
+      "cost_usd": 0.005213,
+      "parsed": {
+        "part_title": "SOLIDWORKS SHEET METAL STEEL BRACKET",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1.All Dimensions are in Millimeters. 2.Thickness=1mm. 3.Banding radius=2mm. 4.Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "requested_thinking": "HIGH",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "HIGH"
+      },
+      "ok": true,
+      "elapsed_s": 3.25,
+      "prompt_tokens": 1385,
+      "candidates_tokens": 93,
+      "thoughts_tokens": 310,
+      "billed_out_tokens": 403,
+      "total_tokens": 1788,
+      "cost_usd": 0.0051,
+      "parsed": {
+        "part_title": "SOLIDWORKS SHEET METAL STEEL BRACKET",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1.All Dimensions are in Millimeters. 2.Thickness=1mm. 3.Banding radius=2mm. 4.Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    },
+    {
+      "model": "gemini-4-neon",
+      "requested_thinking": "LOW",
+      "ok": false,
+      "error": "ValueError: No JSON object found: {\"part_title\": \"SOLIDWORKS SHEET METAL STEEL BRACKET\", \"thickness_mm\": 1.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "model": "gemini-4-neon",
+      "requested_thinking": "MEDIUM",
+      "effective_thinking_cfg": {
+        "thinkingLevel": "MEDIUM"
+      },
+      "ok": true,
+      "elapsed_s": 7.02,
+      "prompt_tokens": 1385,
+      "candidates_tokens": 93,
+      "thoughts_tokens": 452,
+      "billed_out_tokens": 545,
+      "total_tokens": 1930,
+      "cost_usd": 0.01233,
+      "parsed": {
+        "part_title": "SOLIDWORKS SHEET METAL STEEL BRACKET",
+        "thickness_mm": 1.0,
+        "bend_radius_mm": 2.0,
+        "notes": "1.All Dimensions are in Millimeters. 2.Thickness=1mm. 3.Banding radius=2mm. 4.Relief Shape=Rectangle W=1mm & D=1mm"
+      }
+    }
+  ],
+  "ledger_total_usd": 0.069893
+}

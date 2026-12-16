@@ -1,0 +1,72 @@
+{
+  "run_id": "p2_g4h_low_1v1400_amarikka",
+  "piece": "amarikka",
+  "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\amarikka.jpg",
+  "view_mode": "1view_1400",
+  "stage1_model": "gemini-4-hydrogen",
+  "stage1_thinking": "LOW",
+  "stage1_thinking_budget": null,
+  "audit_model": null,
+  "audit_thinking": null,
+  "audit_views": null,
+  "status": "completed",
+  "error": null,
+  "stage1": {
+    "model": "gemini-4-hydrogen",
+    "elapsed_s": 23.19,
+    "finish_reason": "STOP",
+    "effective_thinking_cfg": {
+      "thinkingLevel": "LOW"
+    },
+    "used_response_schema": false,
+    "cost_usd": 0.053699,
+    "prompt_tokens": 5769,
+    "candidates_tokens": 3892,
+    "thoughts_tokens": 2114,
+    "billed_out_tokens": 6006,
+    "total_tokens": 11775
+  },
+  "stage2_compile": {
+    "success": true,
+    "size_mm": [
+      800.0,
+      600.0,
+      350.0
+    ],
+    "faces": 184,
+    "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_1v1400_amarikka\\stage1_cad\\render_collage_2x2.png",
+    "failed": null,
+    "warnings": [],
+    "score": {
+      "total": 97.5,
+      "breakdown": {
+        "compile_success": 20.0,
+        "exports_valid": 5.0,
+        "thickness_radius": 10.0,
+        "bbox_accuracy": 20.0,
+        "four_primary_walls": 15.0,
+        "tall_wall_chamfers": 10.0,
+        "top_inward_tabs": 10.0,
+        "wall_holes_phi15": 7.5
+      }
+    }
+  },
+  "stage3_audit": null,
+  "final_score": 97.5,
+  "final_compile_success": true,
+  "final_bbox_mm": [
+    800.0,
+    600.0,
+    350.0
+  ],
+  "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_1v1400_amarikka\\stage1_cad\\render_collage_2x2.png",
+  "totals": {
+    "elapsed_s": 23.19,
+    "prompt_tokens": 5769,
+    "candidates_tokens": 3892,
+    "thoughts_tokens": 2114,
+    "billed_out_tokens": 6006,
+    "total_tokens": 11775,
+    "cost_usd": 0.053699
+  }
+}

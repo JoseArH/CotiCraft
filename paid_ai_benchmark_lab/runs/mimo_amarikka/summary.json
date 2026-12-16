@@ -1,0 +1,22 @@
+{
+  "run_id": "mimo_amarikka",
+  "piece": "amarikka",
+  "input_file": "amarikka.jpg",
+  "stage1_model": "xiaomi_mimo:mimo-v2.6-pro",
+  "stage1_thinking": "enabled",
+  "stage3_model": "xiaomi_mimo:mimo-v2.6-pro",
+  "stage3_thinking": "disabled",
+  "stage1_ok": false,
+  "compile_ok": false,
+  "audit_ok": false,
+  "failure_mode": "stage1:reasoning_only_no_json",
+  "totals": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "reasoning_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0.0,
+    "elapsed_s": 0.0
+  },
+  "stage1_error": "ValueError: Reasoning-only output with no JSON object"
+}

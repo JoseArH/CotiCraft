@@ -1,0 +1,492 @@
+[
+  {
+    "run_id": "deepseek_amarikka",
+    "piece": "amarikka",
+    "input_file": "amarikka.jpg",
+    "stage1_model": "deepseek_api_2:deepseek-flash",
+    "stage1_thinking": "medium",
+    "stage3_model": "deepseek_api_2:deepseek-flash",
+    "stage3_thinking": "low",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:reasoning_only_no_json",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "ValueError: Reasoning-only output with no JSON object"
+  },
+  {
+    "run_id": "deepseek_amarikka_retry_low",
+    "piece": "amarikka",
+    "input_file": "amarikka.jpg",
+    "stage1_model": "deepseek_api_2:deepseek-flash",
+    "stage1_thinking": "low",
+    "stage3_model": "deepseek_api_2:deepseek-flash",
+    "stage3_thinking": "low",
+    "stage1_ok": true,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage2_compile:ValueError",
+    "totals": {
+      "prompt_tokens": 7485,
+      "completion_tokens": 16384,
+      "reasoning_tokens": 16384,
+      "total_tokens": 23869,
+      "cost_usd": 0.008239,
+      "elapsed_s": 68.8
+    },
+    "stage1_elapsed_s": 68.8,
+    "stage1_usage": {
+      "prompt_tokens": 7485,
+      "completion_tokens": 16384,
+      "reasoning_tokens": 16384,
+      "total_tokens": 23869,
+      "cost_usd": 0.008239
+    },
+    "compile_error": "SemanticCadSpec requiere >= 3 vértices en base_polygon_xy o mode='solid_freeform' con freeform_commands."
+  },
+  {
+    "run_id": "deepseek_rosa",
+    "piece": "rosa",
+    "input_file": "rosa.jpg",
+    "stage1_model": "deepseek_api_2:deepseek-flash",
+    "stage1_thinking": "medium",
+    "stage3_model": "deepseek_api_2:deepseek-flash",
+    "stage3_thinking": "low",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:reasoning_only_no_json",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "ValueError: Reasoning-only output with no JSON object"
+  },
+  {
+    "run_id": "deepseek_rosa_retry_low",
+    "piece": "rosa",
+    "input_file": "rosa.jpg",
+    "stage1_model": "deepseek_api_2:deepseek-flash",
+    "stage1_thinking": "low",
+    "stage3_model": "deepseek_api_2:deepseek-flash",
+    "stage3_thinking": "low",
+    "stage1_ok": true,
+    "compile_ok": true,
+    "audit_ok": false,
+    "failure_mode": null,
+    "totals": {
+      "prompt_tokens": 6180,
+      "completion_tokens": 8767,
+      "reasoning_tokens": 7367,
+      "total_tokens": 14947,
+      "cost_usd": 0.004517,
+      "elapsed_s": 45.88
+    },
+    "stage1_elapsed_s": 43.02,
+    "stage1_usage": {
+      "prompt_tokens": 6180,
+      "completion_tokens": 8767,
+      "reasoning_tokens": 7367,
+      "total_tokens": 14947,
+      "cost_usd": 0.004517
+    },
+    "compile_elapsed_s": 2.86,
+    "faces_s1": 27,
+    "size_mm_s1": [
+      40.0,
+      63.0,
+      15.0
+    ],
+    "warnings_s1": [
+      "wall_cutout WallCut_0_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+      "flange pared_lateral_izquierda near [[-20.0, 21.5, 1.0]] falló en ambas orientaciones",
+      "flange pared_lateral_derecha near [[20.0, 21.5, 1.0]] falló en ambas orientaciones"
+    ],
+    "audit_error": "reasoning_only_no_json: Reasoning-only output with no JSON object",
+    "compile_ok_final": true,
+    "faces_final": 27,
+    "size_mm_final": [
+      40.0,
+      63.0,
+      15.0
+    ],
+    "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\paid_ai_benchmark_lab\\runs\\deepseek_rosa_retry_low\\cad\\render_collage_2x2.png",
+    "warnings_final": [
+      "wall_cutout WallCut_0_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+      "flange pared_lateral_izquierda near [[-20.0, 21.5, 1.0]] falló en ambas orientaciones",
+      "flange pared_lateral_derecha near [[20.0, 21.5, 1.0]] falló en ambas orientaciones"
+    ],
+    "rubric": {
+      "total": 85.5,
+      "breakdown": {
+        "compile_success": 20.0,
+        "exports_valid": 5.0,
+        "thickness_radius": 10.0,
+        "bbox_accuracy": 16.5,
+        "trapezoidal_base": 10.0,
+        "base_cutouts_hex_hole": 15.0,
+        "three_walls_and_features": 9.0
+      }
+    }
+  },
+  {
+    "run_id": "deepseek_feismo",
+    "piece": "feismo",
+    "input_file": "feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+    "stage1_model": "deepseek_api_2:deepseek-flash",
+    "stage1_thinking": "medium",
+    "stage3_model": "deepseek_api_2:deepseek-flash",
+    "stage3_thinking": "low",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:reasoning_only_no_json",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "ValueError: Reasoning-only output with no JSON object"
+  },
+  {
+    "run_id": "deepseek_feismo_retry_low",
+    "piece": "feismo",
+    "input_file": "feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+    "stage1_model": "deepseek_api_2:deepseek-flash",
+    "stage1_thinking": "low",
+    "stage3_model": "deepseek_api_2:deepseek-flash",
+    "stage3_thinking": "low",
+    "stage1_ok": true,
+    "compile_ok": true,
+    "audit_ok": false,
+    "failure_mode": null,
+    "totals": {
+      "prompt_tokens": 8869,
+      "completion_tokens": 16384,
+      "reasoning_tokens": 16384,
+      "total_tokens": 25253,
+      "cost_usd": 0.008308,
+      "elapsed_s": 76.47
+    },
+    "stage1_elapsed_s": 73.28,
+    "stage1_usage": {
+      "prompt_tokens": 8869,
+      "completion_tokens": 16384,
+      "reasoning_tokens": 16384,
+      "total_tokens": 25253,
+      "cost_usd": 0.008308
+    },
+    "compile_elapsed_s": 3.19,
+    "faces_s1": 30,
+    "size_mm_s1": [
+      51.0,
+      78.0,
+      23.5
+    ],
+    "warnings_s1": [
+      "flange flange_left_bottom_ear near [[-20.0, -34.0, 20.0]] falló en ambas orientaciones",
+      "flange flange_left_top_ear near [[-20.0, 34.0, 20.0]] falló en ambas orientaciones",
+      "flange flange_right_bottom_ear near [[20.0, -34.0, 20.0]] falló en ambas orientaciones",
+      "flange flange_right_top_ear near [[20.0, 34.0, 20.0]] falló en ambas orientaciones"
+    ],
+    "audit_error": "pydantic_error: 1 validation error for VisualAuditV4Response\n  Invalid JSON: key must be a string at line 17 column 7 [type=json_invalid, input_value='{\\n  \"part_name\": \"Guard...0 ] },\\n    ...\\n  ]\\n}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+    "compile_ok_final": true,
+    "faces_final": 30,
+    "size_mm_final": [
+      51.0,
+      78.0,
+      23.5
+    ],
+    "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\paid_ai_benchmark_lab\\runs\\deepseek_feismo_retry_low\\cad\\render_collage_2x2.png",
+    "warnings_final": [
+      "flange flange_left_bottom_ear near [[-20.0, -34.0, 20.0]] falló en ambas orientaciones",
+      "flange flange_left_top_ear near [[-20.0, 34.0, 20.0]] falló en ambas orientaciones",
+      "flange flange_right_bottom_ear near [[20.0, -34.0, 20.0]] falló en ambas orientaciones",
+      "flange flange_right_top_ear near [[20.0, 34.0, 20.0]] falló en ambas orientaciones"
+    ],
+    "rubric": {
+      "total": 70.0,
+      "breakdown": {
+        "compile_success": 20.0,
+        "exports_valid": 5.0,
+        "thickness_radius": 10.0,
+        "bbox_accuracy": 13.0,
+        "three_primary_walls": 10.0,
+        "front_bevel_chamfer": 0.0,
+        "outward_flange_tabs_holes": 12.0
+      }
+    }
+  },
+  {
+    "run_id": "minimax_amarikka",
+    "piece": "amarikka",
+    "input_file": "amarikka.jpg",
+    "stage1_model": "minimax:MiniMax-M4",
+    "stage1_thinking": "split",
+    "stage3_model": "minimax:MiniMax-M4",
+    "stage3_thinking": "split",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:timeout",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "APITimeoutError: Request timed out."
+  },
+  {
+    "run_id": "minimax_amarikka_retry_default",
+    "piece": "amarikka",
+    "input_file": "amarikka.jpg",
+    "stage1_model": "minimax:MiniMax-M4",
+    "stage1_thinking": "default",
+    "stage3_model": "minimax:MiniMax-M4",
+    "stage3_thinking": "split",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:timeout",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "APITimeoutError: Request timed out."
+  },
+  {
+    "run_id": "minimax_rosa",
+    "piece": "rosa",
+    "input_file": "rosa.jpg",
+    "stage1_model": "minimax:MiniMax-M4",
+    "stage1_thinking": "split",
+    "stage3_model": "minimax:MiniMax-M4",
+    "stage3_thinking": "split",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:timeout",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "APITimeoutError: Request timed out."
+  },
+  {
+    "run_id": "minimax_rosa_retry_default",
+    "piece": "rosa",
+    "input_file": "rosa.jpg",
+    "stage1_model": "minimax:MiniMax-M4",
+    "stage1_thinking": "default",
+    "stage3_model": "minimax:MiniMax-M4",
+    "stage3_thinking": "split",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:timeout",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "APITimeoutError: Request timed out."
+  },
+  {
+    "run_id": "minimax_feismo",
+    "piece": "feismo",
+    "input_file": "feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+    "stage1_model": "minimax:MiniMax-M4",
+    "stage1_thinking": "split",
+    "stage3_model": "minimax:MiniMax-M4",
+    "stage3_thinking": "split",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:timeout",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "APITimeoutError: Request timed out."
+  },
+  {
+    "run_id": "minimax_feismo_retry_default",
+    "piece": "feismo",
+    "input_file": "feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+    "stage1_model": "minimax:MiniMax-M4",
+    "stage1_thinking": "default",
+    "stage3_model": "minimax:MiniMax-M4",
+    "stage3_thinking": "split",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:timeout",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "APITimeoutError: Request timed out."
+  },
+  {
+    "run_id": "mimo_amarikka",
+    "piece": "amarikka",
+    "input_file": "amarikka.jpg",
+    "stage1_model": "xiaomi_mimo:mimo-v2.6-pro",
+    "stage1_thinking": "enabled",
+    "stage3_model": "xiaomi_mimo:mimo-v2.6-pro",
+    "stage3_thinking": "disabled",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:reasoning_only_no_json",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "ValueError: Reasoning-only output with no JSON object"
+  },
+  {
+    "run_id": "mimo_amarikka_retry_disabled",
+    "piece": "amarikka",
+    "input_file": "amarikka.jpg",
+    "stage1_model": "xiaomi_mimo:mimo-v2.6-pro",
+    "stage1_thinking": "disabled",
+    "stage3_model": "xiaomi_mimo:mimo-v2.6-pro",
+    "stage3_thinking": "disabled",
+    "stage1_ok": true,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage2_compile:ValueError",
+    "totals": {
+      "prompt_tokens": 8483,
+      "completion_tokens": 2154,
+      "reasoning_tokens": 0,
+      "total_tokens": 10637,
+      "cost_usd": 0.005564,
+      "elapsed_s": 28.3
+    },
+    "stage1_elapsed_s": 28.3,
+    "stage1_usage": {
+      "prompt_tokens": 8483,
+      "completion_tokens": 2154,
+      "reasoning_tokens": 0,
+      "total_tokens": 10637,
+      "cost_usd": 0.005564
+    },
+    "compile_error": "SemanticCadSpec requiere >= 3 vértices en base_polygon_xy o mode='solid_freeform' con freeform_commands."
+  },
+  {
+    "run_id": "mimo_rosa",
+    "piece": "rosa",
+    "input_file": "rosa.jpg",
+    "stage1_model": "xiaomi_mimo:mimo-v2.6-pro",
+    "stage1_thinking": "enabled",
+    "stage3_model": "xiaomi_mimo:mimo-v2.6-pro",
+    "stage3_thinking": "disabled",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:reasoning_only_no_json",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "ValueError: Reasoning-only output with no JSON object"
+  },
+  {
+    "run_id": "mimo_rosa_retry_disabled",
+    "piece": "rosa",
+    "input_file": "rosa.jpg",
+    "stage1_model": "xiaomi_mimo:mimo-v2.6-pro",
+    "stage1_thinking": "disabled",
+    "stage3_model": "xiaomi_mimo:mimo-v2.6-pro",
+    "stage3_thinking": "disabled",
+    "stage1_ok": true,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage2_compile:SolidCraftMcpError",
+    "totals": {
+      "prompt_tokens": 6076,
+      "completion_tokens": 1564,
+      "reasoning_tokens": 0,
+      "total_tokens": 7640,
+      "cost_usd": 0.004004,
+      "elapsed_s": 26.17
+    },
+    "stage1_elapsed_s": 26.17,
+    "stage1_usage": {
+      "prompt_tokens": 6076,
+      "completion_tokens": 1564,
+      "reasoning_tokens": 0,
+      "total_tokens": 7640,
+      "cost_usd": 0.004004
+    },
+    "compile_error": "the fixed point lies on no flat panel of the sheet"
+  },
+  {
+    "run_id": "mimo_feismo",
+    "piece": "feismo",
+    "input_file": "feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+    "stage1_model": "xiaomi_mimo:mimo-v2.6-pro",
+    "stage1_thinking": "enabled",
+    "stage3_model": "xiaomi_mimo:mimo-v2.6-pro",
+    "stage3_thinking": "disabled",
+    "stage1_ok": false,
+    "compile_ok": false,
+    "audit_ok": false,
+    "failure_mode": "stage1:pydantic_error",
+    "totals": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "elapsed_s": 0.0
+    },
+    "stage1_error": "ValidationError: 1 validation error for SemanticCadSpec\n  Invalid JSON: key must be a string at line 1 column 2 [type=json_invalid, input_value='{near_xyz: [-20, 4, 22],...e_mm: 8, angle_deg: 45}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+  }
+]

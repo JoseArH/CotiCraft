@@ -1,0 +1,98 @@
+{
+  "run_id": "s4_gemma4_31b_to_codestral",
+  "mode": "hybrid_decoupled",
+  "vision_reader_model": "gemini:gemma-4-31b-it",
+  "vision_thinking": "medium",
+  "structurer_model": "mistral:codestral-latest",
+  "structurer_thinking": "low",
+  "critic_model": "gemini:gemma-4-26b-a4b-it",
+  "critic_thinking": "low",
+  "stage1a_ok": true,
+  "stage1b_ok": true,
+  "compile_ok": true,
+  "audit_passes": [
+    {
+      "pass": 1,
+      "model": "gemini:gemma-4-26b-a4b-it",
+      "thinking": "low",
+      "ok": false,
+      "error": "timeout: The read operation timed out"
+    }
+  ],
+  "failure_mode": null,
+  "stage1a_elapsed_s": 199.92,
+  "stage1a_usage": {
+    "prompt_tokens": 682,
+    "completion_tokens": 1191,
+    "total_tokens": 7720
+  },
+  "stage1b_elapsed_s": 24.64,
+  "stage1b_usage": {
+    "prompt_tokens": 4934,
+    "completion_tokens": 3640,
+    "total_tokens": 8574
+  },
+  "compile_elapsed_s": 7.67,
+  "faces_s1": 63,
+  "size_mm_s1": [
+    800.0,
+    611.0,
+    350.0
+  ],
+  "warnings_s1": [
+    "flange Pared Trasera near [[-400.0, 0.0, 0.0], [400.0, 0.0, 0.0]] falló en ambas orientaciones",
+    "wall_cutout WallCut_2_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_1 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_2 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_3 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_4 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_5 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_6 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_7 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "flange Pared Derecha near [[400.0, -300.0, 0.0], [400.0, 300.0, 0.0]] falló en ambas orientaciones",
+    "fillet on Pestaña Izquierda near [-400.0, 300.0, 350.0] falló: {'command': 'solid.fillet', 'error': 'not supported yet: the fillet is larger than the faces beside its edges allow, at the edge at (-388.536, 297.929, 350.000): the rolling ball does not fit a face it rolls on (a picked edge continues tangentially into the edge at (5.000, 295.000, 350.000), which is not blended with it, and the blend cannot end there: with tangent propagation on, tangent_chain: true, its tangent chain is blended as one)', 'index': 0}",
+    "wall_cutout WallCut_4_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "fillet on Pestaña Derecha near [400.0, 300.0, 350.0] falló: {'command': 'solid.fillet', 'error': 'not supported yet: the fillet is larger than the faces beside its edges allow, at the edge at (388.536, 297.929, 350.000): the rolling ball does not fit a face it rolls on (a picked edge continues tangentially into the edge at (391.464, 308.000, 350.000), which is not blended with it, and the blend cannot end there: with tangent propagation on, tangent_chain: true, its tangent chain is blended as one)', 'index': 0}",
+    "wall_cutout WallCut_5_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}"
+  ],
+  "compile_ok_final": true,
+  "faces_final": 63,
+  "size_mm_final": [
+    800.0,
+    611.0,
+    350.0
+  ],
+  "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\free_ai_amarikka_lab\\runs\\s4_gemma4_31b_to_codestral\\cad\\render_collage_2x2.png",
+  "warnings_final": [
+    "flange Pared Trasera near [[-400.0, 0.0, 0.0], [400.0, 0.0, 0.0]] falló en ambas orientaciones",
+    "wall_cutout WallCut_2_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_1 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_2 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_3 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_4 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_5 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_6 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_2_7 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "flange Pared Derecha near [[400.0, -300.0, 0.0], [400.0, 300.0, 0.0]] falló en ambas orientaciones",
+    "fillet on Pestaña Izquierda near [-400.0, 300.0, 350.0] falló: {'command': 'solid.fillet', 'error': 'not supported yet: the fillet is larger than the faces beside its edges allow, at the edge at (-388.536, 297.929, 350.000): the rolling ball does not fit a face it rolls on (a picked edge continues tangentially into the edge at (5.000, 295.000, 350.000), which is not blended with it, and the blend cannot end there: with tangent propagation on, tangent_chain: true, its tangent chain is blended as one)', 'index': 0}",
+    "wall_cutout WallCut_4_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "fillet on Pestaña Derecha near [400.0, 300.0, 350.0] falló: {'command': 'solid.fillet', 'error': 'not supported yet: the fillet is larger than the faces beside its edges allow, at the edge at (388.536, 297.929, 350.000): the rolling ball does not fit a face it rolls on (a picked edge continues tangentially into the edge at (391.464, 308.000, 350.000), which is not blended with it, and the blend cannot end there: with tangent propagation on, tangent_chain: true, its tangent chain is blended as one)', 'index': 0}",
+    "wall_cutout WallCut_5_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}"
+  ],
+  "rubric": {
+    "total": 80.0,
+    "breakdown": {
+      "compile_success": 20.0,
+      "exports_valid": 5.0,
+      "thickness_radius": 10.0,
+      "bbox_accuracy": 20.0,
+      "four_primary_walls": 15.0,
+      "tall_wall_chamfers": 5.0,
+      "top_inward_tabs": 0.0,
+      "wall_holes_phi15": 5.0
+    },
+    "notes": [
+      "BBox=[800.0, 611.0, 350.0]"
+    ]
+  }
+}

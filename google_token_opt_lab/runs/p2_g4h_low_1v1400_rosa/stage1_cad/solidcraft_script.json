@@ -1,0 +1,277 @@
+[
+  {
+    "command": "sheet.manage_rules",
+    "params": {
+      "name": "Rule1",
+      "thickness": 1.0,
+      "bend_radius": 2.0,
+      "k_factor": 0.4,
+      "bend_relief_shape": "rectangular",
+      "relief_width": 1.0,
+      "relief_depth": 1.0,
+      "active": true
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "BasePoly"
+    }
+  },
+  {
+    "command": "sketch.line",
+    "params": {
+      "points": [
+        [
+          -20.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          20.0,
+          35.0
+        ],
+        [
+          12.5,
+          63.0
+        ],
+        [
+          -12.5,
+          63.0
+        ],
+        [
+          -20.0,
+          35.0
+        ]
+      ],
+      "closed": true
+    }
+  },
+  {
+    "command": "sketch.polygon.circumscribed",
+    "params": {
+      "center": [
+        0.0,
+        20.0
+      ],
+      "radius": 9.2376,
+      "sides": 6
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0.0,
+        50.0
+      ],
+      "diameter": 8.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "base",
+      "sketch": "BasePoly",
+      "rule": "Rule1"
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          -12.5,
+          63.0,
+          0.5
+        ]
+      ],
+      "radius": 5.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          12.5,
+          63.0,
+          0.5
+        ]
+      ],
+      "radius": 5.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "sheet.flange",
+    "params": {
+      "type": "edge",
+      "edges": [
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "angle": 90.0,
+      "height": 20.0,
+      "height_from": "outer",
+      "position": "inside",
+      "flip": false
+    }
+  },
+  {
+    "command": "sheet.unfold",
+    "params": {
+      "fixed": [
+        -15.6753,
+        19.8635,
+        1.0
+      ]
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "XY",
+      "name": "TabsCut_0"
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        -21.0,
+        -19.77
+      ],
+      "p1": [
+        -12.0,
+        2.95
+      ]
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        12.0,
+        -19.77
+      ],
+      "p1": [
+        21.0,
+        2.95
+      ]
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "TabsCut_0",
+      "profiles": "all",
+      "through_all": true,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.refold",
+    "params": {}
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          -12.0,
+          0.5,
+          20.0
+        ]
+      ],
+      "radius": 8.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "solid.fillet",
+    "params": {
+      "edges": [
+        [
+          12.0,
+          0.5,
+          20.0
+        ]
+      ],
+      "radius": 8.0,
+      "tangent_chain": false
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          0.0,
+          1.0,
+          12.0
+        ],
+        "x_dir": [
+          1.0,
+          -3.4802686995044695e-32,
+          -1.3637203913195696e-48
+        ],
+        "y_dir": [
+          0.0,
+          3.9184342045593775e-17,
+          -1.0
+        ]
+      },
+      "name": "WallCut_0_0"
+    }
+  },
+  {
+    "command": "sketch.slot.center_to_center",
+    "params": {
+      "p0": [
+        -4.0,
+        0.0
+      ],
+      "p1": [
+        4.0,
+        0.0
+      ],
+      "width": 4.0
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "WallCut_0_0",
+      "profiles": "all",
+      "distance": 12.0,
+      "direction": "symmetric",
+      "operation": "cut"
+    }
+  },
+  {
+    "command": "sheet.flat_pattern",
+    "params": {}
+  }
+]

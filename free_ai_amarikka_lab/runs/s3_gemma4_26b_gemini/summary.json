@@ -1,0 +1,13 @@
+{
+  "run_id": "s3_gemma4_26b_gemini",
+  "mode": "v4_direct",
+  "stage1_model": "gemini:gemma-4-26b-a4b-it",
+  "stage1_thinking": "medium",
+  "stage3_model": "gemini:gemma-4-26b-a4b-it",
+  "stage3_thinking": "low",
+  "stage1_ok": false,
+  "compile_ok": false,
+  "audit_passes": [],
+  "failure_mode": "stage1:timeout",
+  "stage1_error": "TimeoutError: The read operation timed out"
+}

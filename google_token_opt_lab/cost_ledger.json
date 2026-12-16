@@ -1,0 +1,785 @@
+{
+  "total_cost_usd": 2.448584,
+  "entries": [
+    {
+      "ts": "2026-12-15T20:50:04",
+      "tag": "probe:gemini-3.5-flash-lite:1024",
+      "model": "gemini-3.5-flash-lite",
+      "cost_usd": 0.001603,
+      "usage": {
+        "prompt_tokens": 1143,
+        "candidates_tokens": 97,
+        "thoughts_tokens": 407,
+        "billed_out_tokens": 504,
+        "total_tokens": 1647
+      }
+    },
+    {
+      "ts": "2026-12-15T20:50:06",
+      "tag": "probe:gemini-3.5-flash:LOW",
+      "model": "gemini-3.5-flash",
+      "cost_usd": 0.002587,
+      "usage": {
+        "prompt_tokens": 1143,
+        "candidates_tokens": 97,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 97,
+        "total_tokens": 1240
+      }
+    },
+    {
+      "ts": "2026-12-15T20:50:11",
+      "tag": "probe:gemini-3.5-flash:MEDIUM",
+      "model": "gemini-3.5-flash",
+      "cost_usd": 0.00581,
+      "usage": {
+        "prompt_tokens": 1143,
+        "candidates_tokens": 75,
+        "thoughts_tokens": 380,
+        "billed_out_tokens": 455,
+        "total_tokens": 1598
+      }
+    },
+    {
+      "ts": "2026-12-15T20:50:14",
+      "tag": "probe:gemini-3.6-flash:LOW",
+      "model": "gemini-3.6-flash",
+      "cost_usd": 0.002008,
+      "usage": {
+        "prompt_tokens": 1143,
+        "candidates_tokens": 98,
+        "thoughts_tokens": 209,
+        "billed_out_tokens": 307,
+        "total_tokens": 1450
+      }
+    },
+    {
+      "ts": "2026-12-15T20:50:19",
+      "tag": "probe:gemini-3.6-flash:MEDIUM",
+      "model": "gemini-3.6-flash",
+      "cost_usd": 0.002698,
+      "usage": {
+        "prompt_tokens": 1143,
+        "candidates_tokens": 81,
+        "thoughts_tokens": 410,
+        "billed_out_tokens": 491,
+        "total_tokens": 1634
+      }
+    },
+    {
+      "ts": "2026-12-15T20:50:41",
+      "tag": "probe:gemini-3.7-flash:LOW",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.001221,
+      "usage": {
+        "prompt_tokens": 1143,
+        "candidates_tokens": 97,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 97,
+        "total_tokens": 1240
+      }
+    },
+    {
+      "ts": "2026-12-15T20:50:45",
+      "tag": "probe:gemini-3.7-flash:MEDIUM",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.001956,
+      "usage": {
+        "prompt_tokens": 1143,
+        "candidates_tokens": 51,
+        "thoughts_tokens": 242,
+        "billed_out_tokens": 293,
+        "total_tokens": 1436
+      }
+    },
+    {
+      "ts": "2026-12-15T20:50:57",
+      "tag": "probe:gemini-3.8-flash:LOW",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.002193,
+      "usage": {
+        "prompt_tokens": 1143,
+        "candidates_tokens": 98,
+        "thoughts_tokens": 205,
+        "billed_out_tokens": 303,
+        "total_tokens": 1446
+      }
+    },
+    {
+      "ts": "2026-12-15T20:51:02",
+      "tag": "probe:gemini-3.8-flash:MEDIUM",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.002762,
+      "usage": {
+        "prompt_tokens": 1143,
+        "candidates_tokens": 74,
+        "thoughts_tokens": 367,
+        "billed_out_tokens": 441,
+        "total_tokens": 1584
+      }
+    },
+    {
+      "ts": "2026-12-15T20:51:06",
+      "tag": "probe:gemini-4-hydrogen:LOW",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.004897,
+      "usage": {
+        "prompt_tokens": 1385,
+        "candidates_tokens": 91,
+        "thoughts_tokens": 285,
+        "billed_out_tokens": 376,
+        "total_tokens": 1761
+      }
+    },
+    {
+      "ts": "2026-12-15T20:51:10",
+      "tag": "probe:gemini-4-hydrogen:MEDIUM",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.005213,
+      "usage": {
+        "prompt_tokens": 1385,
+        "candidates_tokens": 103,
+        "thoughts_tokens": 315,
+        "billed_out_tokens": 418,
+        "total_tokens": 1803
+      }
+    },
+    {
+      "ts": "2026-12-15T20:51:14",
+      "tag": "probe:gemini-4-hydrogen:HIGH",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.0051,
+      "usage": {
+        "prompt_tokens": 1385,
+        "candidates_tokens": 93,
+        "thoughts_tokens": 310,
+        "billed_out_tokens": 403,
+        "total_tokens": 1788
+      }
+    },
+    {
+      "ts": "2026-12-15T20:51:25",
+      "tag": "probe:gemini-4-neon:LOW",
+      "model": "gemini-4-neon",
+      "cost_usd": 0.019515,
+      "usage": {
+        "prompt_tokens": 1385,
+        "candidates_tokens": 677,
+        "thoughts_tokens": 347,
+        "billed_out_tokens": 1024,
+        "total_tokens": 2409
+      }
+    },
+    {
+      "ts": "2026-12-15T20:51:32",
+      "tag": "probe:gemini-4-neon:MEDIUM",
+      "model": "gemini-4-neon",
+      "cost_usd": 0.01233,
+      "usage": {
+        "prompt_tokens": 1385,
+        "candidates_tokens": 93,
+        "thoughts_tokens": 452,
+        "billed_out_tokens": 545,
+        "total_tokens": 1930
+      }
+    },
+    {
+      "ts": "2026-12-15T20:52:10",
+      "tag": "p1_g35_lite_amarikka:stage1",
+      "model": "gemini-3.5-flash-lite",
+      "cost_usd": 0.008713,
+      "usage": {
+        "prompt_tokens": 10260,
+        "candidates_tokens": 816,
+        "thoughts_tokens": 1438,
+        "billed_out_tokens": 2254,
+        "total_tokens": 12514
+      }
+    },
+    {
+      "ts": "2026-12-15T20:52:25",
+      "tag": "p1_g35_lite_rosa:stage1",
+      "model": "gemini-3.5-flash-lite",
+      "cost_usd": 0.011791,
+      "usage": {
+        "prompt_tokens": 10269,
+        "candidates_tokens": 1258,
+        "thoughts_tokens": 2226,
+        "billed_out_tokens": 3484,
+        "total_tokens": 13753
+      }
+    },
+    {
+      "ts": "2026-12-15T20:52:41",
+      "tag": "p1_g35_lite_feismo:stage1",
+      "model": "gemini-3.5-flash-lite",
+      "cost_usd": 0.009766,
+      "usage": {
+        "prompt_tokens": 10263,
+        "candidates_tokens": 570,
+        "thoughts_tokens": 2105,
+        "billed_out_tokens": 2675,
+        "total_tokens": 12938
+      }
+    },
+    {
+      "ts": "2026-12-15T20:53:20",
+      "tag": "p1_g35_med_amarikka:stage1",
+      "model": "gemini-3.5-flash",
+      "cost_usd": 0.087057,
+      "usage": {
+        "prompt_tokens": 10260,
+        "candidates_tokens": 4647,
+        "thoughts_tokens": 3316,
+        "billed_out_tokens": 7963,
+        "total_tokens": 18223
+      }
+    },
+    {
+      "ts": "2026-12-15T20:54:10",
+      "tag": "p1_g35_med_rosa:stage1",
+      "model": "gemini-3.5-flash",
+      "cost_usd": 0.053437,
+      "usage": {
+        "prompt_tokens": 10269,
+        "candidates_tokens": 897,
+        "thoughts_tokens": 3329,
+        "billed_out_tokens": 4226,
+        "total_tokens": 14495
+      }
+    },
+    {
+      "ts": "2026-12-15T20:54:34",
+      "tag": "p1_g35_med_feismo:stage1",
+      "model": "gemini-3.5-flash",
+      "cost_usd": 0.052861,
+      "usage": {
+        "prompt_tokens": 10263,
+        "candidates_tokens": 1307,
+        "thoughts_tokens": 2856,
+        "billed_out_tokens": 4163,
+        "total_tokens": 14426
+      }
+    },
+    {
+      "ts": "2026-12-15T20:55:12",
+      "tag": "p1_g36_med_amarikka:stage1",
+      "model": "gemini-3.6-flash",
+      "cost_usd": 0.030356,
+      "usage": {
+        "prompt_tokens": 10260,
+        "candidates_tokens": 3783,
+        "thoughts_tokens": 2260,
+        "billed_out_tokens": 6043,
+        "total_tokens": 16303
+      }
+    },
+    {
+      "ts": "2026-12-15T20:55:56",
+      "tag": "p1_g36_med_rosa:stage1",
+      "model": "gemini-3.6-flash",
+      "cost_usd": 0.023789,
+      "usage": {
+        "prompt_tokens": 10269,
+        "candidates_tokens": 1360,
+        "thoughts_tokens": 2930,
+        "billed_out_tokens": 4290,
+        "total_tokens": 14559
+      }
+    },
+    {
+      "ts": "2026-12-15T20:56:28",
+      "tag": "p1_g36_med_feismo:stage1",
+      "model": "gemini-3.6-flash",
+      "cost_usd": 0.027044,
+      "usage": {
+        "prompt_tokens": 10263,
+        "candidates_tokens": 1417,
+        "thoughts_tokens": 3742,
+        "billed_out_tokens": 5159,
+        "total_tokens": 15422
+      }
+    },
+    {
+      "ts": "2026-12-15T20:57:14",
+      "tag": "p1_g37_med_amarikka:stage1",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.030345,
+      "usage": {
+        "prompt_tokens": 10260,
+        "candidates_tokens": 4130,
+        "thoughts_tokens": 1910,
+        "billed_out_tokens": 6040,
+        "total_tokens": 16300
+      }
+    },
+    {
+      "ts": "2026-12-15T20:58:11",
+      "tag": "p1_g37_med_rosa:stage1",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.030434,
+      "usage": {
+        "prompt_tokens": 10269,
+        "candidates_tokens": 1599,
+        "thoughts_tokens": 4463,
+        "billed_out_tokens": 6062,
+        "total_tokens": 16331
+      }
+    },
+    {
+      "ts": "2026-12-15T20:58:49",
+      "tag": "p1_g37_med_feismo:stage1",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.023766,
+      "usage": {
+        "prompt_tokens": 10263,
+        "candidates_tokens": 1568,
+        "thoughts_tokens": 2717,
+        "billed_out_tokens": 4285,
+        "total_tokens": 14548
+      }
+    },
+    {
+      "ts": "2026-12-15T20:59:23",
+      "tag": "p1_g38_low_amarikka:stage1",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.02732,
+      "usage": {
+        "prompt_tokens": 10260,
+        "candidates_tokens": 4571,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 4571,
+        "total_tokens": 14831
+      }
+    },
+    {
+      "ts": "2026-12-15T21:00:14",
+      "tag": "p1_g38_low_rosa:stage1",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.014763,
+      "usage": {
+        "prompt_tokens": 10269,
+        "candidates_tokens": 1525,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 1525,
+        "total_tokens": 11794
+      }
+    },
+    {
+      "ts": "2026-12-15T21:00:33",
+      "tag": "p1_g38_low_feismo:stage1",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.014564,
+      "usage": {
+        "prompt_tokens": 10263,
+        "candidates_tokens": 1478,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 1478,
+        "total_tokens": 11741
+      }
+    },
+    {
+      "ts": "2026-12-15T21:01:29",
+      "tag": "p1_g38_med_amarikka:stage1",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.036345,
+      "usage": {
+        "prompt_tokens": 10260,
+        "candidates_tokens": 4054,
+        "thoughts_tokens": 2705,
+        "billed_out_tokens": 6759,
+        "total_tokens": 17019
+      }
+    },
+    {
+      "ts": "2026-12-15T21:03:01",
+      "tag": "p1_g38_med_rosa:stage1",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.044401,
+      "usage": {
+        "prompt_tokens": 10269,
+        "candidates_tokens": 1553,
+        "thoughts_tokens": 7157,
+        "billed_out_tokens": 8710,
+        "total_tokens": 18979
+      }
+    },
+    {
+      "ts": "2026-12-15T21:04:38",
+      "tag": "p1_g38_med_feismo:stage1",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.059126,
+      "usage": {
+        "prompt_tokens": 10263,
+        "candidates_tokens": 486,
+        "thoughts_tokens": 11795,
+        "billed_out_tokens": 12281,
+        "total_tokens": 22544
+      }
+    },
+    {
+      "ts": "2026-12-15T21:05:05",
+      "tag": "p1_g4h_low_amarikka:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.067105,
+      "usage": {
+        "prompt_tokens": 10177,
+        "candidates_tokens": 4030,
+        "thoughts_tokens": 2882,
+        "billed_out_tokens": 6912,
+        "total_tokens": 17089
+      }
+    },
+    {
+      "ts": "2026-12-15T21:05:45",
+      "tag": "p1_g4h_low_rosa:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.045377,
+      "usage": {
+        "prompt_tokens": 10186,
+        "candidates_tokens": 1578,
+        "thoughts_tokens": 2435,
+        "billed_out_tokens": 4013,
+        "total_tokens": 14199
+      }
+    },
+    {
+      "ts": "2026-12-15T21:06:13",
+      "tag": "p1_g4h_low_feismo:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.039615,
+      "usage": {
+        "prompt_tokens": 10180,
+        "candidates_tokens": 1364,
+        "thoughts_tokens": 1882,
+        "billed_out_tokens": 3246,
+        "total_tokens": 13426
+      }
+    },
+    {
+      "ts": "2026-12-15T21:07:08",
+      "tag": "p1_g4h_med_amarikka:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.107425,
+      "usage": {
+        "prompt_tokens": 10177,
+        "candidates_tokens": 1359,
+        "thoughts_tokens": 10929,
+        "billed_out_tokens": 12288,
+        "total_tokens": 22465
+      }
+    },
+    {
+      "ts": "2026-12-15T21:07:36",
+      "tag": "p1_g4h_med_rosa:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.069647,
+      "usage": {
+        "prompt_tokens": 10186,
+        "candidates_tokens": 1662,
+        "thoughts_tokens": 5587,
+        "billed_out_tokens": 7249,
+        "total_tokens": 17435
+      }
+    },
+    {
+      "ts": "2026-12-15T21:08:36",
+      "tag": "p1_g4h_med_feismo:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.10743,
+      "usage": {
+        "prompt_tokens": 10180,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 12288,
+        "billed_out_tokens": 12288,
+        "total_tokens": 22468
+      }
+    },
+    {
+      "ts": "2026-12-15T21:09:39",
+      "tag": "p1_g4h_high_amarikka:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.138146,
+      "usage": {
+        "prompt_tokens": 10177,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 16384,
+        "billed_out_tokens": 16384,
+        "total_tokens": 26561
+      }
+    },
+    {
+      "ts": "2026-12-15T21:10:53",
+      "tag": "p1_g4h_high_feismo:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.13815,
+      "usage": {
+        "prompt_tokens": 10180,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 16384,
+        "billed_out_tokens": 16384,
+        "total_tokens": 26564
+      }
+    },
+    {
+      "ts": "2026-12-15T21:11:46",
+      "tag": "p1_g4n_low_amarikka:stage1",
+      "model": "gemini-4-neon",
+      "cost_usd": 0.154221,
+      "usage": {
+        "prompt_tokens": 10177,
+        "candidates_tokens": 4693,
+        "thoughts_tokens": 3553,
+        "billed_out_tokens": 8246,
+        "total_tokens": 18423
+      }
+    },
+    {
+      "ts": "2026-12-15T21:12:50",
+      "tag": "p1_g4n_low_feismo:stage1",
+      "model": "gemini-4-neon",
+      "cost_usd": 0.109365,
+      "usage": {
+        "prompt_tokens": 10180,
+        "candidates_tokens": 1942,
+        "thoughts_tokens": 3313,
+        "billed_out_tokens": 5255,
+        "total_tokens": 15435
+      }
+    },
+    {
+      "ts": "2026-12-15T21:14:26",
+      "tag": "p1_g4n_med_amarikka:stage1",
+      "model": "gemini-4-neon",
+      "cost_usd": 0.214851,
+      "usage": {
+        "prompt_tokens": 10177,
+        "candidates_tokens": 1077,
+        "thoughts_tokens": 11211,
+        "billed_out_tokens": 12288,
+        "total_tokens": 22465
+      }
+    },
+    {
+      "ts": "2026-12-15T21:15:55",
+      "tag": "p1_g4n_med_feismo:stage1",
+      "model": "gemini-4-neon",
+      "cost_usd": 0.21486,
+      "usage": {
+        "prompt_tokens": 10180,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 12288,
+        "billed_out_tokens": 12288,
+        "total_tokens": 22468
+      }
+    },
+    {
+      "ts": "2026-12-15T21:17:24",
+      "tag": "p2b_g38_low_rosa_aud37low_2v:stage3",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.007306,
+      "usage": {
+        "prompt_tokens": 9656,
+        "candidates_tokens": 17,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 17,
+        "total_tokens": 9673
+      }
+    },
+    {
+      "ts": "2026-12-15T21:17:28",
+      "tag": "p2b_g38_low_rosa_aud37low_6v:stage3",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.010659,
+      "usage": {
+        "prompt_tokens": 14077,
+        "candidates_tokens": 27,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 27,
+        "total_tokens": 14104
+      }
+    },
+    {
+      "ts": "2026-12-15T21:17:44",
+      "tag": "p2b_g38_low_feismo_aud37low_2v:stage3",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.015398,
+      "usage": {
+        "prompt_tokens": 9156,
+        "candidates_tokens": 2275,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 2275,
+        "total_tokens": 11431
+      }
+    },
+    {
+      "ts": "2026-12-15T21:18:07",
+      "tag": "p2b_g37_med_feismo_aud37low_2v:stage3",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.015604,
+      "usage": {
+        "prompt_tokens": 9340,
+        "candidates_tokens": 2293,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 2293,
+        "total_tokens": 11633
+      }
+    },
+    {
+      "ts": "2026-12-15T21:18:31",
+      "tag": "p2b_g4h_low_feismo_aud37low_2v:stage3",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.015988,
+      "usage": {
+        "prompt_tokens": 9222,
+        "candidates_tokens": 2419,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 2419,
+        "total_tokens": 11641
+      }
+    },
+    {
+      "ts": "2026-12-15T21:19:36",
+      "tag": "p2_g37_med_1v1400_amarikka:stage1",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.03687,
+      "usage": {
+        "prompt_tokens": 5860,
+        "candidates_tokens": 4083,
+        "thoughts_tokens": 4577,
+        "billed_out_tokens": 8660,
+        "total_tokens": 14520
+      }
+    },
+    {
+      "ts": "2026-12-15T21:20:42",
+      "tag": "p2_g37_med_1v1400_rosa:stage1",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.026716,
+      "usage": {
+        "prompt_tokens": 5861,
+        "candidates_tokens": 1480,
+        "thoughts_tokens": 4472,
+        "billed_out_tokens": 5952,
+        "total_tokens": 11813
+      }
+    },
+    {
+      "ts": "2026-12-15T21:21:25",
+      "tag": "p2_g37_med_1v1400_feismo:stage1",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.026689,
+      "usage": {
+        "prompt_tokens": 5895,
+        "candidates_tokens": 1690,
+        "thoughts_tokens": 4248,
+        "billed_out_tokens": 5938,
+        "total_tokens": 11833
+      }
+    },
+    {
+      "ts": "2026-12-15T21:22:30",
+      "tag": "p2_g37_med_pdf_feismo:stage1",
+      "model": "gemini-3.7-flash",
+      "cost_usd": 0.03186,
+      "usage": {
+        "prompt_tokens": 5335,
+        "candidates_tokens": 1322,
+        "thoughts_tokens": 6107,
+        "billed_out_tokens": 7429,
+        "total_tokens": 12764
+      }
+    },
+    {
+      "ts": "2026-12-15T21:23:02",
+      "tag": "p2_g4h_low_1v1400_amarikka:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.053699,
+      "usage": {
+        "prompt_tokens": 5769,
+        "candidates_tokens": 3892,
+        "thoughts_tokens": 2114,
+        "billed_out_tokens": 6006,
+        "total_tokens": 11775
+      }
+    },
+    {
+      "ts": "2026-12-15T21:24:03",
+      "tag": "p2_g4h_low_1v1400_rosa:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.034792,
+      "usage": {
+        "prompt_tokens": 5770,
+        "candidates_tokens": 1441,
+        "thoughts_tokens": 2044,
+        "billed_out_tokens": 3485,
+        "total_tokens": 9255
+      }
+    },
+    {
+      "ts": "2026-12-15T21:24:20",
+      "tag": "p2_g4h_low_1v1400_feismo:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.030936,
+      "usage": {
+        "prompt_tokens": 5804,
+        "candidates_tokens": 1418,
+        "thoughts_tokens": 1546,
+        "billed_out_tokens": 2964,
+        "total_tokens": 8768
+      }
+    },
+    {
+      "ts": "2026-12-15T21:24:41",
+      "tag": "p2_g4h_low_pdf_feismo:stage1",
+      "model": "gemini-4-hydrogen",
+      "cost_usd": 0.035166,
+      "usage": {
+        "prompt_tokens": 5424,
+        "candidates_tokens": 1414,
+        "thoughts_tokens": 2190,
+        "billed_out_tokens": 3604,
+        "total_tokens": 9028
+      }
+    },
+    {
+      "ts": "2026-12-15T21:25:13",
+      "tag": "p2_g38_low_1v1400_amarikka:stage1",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.02199,
+      "usage": {
+        "prompt_tokens": 5860,
+        "candidates_tokens": 4159,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 4159,
+        "total_tokens": 10019
+      }
+    },
+    {
+      "ts": "2026-12-15T21:25:51",
+      "tag": "p2_g38_low_1v1400_rosa:stage1",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.011274,
+      "usage": {
+        "prompt_tokens": 5861,
+        "candidates_tokens": 1561,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 1561,
+        "total_tokens": 7422
+      }
+    },
+    {
+      "ts": "2026-12-15T21:26:09",
+      "tag": "p2_g38_low_1v1400_feismo:stage1",
+      "model": "gemini-3.8-flash",
+      "cost_usd": 0.011674,
+      "usage": {
+        "prompt_tokens": 5895,
+        "candidates_tokens": 1651,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 1651,
+        "total_tokens": 7546
+      }
+    }
+  ]
+}

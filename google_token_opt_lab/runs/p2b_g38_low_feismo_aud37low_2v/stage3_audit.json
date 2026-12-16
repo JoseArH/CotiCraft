@@ -1,0 +1,227 @@
+{
+  "approved": false,
+  "discrepancies": [
+    "En el render se aprecian artefactos/pestañas deformadas en el extremo chaflanado y solo 2 pares de pestañas formadas correctamente en vez de las 3 orejetas completas por lado.",
+    "El chaflán posterior es de 135° (45° respecto a la horizontal) que baja de altura 20 mm a 14 mm (delta_z = 6 mm, delta_y = 6 mm), extendiéndose desde y = 71 mm hasta y = 77 mm (o corte en la pared).",
+    "Las tres pestañas horizontales por lado están ubicadas en: pestaña 1 (y: 0 a 10 mm, agujero en y = 5), pestaña 2 (y: 30 a 43 mm, agujero en y = 36.5 mm), pestaña 3 (y: 63 a 73 mm o similar según cotas 10, 20, 13, 20, 10 mm sobre la longitud total). En el render la tercera pestaña interfiere o no se generó limpiamente debido al chaflán."
+  ],
+  "updated_spec": {
+    "part_name": "Guarda de seguridad para micros",
+    "material_name": "Cold Rolled Steel",
+    "familia_pieza": "chapa_metalica",
+    "que_estoy_viendo": "Canal en U de chapa doblada (ancho interior 36 mm, exterior 40 mm, espesor 2 mm, altura 20 mm, longitud base 77 mm) con chaflán posterior a 135° en las paredes verticales que reduce la altura de 20 a 14 mm, y alas exteriores dobladas a 90° con 3 pestañas salientes por lado provistas de taladros D4 mm.",
+    "mode": "sheet_metal_composable",
+    "thickness_mm": 2.0,
+    "bend_radius_mm": 1.0,
+    "k_factor": 0.4,
+    "relief_shape": "rectangular",
+    "relief_width_mm": null,
+    "relief_depth_mm": null,
+    "base_polygon_xy": [
+      [
+        -18.0,
+        0.0
+      ],
+      [
+        18.0,
+        0.0
+      ],
+      [
+        18.0,
+        77.0
+      ],
+      [
+        -18.0,
+        77.0
+      ]
+    ],
+    "base_corner_fillets": [],
+    "base_cutouts": [],
+    "flanges": [
+      {
+        "name": "pared_izquierda",
+        "edge_hints_xyz": [
+          [
+            -18.0,
+            38.5,
+            2.0
+          ]
+        ],
+        "direction_goal": "up",
+        "height_mm": 20.0,
+        "angle_deg": 90.0,
+        "height_from": "outer",
+        "position": "inside",
+        "offset_mm": null,
+        "is_hem": false,
+        "hem_length_mm": 3.0,
+        "hem_gap_mm": 1.0,
+        "start_setback_mm": null,
+        "end_setback_mm": null,
+        "start_extension_mm": null,
+        "end_extension_mm": null,
+        "corner_chamfers": [
+          {
+            "near_xyz": [
+              -18.0,
+              77.0,
+              20.0
+            ],
+            "value_mm": 6.0,
+            "distance2_mm": 6.0,
+            "angle_deg": 45.0,
+            "flip": false
+          }
+        ],
+        "corner_fillets": [],
+        "wall_cutouts": [],
+        "tabs": []
+      },
+      {
+        "name": "pared_derecha",
+        "edge_hints_xyz": [
+          [
+            18.0,
+            38.5,
+            2.0
+          ]
+        ],
+        "direction_goal": "up",
+        "height_mm": 20.0,
+        "angle_deg": 90.0,
+        "height_from": "outer",
+        "position": "inside",
+        "offset_mm": null,
+        "is_hem": false,
+        "hem_length_mm": 3.0,
+        "hem_gap_mm": 1.0,
+        "start_setback_mm": null,
+        "end_setback_mm": null,
+        "start_extension_mm": null,
+        "end_extension_mm": null,
+        "corner_chamfers": [
+          {
+            "near_xyz": [
+              18.0,
+              77.0,
+              20.0
+            ],
+            "value_mm": 6.0,
+            "distance2_mm": 6.0,
+            "angle_deg": 45.0,
+            "flip": false
+          }
+        ],
+        "corner_fillets": [],
+        "wall_cutouts": [],
+        "tabs": []
+      },
+      {
+        "name": "ala_pestanas_izquierda",
+        "edge_hints_xyz": [
+          [
+            -20.0,
+            35.0,
+            20.0
+          ]
+        ],
+        "direction_goal": "outward",
+        "height_mm": 10.0,
+        "angle_deg": 90.0,
+        "height_from": "outer",
+        "position": "outside",
+        "offset_mm": null,
+        "is_hem": false,
+        "hem_length_mm": 3.0,
+        "hem_gap_mm": 1.0,
+        "start_setback_mm": null,
+        "end_setback_mm": 7.0,
+        "start_extension_mm": null,
+        "end_extension_mm": null,
+        "corner_chamfers": [],
+        "corner_fillets": [],
+        "wall_cutouts": [],
+        "tabs": [
+          {
+            "start_mm": 0.0,
+            "end_mm": 10.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 5.0
+          },
+          {
+            "start_mm": 30.0,
+            "end_mm": 43.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 36.5
+          },
+          {
+            "start_mm": 63.0,
+            "end_mm": 73.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 68.0
+          }
+        ]
+      },
+      {
+        "name": "ala_pestanas_derecha",
+        "edge_hints_xyz": [
+          [
+            20.0,
+            35.0,
+            20.0
+          ]
+        ],
+        "direction_goal": "outward",
+        "height_mm": 10.0,
+        "angle_deg": 90.0,
+        "height_from": "outer",
+        "position": "outside",
+        "offset_mm": null,
+        "is_hem": false,
+        "hem_length_mm": 3.0,
+        "hem_gap_mm": 1.0,
+        "start_setback_mm": null,
+        "end_setback_mm": 7.0,
+        "start_extension_mm": null,
+        "end_extension_mm": null,
+        "corner_chamfers": [],
+        "corner_fillets": [],
+        "wall_cutouts": [],
+        "tabs": [
+          {
+            "start_mm": 0.0,
+            "end_mm": 10.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 5.0
+          },
+          {
+            "start_mm": 30.0,
+            "end_mm": 43.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 36.5
+          },
+          {
+            "start_mm": 63.0,
+            "end_mm": 73.0,
+            "along_axis": "y",
+            "hole_diameter_mm": 4.0,
+            "hole_pos_mm": 68.0
+          }
+        ]
+      }
+    ],
+    "interior_folds": [],
+    "jogs": [],
+    "freeform_commands": [],
+    "notes": [
+      "Espesor T = 2.0 mm, radio de pliegue R = 1.0 mm.",
+      "Chaflán de 135° (45° respecto a horizontal) que cae de Z=20 a Z=14 mm en los últimos 6-7 mm de longitud.",
+      "End setback de 7 mm en las alas superiores para evitar colisión con el chaflán y asegurar la correcta generación de las 3 pestañas con taladros de Ø4 mm por lado."
+    ]
+  }
+}

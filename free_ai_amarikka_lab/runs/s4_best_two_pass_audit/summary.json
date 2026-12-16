@@ -1,0 +1,91 @@
+{
+  "run_id": "s4_best_two_pass_audit",
+  "mode": "hybrid_decoupled",
+  "vision_reader_model": "gemini:gemma-4-31b-it",
+  "vision_thinking": "medium",
+  "structurer_model": "mistral:codestral-latest",
+  "structurer_thinking": "low",
+  "critic_model": "gemini:gemma-4-31b-it",
+  "critic_thinking": "medium",
+  "stage1a_ok": true,
+  "stage1b_ok": true,
+  "compile_ok": true,
+  "audit_passes": [
+    {
+      "pass": 1,
+      "model": "gemini:gemma-4-31b-it",
+      "thinking": "medium",
+      "ok": false,
+      "error": "timeout: The read operation timed out"
+    },
+    {
+      "pass": 2,
+      "model": "gemini:gemma-4-31b-it",
+      "thinking": "medium",
+      "ok": false,
+      "error": "timeout: The read operation timed out"
+    }
+  ],
+  "failure_mode": null,
+  "stage1a_elapsed_s": 127.64,
+  "stage1a_usage": {
+    "prompt_tokens": 682,
+    "completion_tokens": 1144,
+    "total_tokens": 5195
+  },
+  "stage1b_elapsed_s": 19.31,
+  "stage1b_usage": {
+    "prompt_tokens": 4889,
+    "completion_tokens": 3981,
+    "total_tokens": 8870
+  },
+  "compile_elapsed_s": 4.14,
+  "faces_s1": 36,
+  "size_mm_s1": [
+    780.0,
+    611.0,
+    170.0
+  ],
+  "warnings_s1": [
+    "flange J near [[-390.0, 0.0, 0.0], [390.0, 0.0, 0.0]] falló en ambas orientaciones",
+    "flange K near [[-390.0, 0.0, 0.0]] falló en ambas orientaciones",
+    "flange D near [[390.0, 0.0, 0.0]] falló en ambas orientaciones",
+    "fillet on B near [0.0, 300.0, 350.0] falló: {'command': 'solid.fillet', 'error': '`Body1`: what Fillet1 cut reaches the edge of F4/F2/side.l3 and bend 3: not supported yet at a slant, on a roll or across a bend', 'index': 0}",
+    "wall_cutout WallCut_4_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "fillet on E near [0.0, 300.0, 350.0] falló: {'command': 'solid.fillet', 'error': 'invalid input: the edge at (0.000, 305.000, 16.000) is smooth: its faces meet tangentially, so there is nothing to round', 'index': 0}",
+    "wall_cutout WallCut_5_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}"
+  ],
+  "compile_ok_final": true,
+  "faces_final": 36,
+  "size_mm_final": [
+    780.0,
+    611.0,
+    170.0
+  ],
+  "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\free_ai_amarikka_lab\\runs\\s4_best_two_pass_audit\\cad\\render_collage_2x2.png",
+  "warnings_final": [
+    "flange J near [[-390.0, 0.0, 0.0], [390.0, 0.0, 0.0]] falló en ambas orientaciones",
+    "flange K near [[-390.0, 0.0, 0.0]] falló en ambas orientaciones",
+    "flange D near [[390.0, 0.0, 0.0]] falló en ambas orientaciones",
+    "fillet on B near [0.0, 300.0, 350.0] falló: {'command': 'solid.fillet', 'error': '`Body1`: what Fillet1 cut reaches the edge of F4/F2/side.l3 and bend 3: not supported yet at a slant, on a roll or across a bend', 'index': 0}",
+    "wall_cutout WallCut_4_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "fillet on E near [0.0, 300.0, 350.0] falló: {'command': 'solid.fillet', 'error': 'invalid input: the edge at (0.000, 305.000, 16.000) is smooth: its faces meet tangentially, so there is nothing to round', 'index': 0}",
+    "wall_cutout WallCut_5_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}"
+  ],
+  "rubric": {
+    "total": 78.5,
+    "breakdown": {
+      "compile_success": 20.0,
+      "exports_valid": 5.0,
+      "thickness_radius": 10.0,
+      "bbox_accuracy": 13.5,
+      "four_primary_walls": 15.0,
+      "tall_wall_chamfers": 5.0,
+      "top_inward_tabs": 0.0,
+      "wall_holes_phi15": 10.0
+    },
+    "notes": [
+      "BBox=[780.0, 611.0, 170.0]"
+    ]
+  }
+}

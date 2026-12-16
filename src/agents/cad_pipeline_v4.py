@@ -227,6 +227,7 @@ class CadPipelineV4Agent(BaseAgent):
         model_spec: ModelSpec,
         audit: Optional[VisualAuditV4Response],
         used_model: str,
+        audit_reason: str = "",
     ) -> PercepcionResult:
         from .interprete_agent import Interprete3DAgent
 
@@ -287,6 +288,7 @@ class CadPipelineV4Agent(BaseAgent):
             "screenshots": comp.screenshots,
             "render_collage_2x2": comp.collage_path,
             "auditoria_visual_vlm": audit.model_dump() if audit else None,
+            "auditoria_visual_motivo": audit_reason,
             "discrepancias": [
                 {"tipo": "visual_vlm", "descripcion": d, "severidad": "media"}
                 for d in ((audit.discrepancies if audit else None) or [])
@@ -295,6 +297,23 @@ class CadPipelineV4Agent(BaseAgent):
         }
         (self.cad_dir / "critico_iter1.json").write_text(json.dumps(critico, indent=2, ensure_ascii=False), encoding="utf-8")
         return percepcion
+
+    @staticmethod
+    def _should_run_visual_audit(comp: SemanticCompileResult, audit_mode: str = "conditional") -> Tuple[bool, str]:
+        """Decide si ejecutar la Etapa 3 (Auditoría Visual 2x2) para maximizar fidelidad y ahorrar tokens."""
+        mode = (audit_mode or "conditional").strip().lower()
+        if mode == "never":
+            return False, "omitida_por_configuracion"
+        if mode == "always":
+            return True, "siempre_activa"
+        if not comp.success or bool(comp.failed):
+            return True, "error_compilacion"
+        warn_tokens = ("falló", "fallo", "failed", "error", "no encontrado", "omitid")
+        for w in (comp.warnings or []):
+            low = str(w).lower()
+            if any(tok in low for tok in warn_tokens):
+                return True, "advertencias_geometria"
+        return False, "compilacion_limpia_condicional"
 
     def run(
         self,
@@ -330,6 +349,7 @@ class CadPipelineV4Agent(BaseAgent):
 
             stage1_thinking = _resolve_thinking(hybrid_cfg.get("vision_thinking"), "MEDIUM")
             stage3_thinking = _resolve_thinking(hybrid_cfg.get("critic_thinking"), "LOW")
+            audit_mode = str(hybrid_cfg.get("audit_mode") or "conditional").strip().lower()
 
             # Etapa 1: Lectura composable universal del plano (1 llamada VLM)
             _ckpt("Lectura semántica del plano", input_file.name)
@@ -445,14 +465,15 @@ class CadPipelineV4Agent(BaseAgent):
                         shutil.copytree(backup_dir, self.cad_dir)
                     shutil.rmtree(backup_dir, ignore_errors=True)
 
-            # Etapa 3: Auditoría visual 2x2 (1 llamada VLM comparando collage vs plano + cuadrantes zoom)
+            # Etapa 3: Auditoría visual 2x2 (condicional o bajo demanda, usando 2 vistas para ahorrar tokens)
             audit: Optional[VisualAuditV4Response] = None
-            if comp.collage_path and Path(comp.collage_path).exists():
+            run_audit, audit_reason = self._should_run_visual_audit(comp, audit_mode)
+            if run_audit and comp.collage_path and Path(comp.collage_path).exists():
                 _ckpt("Auditoría visual 2×2", spec.part_name)
                 col_bytes = self._encode_png_bytes(Image.open(comp.collage_path), max_side=1200)
-                audit_imgs = [images[0], (col_bytes, "image/png"), *images[1:]]
+                audit_imgs = [images[0], (col_bytes, "image/png")]
                 audit_prompt = (
-                    "Compara el plano original (1ª imagen: plano completo; 3ª+ imágenes: cuadrantes zoom del plano original) contra el collage 2×2 de renders 3D de SolidCraft (2ª imagen).\n"
+                    "Compara el plano original (1ª imagen: plano completo) contra el collage 2×2 de renders 3D de SolidCraft (2ª imagen).\n"
                     f"ESPECIFICACIÓN ACTUAL:\n{spec.model_dump_json(indent=2)}\n\n"
                     f"MEDIDAS SOLIDCRAFT:\n{json.dumps({'batch_ok': comp.success, 'sheet_metal': comp.sheet_metal, 'size_mm': comp.size_mm, 'faces': comp.faces, 'warnings': comp.warnings, 'failed': comp.failed}, ensure_ascii=False)}\n\n"
                     "Verifica fidelidad geométrica real: extremos abiertos vs cerrados, sentidos de pliegue, cantidad/tipo/posición de taladros, colisos, hexágonos, trapecios, chaflanes y redondeos.\n"
@@ -465,7 +486,7 @@ class CadPipelineV4Agent(BaseAgent):
                     return _analyze_structured_with_thinking(provider, audit_imgs, audit_prompt, VisualAuditV4Response, thinking_level=stage3_thinking)
 
                 try:
-                    audit = run_with_model_fallback("vision", _call_audit, task_type="audit_visual", estimated_tokens=12000)
+                    audit = run_with_model_fallback("vision", _call_audit, task_type="audit_visual", estimated_tokens=9500)
                 except Exception as aexc:
                     logger.warning(f"[CadPipelineV4] Auditoría visual omitida por error: {aexc}")
 
@@ -477,8 +498,14 @@ class CadPipelineV4Agent(BaseAgent):
                     shutil.copytree(self.cad_dir, backup_dir)
                     try:
                         comp2 = compile_semantic_to_solidcraft(audit.updated_spec, self.cad_dir, jid, cancel_check=cancel_check)
-                        # Aceptar la recompilación solo si compila y no empeora catastróficamente el cuerpo
-                        if comp2.success and (not comp.success or comp2.faces >= max(6, int(comp.faces * 0.6))):
+                        # Aceptar la recompilación solo si compila y no empeora advertencias ni el cuerpo
+                        if comp2.success and (
+                            not comp.success
+                            or (
+                                len(comp2.warnings) <= len(comp.warnings)
+                                and comp2.faces >= max(6, int(comp.faces * 0.75))
+                            )
+                        ):
                             spec = audit.updated_spec
                             comp = comp2
                         else:
@@ -493,13 +520,17 @@ class CadPipelineV4Agent(BaseAgent):
                         shutil.rmtree(self.cad_dir, ignore_errors=True)
                         shutil.copytree(backup_dir, self.cad_dir)
                     shutil.rmtree(backup_dir, ignore_errors=True)
+            elif not run_audit:
+                logger.info(f"[CadPipelineV4] Auditoría visual omitida ({audit_reason}) para ahorrar tokens.")
 
             _ckpt("Persistiendo modelo y reportes", spec.part_name)
             model_spec = self._to_model_spec(
                 jid, spec, comp, used_model,
                 approved=bool(comp.success and (audit is None or audit.approved)),
             )
-            percepcion = self._persist_outputs(jid, input_file, spec, comp, model_spec, audit, used_model)
+            percepcion = self._persist_outputs(
+                jid, input_file, spec, comp, model_spec, audit, used_model, audit_reason=audit_reason
+            )
             return percepcion, model_spec, spec
 
         except Exception as exc:

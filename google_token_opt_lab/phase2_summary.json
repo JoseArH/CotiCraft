@@ -1,0 +1,1086 @@
+{
+  "budget_stopped": false,
+  "ledger_total_usd": 2.448584,
+  "block_2a_runs": [
+    {
+      "run_id": "p2_g37_med_1v1400_amarikka",
+      "piece": "amarikka",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\amarikka.jpg",
+      "view_mode": "1view_1400",
+      "stage1_model": "gemini-3.7-flash",
+      "stage1_thinking": "MEDIUM",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-3.7-flash",
+        "elapsed_s": 55.18,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "MEDIUM"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.03687,
+        "prompt_tokens": 5860,
+        "candidates_tokens": 4083,
+        "thoughts_tokens": 4577,
+        "billed_out_tokens": 8660,
+        "total_tokens": 14520
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          780.0,
+          600.0,
+          350.0
+        ],
+        "faces": 146,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g37_med_1v1400_amarikka\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [
+          "fillet on tab_top_left_E near [-330.0, -75.0, 350.0] falló: {'command': 'solid.fillet', 'error': '`Body1`: what Fillet5 cut reaches the edge of F80/F31/F2/side.l4/far along a bore lying in it: not supported yet', 'index': 0}",
+          "fillet on tab_top_right_B near [330.0, -75.0, 350.0] falló: {'command': 'solid.fillet', 'error': '`Body1`: what Fillet6 cut reaches the edge of F85/F56/F2/side.l2/far along a bore lying in it: not supported yet', 'index': 0}"
+        ],
+        "score": {
+          "total": 97.5,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 10.0,
+            "bbox_accuracy": 20.0,
+            "four_primary_walls": 15.0,
+            "tall_wall_chamfers": 10.0,
+            "top_inward_tabs": 10.0,
+            "wall_holes_phi15": 7.5
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 97.5,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        780.0,
+        600.0,
+        350.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g37_med_1v1400_amarikka\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 55.18,
+        "prompt_tokens": 5860,
+        "candidates_tokens": 4083,
+        "thoughts_tokens": 4577,
+        "billed_out_tokens": 8660,
+        "total_tokens": 14520,
+        "cost_usd": 0.03687
+      }
+    },
+    {
+      "run_id": "p2_g37_med_1v1400_rosa",
+      "piece": "rosa",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\rosa.jpg",
+      "view_mode": "1view_1400",
+      "stage1_model": "gemini-3.7-flash",
+      "stage1_thinking": "MEDIUM",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-3.7-flash",
+        "elapsed_s": 42.27,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "MEDIUM"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.026716,
+        "prompt_tokens": 5861,
+        "candidates_tokens": 1480,
+        "thoughts_tokens": 4472,
+        "billed_out_tokens": 5952,
+        "total_tokens": 11813
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          40.0,
+          63.0,
+          15.0
+        ],
+        "faces": 35,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g37_med_1v1400_rosa\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [
+          "flange left_side_flange near [[-20.0, 17.5, 1.0]] falló en ambas orientaciones",
+          "flange right_side_flange near [[20.0, 17.5, 1.0]] falló en ambas orientaciones"
+        ],
+        "score": {
+          "total": 85.5,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 10.0,
+            "bbox_accuracy": 16.5,
+            "trapezoidal_base": 10.0,
+            "base_cutouts_hex_hole": 15.0,
+            "three_walls_and_features": 9.0
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 85.5,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        40.0,
+        63.0,
+        15.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g37_med_1v1400_rosa\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 42.27,
+        "prompt_tokens": 5861,
+        "candidates_tokens": 1480,
+        "thoughts_tokens": 4472,
+        "billed_out_tokens": 5952,
+        "total_tokens": 11813,
+        "cost_usd": 0.026716
+      }
+    },
+    {
+      "run_id": "p2_g37_med_1v1400_feismo",
+      "piece": "feismo",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+      "view_mode": "1view_1400",
+      "stage1_model": "gemini-3.7-flash",
+      "stage1_thinking": "MEDIUM",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-3.7-flash",
+        "elapsed_s": 40.26,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "MEDIUM"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.026689,
+        "prompt_tokens": 5895,
+        "candidates_tokens": 1690,
+        "thoughts_tokens": 4248,
+        "billed_out_tokens": 5938,
+        "total_tokens": 11833
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          48.0,
+          75.0,
+          24.0
+        ],
+        "faces": 76,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g37_med_1v1400_feismo\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [],
+        "score": {
+          "total": 89.5,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 10.0,
+            "bbox_accuracy": 9.5,
+            "three_primary_walls": 15.0,
+            "front_bevel_chamfer": 10.0,
+            "outward_flange_tabs_holes": 20.0
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 89.5,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        48.0,
+        75.0,
+        24.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g37_med_1v1400_feismo\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 40.26,
+        "prompt_tokens": 5895,
+        "candidates_tokens": 1690,
+        "thoughts_tokens": 4248,
+        "billed_out_tokens": 5938,
+        "total_tokens": 11833,
+        "cost_usd": 0.026689
+      }
+    },
+    {
+      "run_id": "p2_g37_med_pdf_feismo",
+      "piece": "feismo",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+      "view_mode": "native_pdf",
+      "stage1_model": "gemini-3.7-flash",
+      "stage1_thinking": "MEDIUM",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-3.7-flash",
+        "elapsed_s": 54.96,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "MEDIUM"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.03186,
+        "prompt_tokens": 5335,
+        "candidates_tokens": 1322,
+        "thoughts_tokens": 6107,
+        "billed_out_tokens": 7429,
+        "total_tokens": 12764
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          56.0,
+          77.0,
+          24.0
+        ],
+        "faces": 52,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g37_med_pdf_feismo\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [],
+        "score": {
+          "total": 91.5,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 10.0,
+            "bbox_accuracy": 16.5,
+            "three_primary_walls": 10.0,
+            "front_bevel_chamfer": 10.0,
+            "outward_flange_tabs_holes": 20.0
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 91.5,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        56.0,
+        77.0,
+        24.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g37_med_pdf_feismo\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 54.96,
+        "prompt_tokens": 5335,
+        "candidates_tokens": 1322,
+        "thoughts_tokens": 6107,
+        "billed_out_tokens": 7429,
+        "total_tokens": 12764,
+        "cost_usd": 0.03186
+      }
+    },
+    {
+      "run_id": "p2_g4h_low_1v1400_amarikka",
+      "piece": "amarikka",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\amarikka.jpg",
+      "view_mode": "1view_1400",
+      "stage1_model": "gemini-4-hydrogen",
+      "stage1_thinking": "LOW",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-4-hydrogen",
+        "elapsed_s": 23.19,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.053699,
+        "prompt_tokens": 5769,
+        "candidates_tokens": 3892,
+        "thoughts_tokens": 2114,
+        "billed_out_tokens": 6006,
+        "total_tokens": 11775
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          800.0,
+          600.0,
+          350.0
+        ],
+        "faces": 184,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_1v1400_amarikka\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [],
+        "score": {
+          "total": 97.5,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 10.0,
+            "bbox_accuracy": 20.0,
+            "four_primary_walls": 15.0,
+            "tall_wall_chamfers": 10.0,
+            "top_inward_tabs": 10.0,
+            "wall_holes_phi15": 7.5
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 97.5,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        800.0,
+        600.0,
+        350.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_1v1400_amarikka\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 23.19,
+        "prompt_tokens": 5769,
+        "candidates_tokens": 3892,
+        "thoughts_tokens": 2114,
+        "billed_out_tokens": 6006,
+        "total_tokens": 11775,
+        "cost_usd": 0.053699
+      }
+    },
+    {
+      "run_id": "p2_g4h_low_1v1400_rosa",
+      "piece": "rosa",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\rosa.jpg",
+      "view_mode": "1view_1400",
+      "stage1_model": "gemini-4-hydrogen",
+      "stage1_thinking": "LOW",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-4-hydrogen",
+        "elapsed_s": 14.33,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.034792,
+        "prompt_tokens": 5770,
+        "candidates_tokens": 1441,
+        "thoughts_tokens": 2044,
+        "billed_out_tokens": 3485,
+        "total_tokens": 9255
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          40.0,
+          63.0,
+          20.0
+        ],
+        "faces": 31,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_1v1400_rosa\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [
+          "flange left_flange near [[-20.0, 17.5, 1.0]] falló en ambas orientaciones",
+          "flange right_flange near [[20.0, 17.5, 1.0]] falló en ambas orientaciones"
+        ],
+        "score": {
+          "total": 100.0,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 10.0,
+            "bbox_accuracy": 20.0,
+            "trapezoidal_base": 10.0,
+            "base_cutouts_hex_hole": 15.0,
+            "three_walls_and_features": 20.0
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 100.0,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        40.0,
+        63.0,
+        20.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_1v1400_rosa\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 14.33,
+        "prompt_tokens": 5770,
+        "candidates_tokens": 1441,
+        "thoughts_tokens": 2044,
+        "billed_out_tokens": 3485,
+        "total_tokens": 9255,
+        "cost_usd": 0.034792
+      }
+    },
+    {
+      "run_id": "p2_g4h_low_1v1400_feismo",
+      "piece": "feismo",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+      "view_mode": "1view_1400",
+      "stage1_model": "gemini-4-hydrogen",
+      "stage1_thinking": "LOW",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-4-hydrogen",
+        "elapsed_s": 13.23,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.030936,
+        "prompt_tokens": 5804,
+        "candidates_tokens": 1418,
+        "thoughts_tokens": 1546,
+        "billed_out_tokens": 2964,
+        "total_tokens": 8768
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          56.0,
+          77.0,
+          20.0
+        ],
+        "faces": 46,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_1v1400_feismo\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [],
+        "score": {
+          "total": 90.0,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 5.0,
+            "bbox_accuracy": 20.0,
+            "three_primary_walls": 10.0,
+            "front_bevel_chamfer": 10.0,
+            "outward_flange_tabs_holes": 20.0
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 90.0,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        56.0,
+        77.0,
+        20.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_1v1400_feismo\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 13.23,
+        "prompt_tokens": 5804,
+        "candidates_tokens": 1418,
+        "thoughts_tokens": 1546,
+        "billed_out_tokens": 2964,
+        "total_tokens": 8768,
+        "cost_usd": 0.030936
+      }
+    },
+    {
+      "run_id": "p2_g4h_low_pdf_feismo",
+      "piece": "feismo",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+      "view_mode": "native_pdf",
+      "stage1_model": "gemini-4-hydrogen",
+      "stage1_thinking": "LOW",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-4-hydrogen",
+        "elapsed_s": 14.17,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.035166,
+        "prompt_tokens": 5424,
+        "candidates_tokens": 1414,
+        "thoughts_tokens": 2190,
+        "billed_out_tokens": 3604,
+        "total_tokens": 9028
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          56.0,
+          78.0,
+          20.0
+        ],
+        "faces": 52,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_pdf_feismo\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [],
+        "score": {
+          "total": 90.0,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 5.0,
+            "bbox_accuracy": 20.0,
+            "three_primary_walls": 10.0,
+            "front_bevel_chamfer": 10.0,
+            "outward_flange_tabs_holes": 20.0
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 90.0,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        56.0,
+        78.0,
+        20.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g4h_low_pdf_feismo\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 14.17,
+        "prompt_tokens": 5424,
+        "candidates_tokens": 1414,
+        "thoughts_tokens": 2190,
+        "billed_out_tokens": 3604,
+        "total_tokens": 9028,
+        "cost_usd": 0.035166
+      }
+    },
+    {
+      "run_id": "p2_g38_low_1v1400_amarikka",
+      "piece": "amarikka",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\amarikka.jpg",
+      "view_mode": "1view_1400",
+      "stage1_model": "gemini-3.8-flash",
+      "stage1_thinking": "LOW",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-3.8-flash",
+        "elapsed_s": 23.67,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.02199,
+        "prompt_tokens": 5860,
+        "candidates_tokens": 4159,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 4159,
+        "total_tokens": 10019
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          800.0,
+          600.0,
+          350.0
+        ],
+        "faces": 146,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g38_low_1v1400_amarikka\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [
+          "fillet on top_tab_right_B near [330.0, 0.0, 350.0] falló: {'command': 'solid.fillet', 'error': '`Body1`: what Fillet5 cut reaches the edge of F81/F31/F2/side.l2/far along a bore lying in it: not supported yet', 'index': 0}",
+          "fillet on top_tab_left_E near [-330.0, 0.0, 350.0] falló: {'command': 'solid.fillet', 'error': '`Body1`: what Fillet5 cut reaches the edge of F93/F56/F2/side.l4/far along a bore lying in it: not supported yet', 'index': 0}"
+        ],
+        "score": {
+          "total": 96.5,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 10.0,
+            "bbox_accuracy": 20.0,
+            "four_primary_walls": 15.0,
+            "tall_wall_chamfers": 10.0,
+            "top_inward_tabs": 9.0,
+            "wall_holes_phi15": 7.5
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 96.5,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        800.0,
+        600.0,
+        350.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g38_low_1v1400_amarikka\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 23.67,
+        "prompt_tokens": 5860,
+        "candidates_tokens": 4159,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 4159,
+        "total_tokens": 10019,
+        "cost_usd": 0.02199
+      }
+    },
+    {
+      "run_id": "p2_g38_low_1v1400_rosa",
+      "piece": "rosa",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\rosa.jpg",
+      "view_mode": "1view_1400",
+      "stage1_model": "gemini-3.8-flash",
+      "stage1_thinking": "LOW",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-3.8-flash",
+        "elapsed_s": 10.78,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.011274,
+        "prompt_tokens": 5861,
+        "candidates_tokens": 1561,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 1561,
+        "total_tokens": 7422
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          40.0,
+          50.0,
+          20.0
+        ],
+        "faces": 59,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g38_low_1v1400_rosa\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [],
+        "score": {
+          "total": 83.5,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 10.0,
+            "bbox_accuracy": 13.5,
+            "trapezoidal_base": 10.0,
+            "base_cutouts_hex_hole": 15.0,
+            "three_walls_and_features": 10.0
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 83.5,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        40.0,
+        50.0,
+        20.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g38_low_1v1400_rosa\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 10.78,
+        "prompt_tokens": 5861,
+        "candidates_tokens": 1561,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 1561,
+        "total_tokens": 7422,
+        "cost_usd": 0.011274
+      }
+    },
+    {
+      "run_id": "p2_g38_low_1v1400_feismo",
+      "piece": "feismo",
+      "input_file": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\archivos de prueba (no son para generar plantillas constructivas)\\feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+      "view_mode": "1view_1400",
+      "stage1_model": "gemini-3.8-flash",
+      "stage1_thinking": "LOW",
+      "stage1_thinking_budget": null,
+      "audit_model": null,
+      "audit_thinking": null,
+      "audit_views": null,
+      "status": "completed",
+      "error": null,
+      "stage1": {
+        "model": "gemini-3.8-flash",
+        "elapsed_s": 11.74,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.011674,
+        "prompt_tokens": 5895,
+        "candidates_tokens": 1651,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 1651,
+        "total_tokens": 7546
+      },
+      "stage2_compile": {
+        "success": true,
+        "size_mm": [
+          56.0,
+          77.0,
+          24.0
+        ],
+        "faces": 52,
+        "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g38_low_1v1400_feismo\\stage1_cad\\render_collage_2x2.png",
+        "failed": null,
+        "warnings": [],
+        "score": {
+          "total": 91.5,
+          "breakdown": {
+            "compile_success": 20.0,
+            "exports_valid": 5.0,
+            "thickness_radius": 10.0,
+            "bbox_accuracy": 16.5,
+            "three_primary_walls": 10.0,
+            "front_bevel_chamfer": 10.0,
+            "outward_flange_tabs_holes": 20.0
+          }
+        }
+      },
+      "stage3_audit": null,
+      "final_score": 91.5,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        56.0,
+        77.0,
+        24.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2_g38_low_1v1400_feismo\\stage1_cad\\render_collage_2x2.png",
+      "totals": {
+        "elapsed_s": 11.74,
+        "prompt_tokens": 5895,
+        "candidates_tokens": 1651,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 1651,
+        "total_tokens": 7546,
+        "cost_usd": 0.011674
+      }
+    }
+  ],
+  "block_2b_runs": [
+    {
+      "audit_run_id": "p2b_g38_low_rosa_aud37low_2v",
+      "base_run_id": "p1_g38_low_rosa",
+      "piece": "rosa",
+      "base_model": "gemini-3.8-flash",
+      "base_thinking": "LOW",
+      "audit_model": "gemini-3.7-flash",
+      "audit_thinking": "LOW",
+      "audit_views": "2views",
+      "status": "completed",
+      "base_score": 89.0,
+      "final_score": 89.0,
+      "score_delta": 0.0,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        40.0,
+        63.0,
+        20.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p1_g38_low_rosa\\stage1_cad\\render_collage_2x2.png",
+      "approved": true,
+      "discrepancies": [],
+      "recompiled": false,
+      "rollback": false,
+      "score_after": {
+        "total": 89.0,
+        "breakdown": {
+          "compile_success": 20.0,
+          "exports_valid": 5.0,
+          "thickness_radius": 10.0,
+          "bbox_accuracy": 20.0,
+          "trapezoidal_base": 10.0,
+          "base_cutouts_hex_hole": 15.0,
+          "three_walls_and_features": 9.0
+        }
+      },
+      "stage3": {
+        "model": "gemini-3.7-flash",
+        "elapsed_s": 3.72,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.007306,
+        "prompt_tokens": 9656,
+        "candidates_tokens": 17,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 17,
+        "total_tokens": 9673
+      },
+      "combined_total_tokens": 21467,
+      "combined_cost_usd": 0.022069
+    },
+    {
+      "audit_run_id": "p2b_g38_low_rosa_aud37low_6v",
+      "base_run_id": "p1_g38_low_rosa",
+      "piece": "rosa",
+      "base_model": "gemini-3.8-flash",
+      "base_thinking": "LOW",
+      "audit_model": "gemini-3.7-flash",
+      "audit_thinking": "LOW",
+      "audit_views": "6views",
+      "status": "completed",
+      "base_score": 89.0,
+      "final_score": 89.0,
+      "score_delta": 0.0,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        40.0,
+        63.0,
+        20.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p1_g38_low_rosa\\stage1_cad\\render_collage_2x2.png",
+      "approved": true,
+      "discrepancies": [],
+      "recompiled": false,
+      "rollback": false,
+      "score_after": {
+        "total": 89.0,
+        "breakdown": {
+          "compile_success": 20.0,
+          "exports_valid": 5.0,
+          "thickness_radius": 10.0,
+          "bbox_accuracy": 20.0,
+          "trapezoidal_base": 10.0,
+          "base_cutouts_hex_hole": 15.0,
+          "three_walls_and_features": 9.0
+        }
+      },
+      "stage3": {
+        "model": "gemini-3.7-flash",
+        "elapsed_s": 3.91,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.010659,
+        "prompt_tokens": 14077,
+        "candidates_tokens": 27,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 27,
+        "total_tokens": 14104
+      },
+      "combined_total_tokens": 25898,
+      "combined_cost_usd": 0.025422
+    },
+    {
+      "audit_run_id": "p2b_g38_low_feismo_aud37low_2v",
+      "base_run_id": "p1_g38_low_feismo",
+      "piece": "feismo",
+      "base_model": "gemini-3.8-flash",
+      "base_thinking": "LOW",
+      "audit_model": "gemini-3.7-flash",
+      "audit_thinking": "LOW",
+      "audit_views": "2views",
+      "status": "completed",
+      "base_score": 86.5,
+      "final_score": 86.5,
+      "score_delta": 0.0,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        52.0,
+        77.0,
+        23.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2b_g38_low_feismo_aud37low_2v\\stage3_cad\\render_collage_2x2.png",
+      "approved": false,
+      "discrepancies": [
+        "En el render se aprecian artefactos/pestañas deformadas en el extremo chaflanado y solo 2 pares de pestañas formadas correctamente en vez de las 3 orejetas completas por lado.",
+        "El chaflán posterior es de 135° (45° respecto a la horizontal) que baja de altura 20 mm a 14 mm (delta_z = 6 mm, delta_y = 6 mm), extendiéndose desde y = 71 mm hasta y = 77 mm (o corte en la pared).",
+        "Las tres pestañas horizontales por lado están ubicadas en: pestaña 1 (y: 0 a 10 mm, agujero en y = 5), pestaña 2 (y: 30 a 43 mm, agujero en y = 36.5 mm), pestaña 3 (y: 63 a 73 mm o similar según cotas 10, 20, 13, 20, 10 mm sobre la longitud total). En el render la tercera pestaña interfiere o no se generó limpiamente debido al chaflán."
+      ],
+      "recompiled": true,
+      "rollback": false,
+      "score_after": {
+        "total": 86.5,
+        "breakdown": {
+          "compile_success": 20.0,
+          "exports_valid": 5.0,
+          "thickness_radius": 5.0,
+          "bbox_accuracy": 16.5,
+          "three_primary_walls": 10.0,
+          "front_bevel_chamfer": 10.0,
+          "outward_flange_tabs_holes": 20.0
+        }
+      },
+      "stage3": {
+        "model": "gemini-3.7-flash",
+        "elapsed_s": 15.94,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.015398,
+        "prompt_tokens": 9156,
+        "candidates_tokens": 2275,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 2275,
+        "total_tokens": 11431
+      },
+      "combined_total_tokens": 23172,
+      "combined_cost_usd": 0.029962
+    },
+    {
+      "audit_run_id": "p2b_g37_med_feismo_aud37low_2v",
+      "base_run_id": "p1_g37_med_feismo",
+      "piece": "feismo",
+      "base_model": "gemini-3.7-flash",
+      "base_thinking": "MEDIUM",
+      "audit_model": "gemini-3.7-flash",
+      "audit_thinking": "LOW",
+      "audit_views": "2views",
+      "status": "completed",
+      "base_score": 93.0,
+      "final_score": 88.0,
+      "score_delta": -5.0,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        52.0,
+        77.0,
+        24.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2b_g37_med_feismo_aud37low_2v\\stage3_cad\\render_collage_2x2.png",
+      "approved": false,
+      "discrepancies": [
+        "La orientación longitudinal del corte biselado de 135° está invertida respecto a la posición de las pestañas superiores: en el plano, el extremo con el chaflán/inclinación de 135° y altura de 14 mm coincide con el extremo donde está la primera pestaña de 10 mm (cota 10 desde el borde biselado), mientras que en el render 3D el chaflán y la pared trasera están al revés respecto a la distribución de las pestañas.",
+        "El plano muestra claramente en la vista en planta e isométrica que la pieza NO tiene pared trasera doblada en el fondo (ambos extremos del canal en U son abiertos longitudinalmente, uno recto y el otro biselado a 135°). El modelo 3D incluye erróneamente una 'pared_trasera' que cierra el canal.",
+        "La longitud total del fondo es 77 mm y la longitud total superior con el bisel extendido es 78 mm según las cotas del alzado y planta."
+      ],
+      "recompiled": true,
+      "rollback": false,
+      "score_after": {
+        "total": 88.0,
+        "breakdown": {
+          "compile_success": 20.0,
+          "exports_valid": 5.0,
+          "thickness_radius": 10.0,
+          "bbox_accuracy": 13.0,
+          "three_primary_walls": 10.0,
+          "front_bevel_chamfer": 10.0,
+          "outward_flange_tabs_holes": 20.0
+        }
+      },
+      "stage3": {
+        "model": "gemini-3.7-flash",
+        "elapsed_s": 15.06,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.015604,
+        "prompt_tokens": 9340,
+        "candidates_tokens": 2293,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 2293,
+        "total_tokens": 11633
+      },
+      "combined_total_tokens": 26181,
+      "combined_cost_usd": 0.03937
+    },
+    {
+      "audit_run_id": "p2b_g4h_low_feismo_aud37low_2v",
+      "base_run_id": "p1_g4h_low_feismo",
+      "piece": "feismo",
+      "base_model": "gemini-4-hydrogen",
+      "base_thinking": "LOW",
+      "audit_model": "gemini-3.7-flash",
+      "audit_thinking": "LOW",
+      "audit_views": "2views",
+      "status": "completed",
+      "base_score": 95.0,
+      "final_score": 95.0,
+      "score_delta": 0.0,
+      "final_compile_success": true,
+      "final_bbox_mm": [
+        56.0,
+        77.0,
+        23.0
+      ],
+      "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2b_g4h_low_feismo_aud37low_2v\\stage3_cad\\render_collage_2x2.png",
+      "approved": false,
+      "discrepancies": [
+        "La orientación longitudinal del chaflán y la pared trasera está invertida o las pestañas están desalineadas: según la vista en planta del plano técnico, el extremo abierto con el chaflán a 135° está en la parte inferior (cerca de la cota 10), mientras que la pared trasera cerrada está en la parte superior (cerca de la cota 10 superior). La longitud total es 77 mm en base y 78 mm total.",
+        "En el render actual, las pestañas no nacen desde los extremos correctos relativos a la pared cerrada/abierta: en el plano, la primera pestaña está en el extremo de la pared trasera (y=78 a 68) y la última pestaña termina en el extremo frontal recortado.",
+        "El chaflán a 135° (que reduce la altura de 20 mm a 14 mm en un tramo horizontal de 6 mm ya que tan(45°)=1) se encuentra en el extremo frontal opuesto a la pared trasera cerrada."
+      ],
+      "recompiled": true,
+      "rollback": false,
+      "score_after": {
+        "total": 95.0,
+        "breakdown": {
+          "compile_success": 20.0,
+          "exports_valid": 5.0,
+          "thickness_radius": 5.0,
+          "bbox_accuracy": 20.0,
+          "three_primary_walls": 15.0,
+          "front_bevel_chamfer": 10.0,
+          "outward_flange_tabs_holes": 20.0
+        }
+      },
+      "stage3": {
+        "model": "gemini-3.7-flash",
+        "elapsed_s": 16.02,
+        "finish_reason": "STOP",
+        "effective_thinking_cfg": {
+          "thinkingLevel": "LOW"
+        },
+        "used_response_schema": false,
+        "cost_usd": 0.015988,
+        "prompt_tokens": 9222,
+        "candidates_tokens": 2419,
+        "thoughts_tokens": 0,
+        "billed_out_tokens": 2419,
+        "total_tokens": 11641
+      },
+      "combined_total_tokens": 25067,
+      "combined_cost_usd": 0.055603
+    }
+  ]
+}

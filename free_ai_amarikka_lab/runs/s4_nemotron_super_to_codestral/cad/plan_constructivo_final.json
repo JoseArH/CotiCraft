@@ -1,0 +1,499 @@
+{
+  "part_name": "Caja chapa metálica",
+  "material_name": "Acero",
+  "familia_pieza": "chapa_metalica",
+  "que_estoy_viendo": "vista_isometrica",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 5.0,
+  "bend_radius_mm": 5.0,
+  "k_factor": 0.4,
+  "relief_shape": "rectangular",
+  "relief_width_mm": 5.0,
+  "relief_depth_mm": 5.0,
+  "base_polygon_xy": [
+    [
+      -400.0,
+      -175.0
+    ],
+    [
+      400.0,
+      -175.0
+    ],
+    [
+      400.0,
+      115.0
+    ],
+    [
+      340.0,
+      115.0
+    ],
+    [
+      340.0,
+      175.0
+    ],
+    [
+      -340.0,
+      175.0
+    ],
+    [
+      -340.0,
+      115.0
+    ],
+    [
+      -400.0,
+      115.0
+    ]
+  ],
+  "base_corner_fillets": [
+    {
+      "near_xy": [
+        -400.0,
+        -175.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        400.0,
+        -175.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        400.0,
+        115.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        340.0,
+        115.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        340.0,
+        175.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        -340.0,
+        175.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        -340.0,
+        115.0
+      ],
+      "radius_mm": 5.0
+    },
+    {
+      "near_xy": [
+        -400.0,
+        115.0
+      ],
+      "radius_mm": 5.0
+    }
+  ],
+  "base_cutouts": [
+    {
+      "kind": "rect",
+      "center_xy": [
+        -370.0,
+        145.0
+      ],
+      "diameter_mm": null,
+      "p0_xy": null,
+      "p1_xy": null,
+      "slot_width_mm": null,
+      "across_flats_mm": null,
+      "radius_mm": null,
+      "sides": 6,
+      "width_mm": 60.0,
+      "height_mm": 60.0
+    },
+    {
+      "kind": "rect",
+      "center_xy": [
+        370.0,
+        145.0
+      ],
+      "diameter_mm": null,
+      "p0_xy": null,
+      "p1_xy": null,
+      "slot_width_mm": null,
+      "across_flats_mm": null,
+      "radius_mm": null,
+      "sides": 6,
+      "width_mm": 60.0,
+      "height_mm": 60.0
+    }
+  ],
+  "flanges": [
+    {
+      "name": "pared_frontal",
+      "edge_hints_xyz": [
+        [
+          -400.0,
+          -175.0,
+          0.0
+        ],
+        [
+          400.0,
+          -175.0,
+          0.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 170.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [
+        {
+          "near_xyz": [
+            -400.0,
+            -175.0,
+            170.0
+          ],
+          "value_mm": 5.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        },
+        {
+          "near_xyz": [
+            400.0,
+            -175.0,
+            170.0
+          ],
+          "value_mm": 5.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "pared_trasera",
+      "edge_hints_xyz": [
+        [
+          -400.0,
+          175.0,
+          0.0
+        ],
+        [
+          400.0,
+          175.0,
+          0.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 170.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [
+        {
+          "near_xyz": [
+            -400.0,
+            175.0,
+            170.0
+          ],
+          "value_mm": 5.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        },
+        {
+          "near_xyz": [
+            400.0,
+            175.0,
+            170.0
+          ],
+          "value_mm": 5.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "wall_cutouts": [],
+      "tabs": []
+    },
+    {
+      "name": "pared_lateral_izquierda",
+      "edge_hints_xyz": [
+        [
+          -400.0,
+          -175.0,
+          0.0
+        ],
+        [
+          -400.0,
+          175.0,
+          0.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 165.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [
+        {
+          "near_xyz": [
+            -400.0,
+            -175.0,
+            165.0
+          ],
+          "value_mm": 5.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        },
+        {
+          "near_xyz": [
+            -400.0,
+            175.0,
+            165.0
+          ],
+          "value_mm": 5.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "wall_cutouts": [],
+      "tabs": [
+        {
+          "start_mm": -100.0,
+          "end_mm": -50.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 25.0,
+          "hole_pos_mm": -75.0
+        },
+        {
+          "start_mm": 50.0,
+          "end_mm": 100.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 25.0,
+          "hole_pos_mm": 75.0
+        }
+      ]
+    },
+    {
+      "name": "pared_lateral_derecha",
+      "edge_hints_xyz": [
+        [
+          400.0,
+          -175.0,
+          0.0
+        ],
+        [
+          400.0,
+          175.0,
+          0.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 165.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [
+        {
+          "near_xyz": [
+            400.0,
+            -175.0,
+            165.0
+          ],
+          "value_mm": 5.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        },
+        {
+          "near_xyz": [
+            400.0,
+            175.0,
+            165.0
+          ],
+          "value_mm": 5.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "wall_cutouts": [],
+      "tabs": [
+        {
+          "start_mm": -100.0,
+          "end_mm": -50.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 25.0,
+          "hole_pos_mm": -75.0
+        },
+        {
+          "start_mm": 50.0,
+          "end_mm": 100.0,
+          "along_axis": "y",
+          "hole_diameter_mm": 25.0,
+          "hole_pos_mm": 75.0
+        }
+      ]
+    },
+    {
+      "name": "pestaña_trasera_izquierda",
+      "edge_hints_xyz": [
+        [
+          -400.0,
+          175.0,
+          170.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 15.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [
+        {
+          "near_xyz": [
+            -400.0,
+            175.0,
+            185.0
+          ],
+          "value_mm": 10.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            -400.0,
+            175.0,
+            185.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 25.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    },
+    {
+      "name": "pestaña_trasera_derecha",
+      "edge_hints_xyz": [
+        [
+          400.0,
+          175.0,
+          170.0
+        ]
+      ],
+      "direction_goal": "up",
+      "height_mm": 15.0,
+      "angle_deg": 90.0,
+      "height_from": "outer",
+      "position": "outside",
+      "is_hem": false,
+      "hem_length_mm": 3.0,
+      "hem_gap_mm": 1.0,
+      "start_setback_mm": null,
+      "end_setback_mm": null,
+      "corner_chamfers": [],
+      "corner_fillets": [
+        {
+          "near_xyz": [
+            400.0,
+            175.0,
+            185.0
+          ],
+          "value_mm": 10.0,
+          "distance2_mm": null,
+          "angle_deg": null,
+          "flip": false
+        }
+      ],
+      "wall_cutouts": [
+        {
+          "kind": "circle",
+          "center_xyz": [
+            400.0,
+            175.0,
+            185.0
+          ],
+          "slot_dir_xyz": null,
+          "diameter_mm": 25.0,
+          "slot_length_cc_mm": null,
+          "slot_width_mm": null,
+          "width_mm": null,
+          "height_mm": null,
+          "across_flats_mm": null,
+          "sides": 6
+        }
+      ],
+      "tabs": []
+    }
+  ],
+  "interior_folds": [],
+  "jogs": [],
+  "freeform_commands": [],
+  "notes": [
+    "Unidades: MM",
+    "Espesor de chapa T: 5 mm",
+    "Radio interno de doblado R: 5 mm",
+    "Ángulo de doblado: 90°",
+    "Dirección de doblado: UP",
+    "Aliviaderos: rectangulares 5x5 mm",
+    "Base: 800×350 mm con recortes 60×60 en esquinas traseras",
+    "Pestañas laterales: 2 por lado con agujero Ø25",
+    "Pestañas traseras: altura 15 mm con agujero Ø25"
+  ]
+}

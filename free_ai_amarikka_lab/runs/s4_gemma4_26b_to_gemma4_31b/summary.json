@@ -1,0 +1,74 @@
+{
+  "run_id": "s4_gemma4_26b_to_gemma4_31b",
+  "mode": "hybrid_decoupled",
+  "vision_reader_model": "gemini:gemma-4-26b-a4b-it",
+  "vision_thinking": "medium",
+  "structurer_model": "gemini:gemma-4-31b-it",
+  "structurer_thinking": "medium",
+  "critic_model": "gemini:gemma-4-26b-a4b-it",
+  "critic_thinking": "low",
+  "stage1a_ok": true,
+  "stage1b_ok": true,
+  "compile_ok": true,
+  "audit_passes": [
+    {
+      "pass": 1,
+      "model": "gemini:gemma-4-26b-a4b-it",
+      "thinking": "low",
+      "ok": false,
+      "error": "timeout: The read operation timed out"
+    }
+  ],
+  "failure_mode": null,
+  "stage1a_elapsed_s": 177.44,
+  "stage1a_usage": {
+    "prompt_tokens": 682,
+    "completion_tokens": 0,
+    "total_tokens": 8871
+  },
+  "stage1b_elapsed_s": 117.31,
+  "stage1b_usage": {
+    "prompt_tokens": 11772,
+    "completion_tokens": 1097,
+    "total_tokens": 15859
+  },
+  "compile_elapsed_s": 5.78,
+  "faces_s1": 58,
+  "size_mm_s1": [
+    600.0,
+    632.0,
+    100.0
+  ],
+  "warnings_s1": [
+    "wall_cutout WallCut_2_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_3_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}"
+  ],
+  "compile_ok_final": true,
+  "faces_final": 58,
+  "size_mm_final": [
+    600.0,
+    632.0,
+    100.0
+  ],
+  "collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\free_ai_amarikka_lab\\runs\\s4_gemma4_26b_to_gemma4_31b\\cad\\render_collage_2x2.png",
+  "warnings_final": [
+    "wall_cutout WallCut_2_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}",
+    "wall_cutout WallCut_3_0 falló: {'command': 'solid.extrude', 'error': 'invalid parameters for `solid.extrude`: `extent` must be through_all', 'index': 3}"
+  ],
+  "rubric": {
+    "total": 46.5,
+    "breakdown": {
+      "compile_success": 20.0,
+      "exports_valid": 5.0,
+      "thickness_radius": 10.0,
+      "bbox_accuracy": 6.5,
+      "four_primary_walls": 0.0,
+      "tall_wall_chamfers": 0.0,
+      "top_inward_tabs": 5.0,
+      "wall_holes_phi15": 0.0
+    },
+    "notes": [
+      "BBox=[600.0, 632.0, 100.0]"
+    ]
+  }
+}

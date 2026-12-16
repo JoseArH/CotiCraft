@@ -1,0 +1,30 @@
+{
+  "run_id": "mimo_amarikka_retry_disabled",
+  "piece": "amarikka",
+  "input_file": "amarikka.jpg",
+  "stage1_model": "xiaomi_mimo:mimo-v2.6-pro",
+  "stage1_thinking": "disabled",
+  "stage3_model": "xiaomi_mimo:mimo-v2.6-pro",
+  "stage3_thinking": "disabled",
+  "stage1_ok": true,
+  "compile_ok": false,
+  "audit_ok": false,
+  "failure_mode": "stage2_compile:ValueError",
+  "totals": {
+    "prompt_tokens": 8483,
+    "completion_tokens": 2154,
+    "reasoning_tokens": 0,
+    "total_tokens": 10637,
+    "cost_usd": 0.005564,
+    "elapsed_s": 28.3
+  },
+  "stage1_elapsed_s": 28.3,
+  "stage1_usage": {
+    "prompt_tokens": 8483,
+    "completion_tokens": 2154,
+    "reasoning_tokens": 0,
+    "total_tokens": 10637,
+    "cost_usd": 0.005564
+  },
+  "compile_error": "SemanticCadSpec requiere >= 3 vértices en base_polygon_xy o mode='solid_freeform' con freeform_commands."
+}

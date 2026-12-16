@@ -1,0 +1,104 @@
+```json
+{
+  "part_name": "Amarikka Sheet Metal Exercise",
+  "material_name": "Steel",
+  "familia_pieza": "chapa_metalica",
+  "que_estoy_viendo": "Pieza de chapa doblada con base rectangular, cuatro paredes perimetrales y dos pestañas de retorno superiores en los laterales.",
+  "mode": "sheet_metal_composable",
+  "thickness_mm": 5.0,
+  "bend_radius_mm": 5.0,
+  "k_factor": 0.4,
+  "relief_shape": "rectangular",
+  "relief_width_mm": 5.0,
+  "relief_depth_mm": 5.0,
+  "base_polygon_xy": [
+    [-300.0, -316.0],
+    [300.0, -316.0],
+    [300.0, 316.0],
+    [-300.0, 316.0]
+  ],
+  "base_corner_fillets": [
+    {
+      "near_xy": [300.0, -316.0],
+      "radius_mm": 40.0
+    }
+  ],
+  "base_cutouts": [
+    {
+      "kind": "circle",
+      "center_xy": [-275.0, 0.0],
+      "diameter_mm": 25.0
+    }
+  ],
+  "flanges": [
+    {
+      "name": "Wall_G",
+      "edge_hints_xyz": [[0.0, -316.0, 5.0]],
+      "direction_goal": "up",
+      "height_mm": 90.0,
+      "position": "inside"
+    },
+    {
+      "name": "Wall_J",
+      "edge_hints_xyz": [[0.0, 316.0, 5.0]],
+      "direction_goal": "up",
+      "height_mm": 90.0,
+      "position": "inside"
+    },
+    {
+      "name": "Wall_K",
+      "edge_hints_xyz": [[-300.0, 0.0, 5.0]],
+      "direction_goal": "up",
+      "height_mm": 90.0,
+      "position": "inside",
+      "wall_cutouts": [
+        {
+          "kind": "slot",
+          "center_xyz": [-300.0, 0.0, 45.0],
+          "slot_dir_xyz": [0.0, 1.0, 0.0],
+          "slot_length_cc_mm": 40.0,
+          "slot_width_mm": 20.0
+        }
+      ]
+    },
+    {
+      "name": "Wall_D",
+      "edge_hints_xyz": [[300.0, 0.0, 5.0]],
+      "direction_goal": "up",
+      "height_mm": 90.0,
+      "position": "inside",
+      "wall_cutouts": [
+        {
+          "kind": "slot",
+          "center_xyz": [300.0, 0.0, 45.0],
+          "slot_dir_xyz": [0.0, 1.0, 0.0],
+          "slot_length_cc_mm": 40.0,
+          "slot_width_mm": 20.0
+        }
+      ]
+    },
+    {
+      "name": "Lip_B",
+      "edge_hints_xyz": [[-300.0, 0.0, 95.0]],
+      "direction_goal": "inward",
+      "height_mm": 20.0,
+      "position": "outside"
+    },
+    {
+      "name": "Lip_E",
+      "edge_hints_xyz": [[300.0, 0.0, 95.0]],
+      "direction_goal": "inward",
+      "height_mm": 20.0,
+      "position": "outside"
+    }
+  ],
+  "notes": [
+    "Dimensions in mm",
+    "Thickness T=5mm",
+    "Inner Bend Radius R=5mm",
+    "Base dimensions 600x632mm",
+    "Wall heights 90mm",
+    "Lip widths 20mm"
+  ]
+}
+```

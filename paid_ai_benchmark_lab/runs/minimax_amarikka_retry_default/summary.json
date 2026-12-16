@@ -1,0 +1,22 @@
+{
+  "run_id": "minimax_amarikka_retry_default",
+  "piece": "amarikka",
+  "input_file": "amarikka.jpg",
+  "stage1_model": "minimax:MiniMax-M4",
+  "stage1_thinking": "default",
+  "stage3_model": "minimax:MiniMax-M4",
+  "stage3_thinking": "split",
+  "stage1_ok": false,
+  "compile_ok": false,
+  "audit_ok": false,
+  "failure_mode": "stage1:timeout",
+  "totals": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "reasoning_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0.0,
+    "elapsed_s": 0.0
+  },
+  "stage1_error": "APITimeoutError: Request timed out."
+}

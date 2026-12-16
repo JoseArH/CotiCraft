@@ -1,0 +1,71 @@
+**REPORTE TÉCNICO DE INGENIERÍA CAD - ANÁLISIS DE CHAPA METÁLICA**
+
+**PROYECTO:** Solidworks Advanced Sheet metal Exercise
+**DOCUMENTO:** amarikka.jpg
+**ESTADO:** Análisis de dimensiones exactas para fabricación
+
+---
+
+### 1. NOTAS GENERALES Y TABLA DE DOBLADO
+*   **Unidades:** Milímetros (mm).
+*   **Espesor de chapa (T):** 5 mm (indicado como "5 Thick" en FRONT VIEW).
+*   **Tabla de Doblado (Bending Table):**
+    *   **Etiquetas (Tags):** A, B, C, D, E, F, G, H, J, K.
+    *   **Dirección:** UP (Hacia arriba) para todos los pliegues.
+    *   **Ángulo:** 90° para todos los pliegues.
+    *   **Radio Interno (Inner Radius):** 5 mm para todos los pliegues.
+*   **Aliviaderos de Esquina (DETAIL J):**
+    *   Tipo: Corte en U (Corner Relief).
+    *   Dimensiones: 5 mm de ancho $\times$ 5 mm de profundidad.
+
+---
+
+### 2. CARA BASE (FIXED FACE)
+*   **Dimensiones Exteriores:** 800 mm (Ancho X) $\times$ 600 mm (Largo Y).
+*   **Referencia:** El ancho de 800 mm se confirma en FRONT VIEW y el largo de 600 mm en SIDE VIEW.
+*   **Cotas:** Las dimensiones exteriores incluyen el espesor del material.
+
+---
+
+### 3. PAREDES PRIMARIAS
+
+#### A. Pared Frontal (G) y Pared Trasera (J)
+*   **Altura Principal:** 170 mm.
+*   **Ancho:** 800 mm.
+*   **Pestañas de Retorno:** Poseen un pliegue superior de retorno de 16 mm (deducido de la cota total de 632 mm en TOP VIEW: $600\text{ base} + 16\text{ frontal} + 16\text{ trasera} = 632\text{ mm}$).
+*   **Posición:** Perpendiculares a la base, cerrando los extremos del eje Y.
+*   **Taladros:** No se indican taladros en la cara plana de estas paredes.
+
+#### B. Paredes Laterales Izquierda (K) y Derecha (D)
+*   **Ancho:** 600 mm.
+*   **Altura Total Máxima:** 350 mm.
+*   **Geometría del Perfil Superior (Trapezoidal):**
+    *   **Tramo Vertical Inferior:** 165 mm de altura desde la base.
+    *   **Tramo Inclinado (Chaflán):** Sube 105 mm en una distancia horizontal de 150 mm por lado ($350 - 165 - 80 = 105\text{ mm}$).
+    *   **Tramo Vertical Superior (Plano):** 80 mm de altura con un ancho central de 300 mm.
+*   **Taladros Superiores:**
+    *   **Cantidad:** $4\text{x } \varnothing 15\text{ mm}$ por pared.
+    *   **Posición:** Ubicados en la sección plana superior, a 30 mm del borde superior y distribuidos a $\pm 150\text{ mm}$ respecto al centro de la pared.
+*   **Ranuras/Colisos Horizontales:**
+    *   **Cantidad:** 8 ranuras por pared (organizadas en 2 columnas de 4).
+    *   **Distribución:** Distancia entre centros de columnas de 100 mm.
+    *   **Posición Vertical:** La ranura superior comienza a 70 mm por debajo del inicio de la sección plana superior.
+
+---
+
+### 4. PESTAÑAS SUPERIORES SECUNDARIAS (B y E)
+*   **Ubicación:** Dobladas desde el tope de las paredes laterales (K y D).
+*   **Dirección:** Hacia afuera (UP según tabla, orientado exteriormente en la isométrica).
+*   **Dimensiones (según TOP VIEW y DETAIL H):**
+    *   **Longitud de extensión:** 60 mm.
+    *   **Altura del pliegue:** 16 mm (según DETAIL H).
+    *   **Radio de Redondeo Exterior:** R40 mm en el extremo distal.
+*   **Taladro Central:**
+    *   **Diámetro:** $\varnothing 25\text{ mm}$.
+    *   **Posición:** Centrado en la pestaña.
+
+---
+
+### 5. RESUMEN DE DETALLES ADICIONALES
+*   **DETAIL H:** Confirma la geometría de la pestaña superior con una longitud de 60 mm, altura total de 16 mm y un radio de transición interno de R10 mm.
+*   **Sincronización de Vistas:** La vista isométrica confirma la disposición de las ranuras laterales y la orientación de las pestañas de montaje con taladros $\varnothing 25$.

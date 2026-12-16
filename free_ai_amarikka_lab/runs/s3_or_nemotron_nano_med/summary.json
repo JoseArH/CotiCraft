@@ -1,0 +1,13 @@
+{
+  "run_id": "s3_or_nemotron_nano_med",
+  "mode": "v4_direct",
+  "stage1_model": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "stage1_thinking": "medium",
+  "stage3_model": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "stage3_thinking": "low",
+  "stage1_ok": false,
+  "compile_ok": false,
+  "audit_passes": [],
+  "failure_mode": "stage1:reasoning_only_no_json",
+  "stage1_error": "ValueError: Reasoning-only output with no JSON object"
+}

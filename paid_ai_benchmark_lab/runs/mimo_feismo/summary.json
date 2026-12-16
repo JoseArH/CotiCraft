@@ -1,0 +1,22 @@
+{
+  "run_id": "mimo_feismo",
+  "piece": "feismo",
+  "input_file": "feismo.com-planp-chapa-metalica-pr_92e8d7208e8cb23649bd4c60eb483f1a.pdf",
+  "stage1_model": "xiaomi_mimo:mimo-v2.6-pro",
+  "stage1_thinking": "enabled",
+  "stage3_model": "xiaomi_mimo:mimo-v2.6-pro",
+  "stage3_thinking": "disabled",
+  "stage1_ok": false,
+  "compile_ok": false,
+  "audit_ok": false,
+  "failure_mode": "stage1:pydantic_error",
+  "totals": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "reasoning_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0.0,
+    "elapsed_s": 0.0
+  },
+  "stage1_error": "ValidationError: 1 validation error for SemanticCadSpec\n  Invalid JSON: key must be a string at line 1 column 2 [type=json_invalid, input_value='{near_xyz: [-20, 4, 22],...e_mm: 8, angle_deg: 45}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+}

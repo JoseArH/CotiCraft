@@ -365,6 +365,7 @@ class ModelQuotaTracker:
         prompt_tokens: int = 0,
         completion_tokens: int = 0,
         total_tokens: int = 0,
+        cached_tokens: int = 0,
     ) -> None:
         """Registra un uso exitoso y los tokens consumidos por la llamada."""
         if not model_id:
@@ -428,6 +429,7 @@ class ModelQuotaTracker:
                     prompt_tokens=int(prompt_tokens or 0),
                     completion_tokens=int(completion_tokens or 0),
                     total_tokens=call_tokens,
+                    cached_tokens=int(cached_tokens or 0),
                 )
             except Exception:
                 cost_usd = 0.0

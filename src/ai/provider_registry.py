@@ -7,6 +7,7 @@ import threading
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -96,7 +97,7 @@ PROVIDER_PRESETS: List[Dict[str, Any]] = [
         "base_url": "https://token.sensenova.ai/v1",
         "is_local": False,
         "supports_model_list": True,
-        "default_models": ["sensenova-6.8-flash-lite", "sensenova-6.8-flash"],
+        "default_models": ["sensenova-6.9-flash", "sensenova-6.8-flash-lite", "sensenova-6.8-flash"],
     },
     {
         "preset": "minimax",
@@ -139,6 +140,101 @@ PROVIDER_PRESETS: List[Dict[str, Any]] = [
 
 _PRESET_MAP: Dict[str, Dict[str, Any]] = {p["preset"]: p for p in PROVIDER_PRESETS}
 
+_DIRECT_PRICING_PRESETS = frozenset({"deepseek", "gemini", "minimax", "xiaomi_mimo"})
+
+
+def _is_deepseek_peak_utc(now_utc: Optional[datetime] = None) -> bool:
+    """DeepSeek Peak hours: 01:00-04:00 y 06:00-10:00 UTC, lunes a viernes."""
+    dt = now_utc if now_utc is not None else datetime.now(timezone.utc)
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(timezone.utc)
+    if dt.weekday() >= 5:
+        return False
+    return (1 <= dt.hour < 4) or (6 <= dt.hour < 10)
+
+
+def _official_direct_pricing_usd_per_m(
+    preset: str,
+    model_name: str,
+    now_utc: Optional[datetime] = None,
+) -> Optional[tuple[float, float, float]]:
+    """Retorna (in_usd_per_m, out_usd_per_m, cached_in_usd_per_m) oficial de API directa."""
+    pr = str(preset or "").strip().lower()
+    mod = str(model_name or "").strip().lower()
+    dt = now_utc if now_utc is not None else datetime.now(timezone.utc)
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(timezone.utc)
+
+    if pr == "deepseek" or "deepseek" in mod:
+        mult = 2.0 if _is_deepseek_peak_utc(dt) else 1.0
+        if "deepseek-flash" in mod:
+            return (0.15 * mult, 0.60 * mult, 0.003 * mult)
+        if "deepseek-v4-pro" in mod:
+            return (0.66 * mult, 1.98 * mult, 0.022 * mult)
+        if "deepseek-reasoner" in mod or "deepseek-r1" in mod or mod.endswith("-r1"):
+            return (0.55, 2.19, 0.14)
+        if "deepseek-chat" in mod or "deepseek" in mod:
+            return (0.27, 1.10, 0.07)
+
+    if pr == "gemini" or "gemini" in mod:
+        if any(k in mod for k in ("gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash")):
+            if dt.year >= 2027:
+                return (1.50, 7.50, 0.15)
+            return (0.75, 3.75, 0.075)
+        if "gemini-3.5-flash-lite" in mod:
+            return (0.30, 2.50, 0.03)
+        if "gemini-3.5-flash" in mod:
+            return (1.50, 9.00, 0.15)
+        if "gemini-3.1-flash-lite" in mod:
+            return (0.25, 1.50, 0.025)
+        if "gemini-3-flash" in mod or "gemini-3.1-flash" in mod:
+            return (0.50, 3.00, 0.05)
+        if "gemini-3.1-pro" in mod or "gemini-3-pro" in mod:
+            return (2.00, 12.00, 0.20)
+        if "gemini-2.5-pro" in mod:
+            return (1.25, 10.00, 0.125)
+        if "gemini-2.5-flash-lite" in mod:
+            return (0.10, 0.40, 0.01)
+        if "gemini-2.5-flash" in mod:
+            return (0.15, 0.60, 0.015)
+        if "gemini-4-argon" in mod or "gemini-4-carbon" in mod:
+            return (4.00, 20.00, 0.40)
+        if "gemini-4-neon" in mod:
+            return (3.00, 15.00, 0.30)
+        if "gemini-4-hydrogen" in mod:
+            return (1.50, 7.50, 0.15)
+
+    if pr == "minimax" or "minimax" in mod:
+        if "minimax-m4-highspeed" in mod:
+            return (1.60, 6.20, 0.10)
+        if "minimax-m4" in mod:
+            return (0.80, 3.10, 0.05)
+        if "minimax-m3.1-flash" in mod:
+            return (0.15, 0.60, 0.015)
+        if "minimax-m3" in mod or "minimax-m2.5" in mod:
+            return (0.30, 1.20, 0.03)
+        if "minimax-m2.7" in mod:
+            return (0.60, 1.80, 0.06)
+
+    if pr == "xiaomi_mimo" or "mimo" in mod:
+        if "mimo-v2.6-pro-ultraspeed" in mod:
+            return (4.35, 8.70, 2.175)
+        if "mimo-v2.6-pro" in mod:
+            return (0.435, 0.87, 0.2175)
+        if "mimo-v2.6-flash" in mod:
+            return (0.14, 0.28, 0.07)
+
+    if "claude-opus" in mod:
+        return (15.0, 75.0, 1.50)
+    if "claude" in mod:
+        return (3.0, 15.0, 0.30)
+    if "gpt-4.1" in mod:
+        return (2.0, 8.0, 0.50)
+    if "gpt-4o" in mod:
+        return (2.5, 10.0, 1.25)
+
+    return None
+
 
 def _slugify(text: str) -> str:
     slug = re.sub(r"[^a-z0-9_]+", "_", (text or "").strip().lower()).strip("_")
@@ -160,8 +256,9 @@ _KNOWN_DEFAULT_CONTEXT: Dict[str, int] = {
     "gemini:gemini-3.5-flash": 1_000_000,
     "gemini:gemini-3.7-flash": 1_000_000,
     "gemini:gemini-3.5-flash-lite": 1_000_000,
+    "sensenova:sensenova-6.9-flash": 1_048_576,
     "sensenova:sensenova-6.8-flash-lite": 1_000_000,
-    "sensenova:sensenova-6.8-flash": 1_000_000,
+    "sensenova:sensenova-6.8-flash": 262_144,
     "openrouter:google/gemma-4-31b-it:free": 262_144,
     "mistral:ministral-14b-latest": 256_000,
     "ollama:qwen3.5:9b": 32_768,
@@ -1020,14 +1117,23 @@ class ProviderRegistry:
         prompt_tokens: int = 0,
         completion_tokens: int = 0,
         total_tokens: int = 0,
+        cached_tokens: int = 0,
+        now_utc: Optional[datetime] = None,
     ) -> float:
         """Estima el costo en USD de una llamada según si la API es paga o gratuita/local."""
         cid = str(choice_id or "")
         if not cid or cid == "deterministic:local" or cid.startswith("ollama:") or cid.startswith("lmstudio:") or ":free" in cid.lower():
             return 0.0
         rcfg = self.resolve_model_config(cid)
+        preset = ""
+        mod_name = cid.split(":", 1)[1] if ":" in cid else cid
         if rcfg is not None:
-            if rcfg.get("is_local") or not rcfg.get("is_paid"):
+            if rcfg.get("is_local"):
+                return 0.0
+            preset = str(rcfg.get("preset") or "").lower()
+            mod_name = str(rcfg.get("model") or mod_name)
+            is_paid_call = bool(rcfg.get("is_paid")) or (preset == "openrouter" and ":free" not in cid.lower())
+            if not is_paid_call:
                 return 0.0
         else:
             # Modelos gratuitos base sin entrada explícita `is_paid`
@@ -1042,34 +1148,30 @@ class ProviderRegistry:
         if p_tok == 0 and c_tok == 0:
             return 0.0
 
+        cached_tok = min(max(0, int(cached_tokens or 0)), p_tok)
+        uncached_p_tok = p_tok - cached_tok
+
         with self._lock:
             meta = (self._data.get("model_metadata") or {}).get(cid) or {}
             pricing = meta.get("pricing_usd_per_m")
 
-        if isinstance(pricing, (list, tuple)) and len(pricing) == 2:
-            in_m, out_m = float(pricing[0]), float(pricing[1])
-        else:
-            low = cid.lower()
-            if "deepseek-reasoner" in low or "r1" in low:
-                in_m, out_m = 0.55, 2.19
-            elif "deepseek" in low:
-                in_m, out_m = 0.27, 1.10
-            elif "gemini-2.5-pro" in low or "gemini-3.8-pro" in low or "pro" in low:
-                in_m, out_m = 1.25, 10.0
-            elif "gemini" in low or "mimo" in low:
-                in_m, out_m = 0.15, 0.60
-            elif "claude-opus" in low:
-                in_m, out_m = 15.0, 75.0
-            elif "claude" in low:
-                in_m, out_m = 3.0, 15.0
-            elif "gpt-4.1" in low:
-                in_m, out_m = 2.0, 8.0
-            elif "gpt-4o" in low:
-                in_m, out_m = 2.5, 10.0
-            else:
-                in_m, out_m = 0.50, 1.50
+        direct_rates: Optional[tuple[float, float, float]] = None
+        if preset in _DIRECT_PRICING_PRESETS or "mimo" in mod_name.lower():
+            direct_rates = _official_direct_pricing_usd_per_m(preset, mod_name, now_utc=now_utc)
 
-        cost = (p_tok * in_m + c_tok * out_m) / 1_000_000.0
+        if direct_rates is not None:
+            in_m, out_m, cached_in_m = direct_rates
+        elif isinstance(pricing, (list, tuple)) and len(pricing) == 2:
+            in_m, out_m = float(pricing[0]), float(pricing[1])
+            cached_in_m = in_m * 0.1
+        else:
+            fallback_rates = _official_direct_pricing_usd_per_m(preset, mod_name, now_utc=now_utc)
+            if fallback_rates is not None:
+                in_m, out_m, cached_in_m = fallback_rates
+            else:
+                in_m, out_m, cached_in_m = 0.50, 1.50, 0.25
+
+        cost = (uncached_p_tok * in_m + cached_tok * cached_in_m + c_tok * out_m) / 1_000_000.0
         return round(cost, 6)
 
     def get_internal_local_model(self) -> str:
@@ -1104,6 +1206,13 @@ class ProviderRegistry:
                 continue
             if self._effective_api_key(prov).strip():
                 opts.append({"value": pid, "label": f"Evaluador: {pname}"})
+                if pid == "sensenova" or str(prov.get("preset") or "").lower() == "sensenova":
+                    sn_models = set(prov.get("available_models") or []) | set(prov.get("default_models") or []) | {"sensenova-6.9-flash"}
+                    if "sensenova-6.9-flash" in sn_models:
+                        opts.append({
+                            "value": f"{pid}:sensenova-6.9-flash",
+                            "label": "Evaluador: SenseNova 6.9 Flash (1M ctx · Gratis)",
+                        })
         opts.append({"value": "heuristica", "label": "Evaluador: Solo heurística (0 tokens)"})
         return opts
 
@@ -1126,6 +1235,13 @@ class ProviderRegistry:
         return default
 
     @staticmethod
+    def _normalize_audit_mode(val: Any, default: str = "conditional") -> str:
+        clean = str(val or "").strip().lower()
+        if clean in ("conditional", "always", "never"):
+            return clean
+        return default
+
+    @staticmethod
     def _clean_interactive_role_id(val: Any) -> str:
         s = str(val or "").strip()
         if s.lower().endswith(":batch"):
@@ -1141,6 +1257,7 @@ class ProviderRegistry:
                 "vision_thinking": self._normalize_thinking_choice(raw.get("vision_thinking"), "medium"),
                 "critic_visual": self._clean_interactive_role_id(raw.get("critic_visual")),
                 "critic_thinking": self._normalize_thinking_choice(raw.get("critic_thinking"), "low"),
+                "audit_mode": self._normalize_audit_mode(raw.get("audit_mode"), "conditional"),
                 "planner": str(raw.get("planner") or "").strip(),
                 "builder_3d": str(raw.get("builder_3d") or "").strip(),
             }
@@ -1156,6 +1273,8 @@ class ProviderRegistry:
                 cur["vision_thinking"] = self._normalize_thinking_choice(roles.get("vision_thinking"), "medium")
             if "critic_thinking" in roles:
                 cur["critic_thinking"] = self._normalize_thinking_choice(roles.get("critic_thinking"), "low")
+            if "audit_mode" in roles:
+                cur["audit_mode"] = self._normalize_audit_mode(roles.get("audit_mode"), "conditional")
             self._data["hybrid_roles"] = cur
             self._save_data()
             return cur
@@ -1695,7 +1814,12 @@ class ProviderRegistry:
             preset = str(prov.get("preset") or pid).lower()
             avail = list(prov.get("available_models") or [])
             if pid == "sensenova" or preset == "sensenova":
-                return ["sensenova-6.8-flash", "sensenova-6.8-flash-lite"]
+                preferred_sn = ["sensenova-6.9-flash", "sensenova-6.8-flash", "sensenova-6.8-flash-lite"]
+                if avail:
+                    avail_set = set(avail)
+                    ordered_sn = [m for m in preferred_sn if m in avail_set or m == "sensenova-6.9-flash"]
+                    return ordered_sn or avail[:2]
+                return preferred_sn[:2]
             if pid == "openrouter" or preset == "openrouter":
                 out: List[str] = []
                 if free_deepseek:
@@ -1928,10 +2052,19 @@ class ProviderRegistry:
                         if matched_ctx:
                             self._set_model_meta_unlocked(cid, context_window=matched_ctx, source="openrouter_public")
 
-                    if prov.get("is_paid") or str(prov.get("preset") or "").lower() == "openrouter":
-                        matched_price = pricing_map.get(mod_low) or pricing_map.get(short)
-                        if matched_price:
-                            self._set_model_meta_unlocked(cid, pricing_usd_per_m=matched_price)
+                    prov_preset = str(prov.get("preset") or "").lower()
+                    if prov.get("is_paid") or prov_preset == "openrouter":
+                        official = (
+                            _official_direct_pricing_usd_per_m(prov_preset, mod)
+                            if (prov_preset in _DIRECT_PRICING_PRESETS or "mimo" in mod_low)
+                            else None
+                        )
+                        if official is not None:
+                            self._set_model_meta_unlocked(cid, pricing_usd_per_m=[official[0], official[1]])
+                        else:
+                            matched_price = pricing_map.get(mod_low) or pricing_map.get(short)
+                            if matched_price:
+                                self._set_model_meta_unlocked(cid, pricing_usd_per_m=matched_price)
 
                     # Determinar soporte real de visión
                     matched_vis = vision_map.get(mod_low)

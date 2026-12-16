@@ -1,0 +1,58 @@
+{
+  "audit_run_id": "p2b_g37_med_feismo_aud37low_2v",
+  "base_run_id": "p1_g37_med_feismo",
+  "piece": "feismo",
+  "base_model": "gemini-3.7-flash",
+  "base_thinking": "MEDIUM",
+  "audit_model": "gemini-3.7-flash",
+  "audit_thinking": "LOW",
+  "audit_views": "2views",
+  "status": "completed",
+  "base_score": 93.0,
+  "final_score": 88.0,
+  "score_delta": -5.0,
+  "final_compile_success": true,
+  "final_bbox_mm": [
+    52.0,
+    77.0,
+    24.0
+  ],
+  "final_collage_path": "C:\\Users\\Lenovo\\Desktop\\CotiCraft\\google_token_opt_lab\\runs\\p2b_g37_med_feismo_aud37low_2v\\stage3_cad\\render_collage_2x2.png",
+  "approved": false,
+  "discrepancies": [
+    "La orientación longitudinal del corte biselado de 135° está invertida respecto a la posición de las pestañas superiores: en el plano, el extremo con el chaflán/inclinación de 135° y altura de 14 mm coincide con el extremo donde está la primera pestaña de 10 mm (cota 10 desde el borde biselado), mientras que en el render 3D el chaflán y la pared trasera están al revés respecto a la distribución de las pestañas.",
+    "El plano muestra claramente en la vista en planta e isométrica que la pieza NO tiene pared trasera doblada en el fondo (ambos extremos del canal en U son abiertos longitudinalmente, uno recto y el otro biselado a 135°). El modelo 3D incluye erróneamente una 'pared_trasera' que cierra el canal.",
+    "La longitud total del fondo es 77 mm y la longitud total superior con el bisel extendido es 78 mm según las cotas del alzado y planta."
+  ],
+  "recompiled": true,
+  "rollback": false,
+  "score_after": {
+    "total": 88.0,
+    "breakdown": {
+      "compile_success": 20.0,
+      "exports_valid": 5.0,
+      "thickness_radius": 10.0,
+      "bbox_accuracy": 13.0,
+      "three_primary_walls": 10.0,
+      "front_bevel_chamfer": 10.0,
+      "outward_flange_tabs_holes": 20.0
+    }
+  },
+  "stage3": {
+    "model": "gemini-3.7-flash",
+    "elapsed_s": 15.06,
+    "finish_reason": "STOP",
+    "effective_thinking_cfg": {
+      "thinkingLevel": "LOW"
+    },
+    "used_response_schema": false,
+    "cost_usd": 0.015604,
+    "prompt_tokens": 9340,
+    "candidates_tokens": 2293,
+    "thoughts_tokens": 0,
+    "billed_out_tokens": 2293,
+    "total_tokens": 11633
+  },
+  "combined_total_tokens": 26181,
+  "combined_cost_usd": 0.03937
+}

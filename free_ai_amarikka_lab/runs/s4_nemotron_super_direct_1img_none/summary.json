@@ -1,0 +1,19 @@
+{
+  "run_id": "s4_nemotron_super_direct_1img_none",
+  "mode": "v4_direct",
+  "stage1_model": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+  "stage1_thinking": "none",
+  "stage3_model": "openrouter:nvidia/nemotron-3.5-super-vl:free",
+  "stage3_thinking": "none",
+  "stage1_ok": true,
+  "compile_ok": false,
+  "audit_passes": [],
+  "failure_mode": "stage2_compile:ValueError",
+  "stage1_elapsed_s": 27.64,
+  "stage1_usage": {
+    "prompt_tokens": 4878,
+    "completion_tokens": 1557,
+    "total_tokens": 6435
+  },
+  "compile_error": "SemanticCadSpec requiere >= 3 vértices en base_polygon_xy o mode='solid_freeform' con freeform_commands."
+}
